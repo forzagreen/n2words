@@ -1,5 +1,16 @@
 # Changelog
 
+## [6.4.0](https://github.com/forzagreen/n2words/compare/v6.3.1...v6.4.0) (2026-12-02)
+
+
+### Features
+
+* **ro-MD:** add Romanian (Moldova) ([#506](https://github.com/forzagreen/n2words/issues/506)) ([9bc050f](https://github.com/forzagreen/n2words/commit/9bc050fb8b2c357ef41a1acd04d406cc02e50ea0))
+
+### Bug Fixes
+
+* **uk-UA,sr-Cyrl-RS:** spell Cyrillic words without Latin look-alike letters ([#504](https://github.com/forzagreen/n2words/issues/504)) ([795513c](https://github.com/forzagreen/n2words/commit/795513cb999bc69754e46492194cccf0082c9f31))
+
 ## [6.3.1](https://github.com/forzagreen/n2words/compare/v6.3.0...v6.3.1) (2026-11-20)
 
 
