@@ -69,13 +69,19 @@ export function normalizeCode(code) {
 // ============================================================================
 
 /**
- * Display names for valid BCP 47 codes that CLDR doesn't know. The single
- * source for these — the LANGUAGES.md generator and lang:add both resolve
- * names through getLanguageName, so an entry here covers every consumer.
+ * Display names for valid BCP 47 codes that CLDR doesn't know, or names
+ * misleadingly. The single source for these — the LANGUAGES.md generator and
+ * lang:add both resolve names through getLanguageName, so an entry here
+ * covers every consumer.
+ *
+ * `ro-MD`: CLDR's English "dialect" name for it is "Moldavian", which reads
+ * as a separate language. It is Romanian as used in Moldova (CLDR's own
+ * standard form, and its Romanian endonym, both say so).
  */
 export const LANGUAGE_NAME_OVERRIDES = {
   'hbo-IL': 'Biblical Hebrew (Israel)',
   'hbo': 'Biblical Hebrew',
+  'ro-MD': 'Romanian (Moldova)',
 }
 
 /**

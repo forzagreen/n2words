@@ -387,9 +387,12 @@ export const it = {
 
 // Romanian Leu/Ban: [singular, plural] — ro's own toCurrency selects the
 // index (and inserts "de" for higher counts, unchanged local grammar). Both
-// nouns masculine.
+// nouns masculine. The Moldovan leu (MDL) shares the same nouns and the same
+// 100-ban subdivision as the Romanian leu, so it takes no CURRENCY_EXPONENTS
+// entry either.
 /** @satisfies {Record<string, CurrencyWordForms>} */
 export const ro = {
+  MDL: { major: ['leu', 'lei'], minor: ['ban', 'bani'], majorGender: 'masculine', minorGender: 'masculine' },
   RON: { major: ['leu', 'lei'], minor: ['ban', 'bani'], majorGender: 'masculine', minorGender: 'masculine' },
 }
 

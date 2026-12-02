@@ -2,8 +2,8 @@
 
 > **Auto-generated** — Do not edit manually. Run `npm run docs:languages` to update.
 
-n2words supports **50 languages** (72 regional/script variants total) with
-cardinal number conversion, 72 variants with ordinal support, 72 variants
+n2words supports **50 languages** (73 regional/script variants total) with
+cardinal number conversion, 73 variants with ordinal support, 73 variants
 with currency support.
 
 46 languages have a **bare-tag entry point** that resolves without a region
@@ -54,7 +54,7 @@ Language codes follow [IETF BCP 47](https://tools.ietf.org/html/bcp47) standards
 |[`pl`](#polish-poland-pl-pl)|Polish|[`pl-PL`](#polish-poland-pl-pl)|
 |—|Portuguese|[`pt-BR`](#brazilian-portuguese-pt-br), [`pt-PT`](#european-portuguese-pt-pt)|
 |[`pa`](#punjabi-india-pa-in)|Punjabi|[`pa-IN`](#punjabi-india-pa-in)|
-|[`ro`](#romanian-romania-ro-ro)|Romanian|[`ro-RO`](#romanian-romania-ro-ro)|
+|[`ro`](#romanian-romania-ro-ro)|Romanian|[`ro-MD`](#romanian-moldova-ro-md), [`ro-RO`](#romanian-romania-ro-ro) (default)|
 |[`ru`](#russian-russia-ru-ru)|Russian|[`ru-RU`](#russian-russia-ru-ru)|
 |—|Serbian|[`sr-Cyrl-RS`](#serbian-cyrillic-serbia-sr-cyrl-rs), [`sr-Latn-RS`](#serbian-latin-serbia-sr-latn-rs)|
 |[`es`](#european-spanish-es-es)|Spanish|[`es-ES`](#european-spanish-es-es) (default), [`es-MX`](#mexican-spanish-es-mx), [`es-US`](#spanish-united-states-es-us)|
@@ -161,6 +161,7 @@ reference.
 |`pl-PL`|Polish (Poland)|10^33 - 1 [*](#polish-poland-pl-pl)|10^24 - 1|10^33 - 1 [*](#polish-poland-pl-pl)|
 |`pt-BR`|Brazilian Portuguese|10^27 - 1|10^24 - 1|10^27 - 1 [*](#brazilian-portuguese-pt-br)|
 |`pt-PT`|European Portuguese|10^30 - 1|10^21 - 1|10^30 - 1 [*](#european-portuguese-pt-pt)|
+|`ro-MD`|Romanian (Moldova)|10^30 - 1|10^9 - 1|10^30 - 1 [*](#romanian-moldova-ro-md)|
 |`ro-RO`|Romanian (Romania)|10^30 - 1 [*](#romanian-romania-ro-ro)|10^9 - 1|10^30 - 1 [*](#romanian-romania-ro-ro)|
 |`ru-RU`|Russian (Russia)|10^33 - 1 [*](#russian-russia-ru-ru)|10^33 - 1|10^33 - 1 [*](#russian-russia-ru-ru)|
 |`sr-Cyrl-RS`|Serbian (Cyrillic, Serbia)|10^30 - 1 [*](#serbian-cyrillic-serbia-sr-cyrl-rs)|10^30 - 1|10^30 - 1 [*](#serbian-cyrillic-serbia-sr-cyrl-rs)|
@@ -184,8 +185,8 @@ Each form column shows the largest value it converts (`10^N - 1`), `∞` when un
 
 ## Currency Coverage
 
-Which languages can name which currency. 72 variants name 58 distinct
-ISO 4217 currencies, across 470 language/currency pairs.
+Which languages can name which currency. 73 variants name 59 distinct
+ISO 4217 currencies, across 473 language/currency pairs.
 
 A language always names its own default currency; anything in the third column
 is opt-in via the `currency` option:
@@ -232,6 +233,8 @@ also listed per language under [Language Options](#language-options).
 |`ETB`|`am-ET`, `am-Latn-ET`|—|
 |`ILS`|`hbo-IL`, `he-IL`|—|
 |`JPY`|`ja-JP`|`pt-BR`|
+|`MDL`|`ro-MD`|`ro`|
+|`RON`|`ro-RO`|`ro`|
 |`RSD`|`sr-Cyrl-RS`, `sr-Latn-RS`|—|
 |`AED`|—|`ar`|
 |`AZN`|`az-AZ`|—|
@@ -250,7 +253,6 @@ also listed per language under [Language Options](#language-options).
 |`NOK`|`nb-NO`|—|
 |`PLN`|`pl-PL`|—|
 |`QAR`|—|`ar`|
-|`RON`|`ro-RO`|—|
 |`RUB`|`ru-RU`|—|
 |`SAR`|`ar-SA`|—|
 |`SDG`|—|`ar`|
@@ -270,7 +272,7 @@ in [`src/utils/currency-vocab.js`](src/utils/currency-vocab.js) — see
 
 ## Language Options
 
-72 variants support options via a second parameter. Options are passed as an object:
+73 variants support options via a second parameter. Options are passed as an object:
 
 ```js
 toCardinal(value, { optionName: value })
@@ -686,12 +688,18 @@ own defaults.
 |------|----|----|-------|-----------|
 |`currency`|currency|`'INR'`|`INR`|ISO 4217 currency code to name the amount in|
 
+### Romanian (Moldova) (`ro-MD`)
+
+|Option|Form|Type|Default|Description|
+|------|----|----|-------|-----------|
+|`currency`|currency|'MDL' \| 'RON'|`MDL`|ISO 4217 currency code to name the amount in|
+
 ### Romanian (Romania) (`ro-RO`)
 
 |Option|Form|Type|Default|Description|
 |------|----|----|-------|-----------|
 |`gender`|cardinal|'feminine' \| 'masculine'|`masculine`|Gender for numbers|
-|`currency`|currency|`'RON'`|`RON`|ISO 4217 currency code to name the amount in|
+|`currency`|currency|'MDL' \| 'RON'|`RON`|ISO 4217 currency code to name the amount in|
 
 ### Russian (Russia) (`ru-RU`)
 
