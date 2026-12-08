@@ -193,6 +193,12 @@ test('rejects string with letters mixed in', (t) => {
   t.is(error.message, 'Invalid number format: "12abc34"')
 })
 
+for (const input of ['Infinity', '-Infinity', '+Infinity', ' Infinity ']) {
+  test(`rejects the string ${JSON.stringify(input)} with a RangeError`, (t) => {
+    t.throws(() => parseCardinalValue(input), { instanceOf: RangeError })
+  })
+}
+
 test('accepts hex string (parsed via Number)', (t) => {
   // 0xFF = 255 in decimal
   const result = parseCardinalValue('0xFF')

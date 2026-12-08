@@ -93,6 +93,12 @@ test('rejects empty string', (t) => {
   t.regex(error.message, /Invalid currency format/)
 })
 
+for (const input of ['Infinity', '-Infinity', '+Infinity', ' Infinity ']) {
+  test(`rejects the string ${JSON.stringify(input)} with a RangeError`, (t) => {
+    t.throws(() => parseCurrencyValue(input), { instanceOf: RangeError })
+  })
+}
+
 test('rejects whitespace-only string', (t) => {
   const error = t.throws(() => parseCurrencyValue('   '), { instanceOf: RangeError })
   t.regex(error.message, /Invalid currency format/)
