@@ -21,7 +21,6 @@ We take security seriously and appreciate responsible disclosure. If you discove
 If you prefer email or cannot use GitHub Security Advisories:
 
 - Email: security@vigario.tech
-- GPG encryption is encouraged for sensitive disclosures
 
 ## What to Include
 
@@ -220,4 +219,4 @@ For questions about this policy or n2words security:
 
 ---
 
-**Last Updated**: 2026-11-18
+**Last Updated**: 2026-12-08
