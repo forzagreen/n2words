@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import js from '@eslint/js'
 import stylistic from '@stylistic/eslint-plugin'
@@ -9,6 +10,14 @@ import ava from 'eslint-plugin-ava'
 import comments from '@eslint-community/eslint-plugin-eslint-comments/configs'
 import jsdoc from 'eslint-plugin-jsdoc'
 import globals from 'globals'
+
+// The Node the dev CLIs run on, read from .nvmrc so bumping it moves their lint
+// target too. n ignores a version it can't parse and falls back to engines.node
+// without a word, so anything but a plain version number stops here instead.
+const DEV_NODE = readFileSync(new URL('.nvmrc', import.meta.url), 'utf8').trim()
+if (!/^\d+(\.\d+){0,2}$/.test(DEV_NODE)) {
+  throw new Error(`.nvmrc holds "${DEV_NODE}", not a version number eslint-plugin-n can read`)
+}
 
 // Flat config (ESLint 10). Built on ESLint's own recommended rules + @stylistic
 // for formatting (neostandard has no ESLint 10 release). Browser compatibility
@@ -78,14 +87,15 @@ export default defineConfig([
     extends: [n.configs['flat/recommended-module']],
   },
 
-  // Dev CLIs (scripts, bench, root configs) run on the .nvmrc Node (24), not
-  // the published library's floor — so n targets 24 there.
+  // Dev CLIs (scripts, bench, root configs) run on the .nvmrc Node, not the
+  // published library's floor: CI runs the ones it uses on that Node, and no
+  // test imports them. So n targets DEV_NODE there.
   {
     name: 'n2words/dev-cli',
     files: ['scripts/**/*.js', 'bench/**/*.js', '*.js'],
     languageOptions: { globals: globals.node },
     extends: [n.configs['flat/recommended-module']],
-    settings: { n: { version: '>=24.0.0' } },
+    settings: { n: { version: `>=${DEV_NODE}` } },
   },
 
   // The GitHub Pages demo (site/) runs in the reader's browser and loads the
