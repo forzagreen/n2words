@@ -1,7 +1,8 @@
 # Every check CI runs that needs nothing online, by CI's own commands,
 # with the slow build last. npm test's two halves run inside coverage and
-# the pack's build. Actionlint and Audit need a download or the registry,
-# so only CI runs them. Change this and .github/workflows/ci.yml together.
+# the pack's build. Actionlint, Actions Lock and Audit need a download,
+# GitHub's API or the registry, so only CI runs them. Change this and
+# .github/workflows/ci.yml together.
 npm run lint
 npm run typecheck
 site_data=$(mktemp -d)
