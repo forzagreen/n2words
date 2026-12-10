@@ -106,24 +106,50 @@ export const ordinal = [
   [11, 'ellevte'],
   [12, 'tolvte'],
 
-  // Regular forms (cardinal + de)
+  // Teens (cardinal + de)
   [13, 'trettende'],
   [14, 'fjortende'],
   [19, 'nittende'],
-  [20, 'tyvede'],
-  [21, 'enogtyvede'],
-  [30, 'tredivede'],
-  [42, 'toogfyrrede'],
-  [99, 'nioghalvfemsde'],
 
-  // Hundreds
-  [100, 'ethundredede'],
-  [101, 'ethundrede og etde'],
-  [200, 'tohundredede'],
+  // Tens: own ordinal forms, vigesimal "-sindstyvende" from 50
+  [20, 'tyvende'],
+  [21, 'enogtyvende'],
+  [30, 'tredivte'],
+  [35, 'femogtredivte'],
+  [40, 'fyrretyvende'],
+  [42, 'toogfyrretyvende'],
+  [50, 'halvtredsindstyvende'],
+  [60, 'tresindstyvende'],
+  [70, 'halvfjerdsindstyvende'],
+  [80, 'firsindstyvende'],
+  [90, 'halvfemsindstyvende'],
+  [99, 'nioghalvfemsindstyvende'],
 
-  // Thousands
-  [1000, 'ettusindde'],
-  [1001, 'ettusinde og etde'],
+  // Hundreds: only the last element is ordinal, "hundrede" is unchanged
+  [100, 'ethundrede'],
+  [101, 'ethundrede og første'],
+  [102, 'ethundrede og anden'],
+  [112, 'ethundrede og tolvte'],
+  [121, 'ethundrede og enogtyvende'],
+  [200, 'tohundrede'],
+
+  // Thousands: "tusind" → "tusinde"
+  [1000, 'ettusinde'],
+  [1001, 'ettusinde og første'],
+  [1100, 'ettusinde og ethundrede'],
+  [5000, 'femtusinde'],
+  [2_022, 'totusinde og toogtyvende'],
+
+  // Scale nouns: singular + "te", even after a multiplier
+  [1_000_000, 'en millionte'],
+  [2_000_000, 'to millionte'],
+  [1_000_001, 'en million første'],
+  [1_001_000, 'en million ettusinde'],
+  [1_000_000_000, 'en milliardte'],
+  [2_000_000_000, 'to milliardte'],
+  [3_000_000_000_000, 'tre billionte'],
+  [1_000_000_000_000_000, 'en billiardte'],
+  [2_000_000_000_000_000_000_000_000_000n, 'to quadrilliardte'],
 ]
 
 /**

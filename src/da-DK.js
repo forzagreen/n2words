@@ -81,6 +81,10 @@ const ORDINAL_SPECIAL = {
   12: 'tolvte',
 }
 
+// Ordinal tens. From 50 up, the old vigesimal form: "halvtredsindstyvende"
+// (literally "two and a half times twenty-th"), which the cardinal shortens.
+const ORDINAL_TENS = ['', '', 'tyvende', 'tredivte', 'fyrretyvende', 'halvtredsindstyvende', 'tresindstyvende', 'halvfjerdsindstyvende', 'firsindstyvende', 'halvfemsindstyvende']
+
 // ============================================================================
 // Segment Building
 // ============================================================================
@@ -327,22 +331,58 @@ function toCardinal(value) {
 // ============================================================================
 
 /**
- * Converts a non-negative integer to Danish ordinal words.
+ * Converts 1-99 to its Danish ordinal word.
+ * @param {number} n - Integer in range 1-99
+ * @returns {string} Danish ordinal word
+ */
+function sub100ToOrdinal(n) {
+  if (n <= 12) return ORDINAL_SPECIAL[n]
+  if (n < 20) return TEENS[n - 10] + 'de'
+
+  const ones = n % 10
+  const tens = Math.trunc(n / 10)
+  if (ones === 0) return ORDINAL_TENS[tens]
+  return ONES_VIGESIMAL[ones] + 'og' + ORDINAL_TENS[tens]
+}
+
+/**
+ * Converts a positive integer to Danish ordinal words.
  *
- * Danish ordinals: første (1st), anden (2nd), tredje (3rd), etc.
- * 1-12 have special forms, others use cardinal + -de/-nde suffix.
+ * Only the last element of the number takes the ordinal form; everything
+ * before it stays cardinal: "ethundrede og første", "to millionte".
+ * - 1-99: the ordinal word (første, enogtyvende, halvtredsindstyvende)
+ * - hundrede: unchanged ("for hundrede gang")
+ * - tusind: tusinde
+ * - million, milliard, ...: singular + "te", even after a multiplier
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Danish ordinal words
  */
 function integerToOrdinal(n) {
-  // Special forms for 1-12
-  if (n >= 1n && n <= 12n) {
-    return ORDINAL_SPECIAL[Number(n)]
+  const cardinal = integerToWords(n)
+
+  // The cardinal always ends with the words for its last nonzero element,
+  // so swap that suffix for its ordinal form.
+  const lastTwo = Number(n % 100n)
+  if (lastTwo !== 0) {
+    return cardinal.slice(0, -buildSegment(lastTwo).length) + sub100ToOrdinal(lastTwo)
   }
 
-  // For numbers > 12, add -de suffix to cardinal
-  const cardinal = integerToWords(n)
-  return cardinal + 'de'
+  // Ends in hundrede: the ordinal is the same word.
+  if (n % 1000n !== 0n) return cardinal
+
+  // Ends in tusind
+  if (n % 1_000_000n !== 0n) return cardinal + 'e'
+
+  // Ends in a scale noun: find the lowest nonzero group (index 0 = million).
+  let rest = n / 1_000_000n
+  let scaleIndex = 0
+  while (rest % 1000n === 0n) {
+    rest /= 1000n
+    scaleIndex++
+  }
+  const [singular, plural] = SCALES[scaleIndex]
+  const scaleWord = rest % 1000n === 1n ? singular : plural
+  return cardinal.slice(0, -scaleWord.length) + singular + 'te'
 }
 
 /**
@@ -354,7 +394,7 @@ function integerToOrdinal(n) {
  * @example
  * toOrdinal(1)    // 'første'
  * toOrdinal(2)    // 'anden'
- * toOrdinal(21)   // 'enogtyvede'
+ * toOrdinal(21)   // 'enogtyvende'
  */
 function toOrdinal(value) {
   const integerPart = parseOrdinalValue(value)
