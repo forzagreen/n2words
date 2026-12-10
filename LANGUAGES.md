@@ -3,7 +3,7 @@
 > **Auto-generated** — Do not edit manually. Run `npm run docs:languages` to update.
 
 n2words supports **51 languages** (74 regional/script variants total) with
-cardinal number conversion, 74 variants with ordinal support, 73 variants
+cardinal number conversion, 74 variants with ordinal support, 74 variants
 with currency support.
 
 47 languages have a **bare-tag entry point** that resolves without a region
@@ -22,7 +22,7 @@ Language codes follow [IETF BCP 47](https://tools.ietf.org/html/bcp47) standards
 |[`ar`](#arabic-saudi-arabia-ar-sa)|Arabic|[`ar-SA`](#arabic-saudi-arabia-ar-sa)|
 |[`az`](#azerbaijani-azerbaijan-az-az)|Azerbaijani|[`az-AZ`](#azerbaijani-azerbaijan-az-az)|
 |[`bn`](#bangla-bangladesh-bn-bd)|Bangla|[`bn-BD`](#bangla-bangladesh-bn-bd)|
-|`eu`|Basque|`eu-ES`|
+|[`eu`](#basque-spain-eu-es)|Basque|[`eu-ES`](#basque-spain-eu-es)|
 |[`hbo`](#biblical-hebrew-israel-hbo-il)|Biblical Hebrew|[`hbo-IL`](#biblical-hebrew-israel-hbo-il)|
 |—|Chinese|[`zh-Hans-CN`](#chinese-simplified-china-zh-hans-cn), [`zh-Hant-TW`](#chinese-traditional-taiwan-zh-hant-tw)|
 |[`hr`](#croatian-croatia-hr-hr)|Croatian|[`hr-HR`](#croatian-croatia-hr-hr)|
@@ -134,7 +134,7 @@ reference.
 |`es-ES`|European Spanish|10^30 - 1 [*](#european-spanish-es-es)|10^9 - 1 [*](#european-spanish-es-es)|10^30 - 1 [*](#european-spanish-es-es)|
 |`es-MX`|Mexican Spanish|10^30 - 1|10^9 - 1|10^30 - 1 [*](#mexican-spanish-es-mx)|
 |`es-US`|Spanish (United States)|10^21 - 1 [*](#spanish-united-states-es-us)|10^9 - 1 [*](#spanish-united-states-es-us)|10^21 - 1 [*](#spanish-united-states-es-us)|
-|`eu-ES`|Basque (Spain)|∞|∞||
+|`eu-ES`|Basque (Spain)|10^24 - 1 [*](#basque-spain-eu-es)|10^24 - 1 [*](#basque-spain-eu-es)|10^24 - 1 [*](#basque-spain-eu-es)|
 |`fa-IR`|Persian (Iran)|∞|∞|∞ [*](#persian-iran-fa-ir)|
 |`fi-FI`|Finnish (Finland)|10^18 - 1|10^18 - 1|10^18 - 1 [*](#finnish-finland-fi-fi)|
 |`fil-PH`|Filipino (Philippines)|10^15 - 1|10^15 - 1|10^15 - 1 [*](#filipino-philippines-fil-ph)|
@@ -187,8 +187,8 @@ Each form column shows the largest value it converts (`10^N - 1`), `∞` when un
 
 ## Currency Coverage
 
-Which languages can name which currency. 73 variants name 59 distinct
-ISO 4217 currencies, across 473 language/currency pairs.
+Which languages can name which currency. 74 variants name 59 distinct
+ISO 4217 currencies, across 474 language/currency pairs.
 
 A language always names its own default currency; anything in the third column
 is opt-in via the `currency` option:
@@ -207,7 +207,7 @@ also listed per language under [Language Options](#language-options).
 
 |Currency|Default for|Also names it|
 |--------|-----------|-------------|
-|`EUR`|`de-DE`, `el-GR`, `en-IE`, `es-ES`, `fi-FI`, `fr-BE`, `fr-FR`, `hr-HR`, `it-IT`, `lt-LT`, `lv-LV`, `nl-NL`, `pt-PT`|`en`, `es`, `pt-BR`|
+|`EUR`|`de-DE`, `el-GR`, `en-IE`, `es-ES`, `eu-ES`, `fi-FI`, `fr-BE`, `fr-FR`, `hr-HR`, `it-IT`, `lt-LT`, `lv-LV`, `nl-NL`, `pt-PT`|`en`, `es`, `pt-BR`|
 |`INR`|`en-IN`, `gu-IN`, `hi-IN`, `kn-IN`, `mr-IN`, `pa-IN`, `ta-IN`, `te-IN`|`en`|
 |`USD`|`en-US`, `es-US`|`en`, `es`, `pt-BR`|
 |`MAD`|—|`ar`, `en`, `fr`|
@@ -274,7 +274,7 @@ in [`src/utils/currency-vocab.js`](src/utils/currency-vocab.js) — see
 
 ## Language Options
 
-73 variants support options via a second parameter. Options are passed as an object:
+74 variants support options via a second parameter. Options are passed as an object:
 
 ```js
 toCardinal(value, { optionName: value })
@@ -342,6 +342,21 @@ own defaults.
 |Option|Form|Type|Default|Description|
 |------|----|----|-------|-----------|
 |`currency`|currency|`'BDT'`|`BDT`|ISO 4217 currency code to name the amount in|
+
+### Basque (Spain) (`eu-ES`)
+
+|Option|Form|Type|Default|Description|
+|------|----|----|-------|-----------|
+|`bortz`|cardinal|`boolean`|`false`|Use "bortz" for 5 (hamabortz, bortzehun), as norm 7 allows|
+|`hamazortzi`|cardinal|`boolean`|`false`|Use "hamazortzi" for 18, as norm 7 allows|
+|`hiruretanHogei`|cardinal|`boolean`|`false`|Use "hiruretan hogei" / "lauretan hogei" for 60-99, as norm 7 allows|
+|`bortz`|ordinal|`boolean`|`false`|Use "borzgarren" for 5th (hamaborzgarren), as norm 203 allows|
+|`hamazortzi`|ordinal|`boolean`|`false`|Use "hamazortzigarren" for 18th, as norm 7 allows|
+|`hiruretanHogei`|ordinal|`boolean`|`false`|Use the "hiruretan hogei" series for 60-99, as norm 7 allows|
+|`currency`|currency|`'EUR'`|`EUR`|ISO 4217 currency code to name the amount in|
+|`bortz`|currency|`boolean`|`false`|Use "bortz" for 5 (hamabortz, bortzehun), as norm 7 allows|
+|`hamazortzi`|currency|`boolean`|`false`|Use "hamazortzi" for 18, as norm 7 allows|
+|`hiruretanHogei`|currency|`boolean`|`false`|Use "hiruretan hogei" / "lauretan hogei" for 60-99, as norm 7 allows|
 
 ### Biblical Hebrew (Israel) (`hbo-IL`)
 

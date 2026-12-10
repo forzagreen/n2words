@@ -33,9 +33,11 @@
 
 import { parseCardinalValue } from './utils/parse-cardinal.js'
 import { parseOrdinalValue } from './utils/parse-ordinal.js'
+import { parseCurrencyValue } from './utils/parse-currency.js'
 import { checkMax } from './utils/check-max.js'
 import { longScale } from './utils/scale.js'
 import { resolveOptions } from './utils/resolve-options.js'
+import { eu as CURRENCY_VOCAB, assertCurrencyExponent, minorUnitDigits } from './utils/currency-vocab.js'
 
 // ============================================================================
 // Vocabulary (module-level constants)
@@ -55,6 +57,7 @@ const SCALES = ['milioi', 'bilioi', 'trilioi']
 // 10^6 per scale word, with "mila X" filling the groups between them
 export const cardinalMax = longScale(SCALES.length)
 export const ordinalMax = longScale(SCALES.length)
+export const currencyMax = longScale(SCALES.length)
 
 const THOUSAND = 'mila'
 const ZERO = 'zero'
@@ -297,7 +300,75 @@ function toOrdinal(value, options) {
 }
 
 // ============================================================================
+// CURRENCY: toCurrency(value, options?)
+// ============================================================================
+
+/**
+ * Spells an amount followed by its (invariable) noun. One unit puts "bat"
+ * after the noun — "euro bat" — but any larger number precedes it, "bat"
+ * included: "hogeita bat euro", "milioi bat euro" (norm 203 §4).
+ * @param {bigint} count - Amount of the unit
+ * @param {string} noun - Unit noun
+ * @param {Opts} opts - Selected forms
+ * @returns {string} Basque words
+ */
+function countNoun(count, noun, opts) {
+  if (count === 1n) return noun + ' ' + ONE
+  return integerToWords(count, opts) + ' ' + noun
+}
+
+/**
+ * @typedef {object} CurrencyOptions
+ * @property {import('./utils/currency-vocab.js').EuCurrency} [currency] - ISO 4217 currency code to name the amount in
+ * @property {boolean} [bortz] - Use "bortz" for 5 (hamabortz, bortzehun), as norm 7 allows
+ * @property {boolean} [hamazortzi] - Use "hamazortzi" for 18, as norm 7 allows
+ * @property {boolean} [hiruretanHogei] - Use "hiruretan hogei" / "lauretan hogei" for 60-99, as norm 7 allows
+ */
+
+/** @type {Required<CurrencyOptions>} */
+export const currencyDefaults = { currency: 'EUR', bortz: false, hamazortzi: false, hiruretanHogei: false }
+
+/** @type {{ currency: ReadonlyArray<Required<CurrencyOptions>['currency']> }} */
+export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['currency'][]} */ (Object.keys(CURRENCY_VOCAB)) }
+
+/**
+ * Converts a numeric value to Basque currency words.
+ *
+ * Major and minor amounts are joined with "eta" (norm 203 §3.2.1.3:
+ * "hiru euro eta hogeita bost").
+ * @param {number | string | bigint} value - The currency amount to convert
+ * @param {CurrencyOptions} [options] - Optional configuration
+ * @returns {string} The amount in Basque currency words
+ * @throws {TypeError} If value is not a valid numeric type
+ * @throws {Error} If value is not a valid number format
+ * @example
+ * toCurrency(1)        // 'euro bat'
+ * toCurrency(3.25)     // 'hiru euro eta hogeita bost zentimo'
+ * toCurrency(1000000)  // 'milioi bat euro'
+ */
+function toCurrency(value, options) {
+  const { currency, ...forms } = resolveOptions(options, currencyDefaults, currencyValues)
+  const { isNegative, dollars: euros, cents: zentimos } = parseCurrencyValue(value, minorUnitDigits(currency))
+  checkMax(euros, currencyMax)
+  assertCurrencyExponent(zentimos, currency)
+  const { major, minor } = CURRENCY_VOCAB[currency]
+
+  let result = isNegative ? NEGATIVE + ' ' : ''
+
+  if (euros > 0n || zentimos === 0n) {
+    result += countNoun(euros, major[0], forms)
+  }
+
+  if (zentimos > 0n) {
+    if (euros > 0n) result += ' ' + AND + ' '
+    result += countNoun(zentimos, (/** @type {string[]} */ (minor))[0], forms)
+  }
+
+  return result
+}
+
+// ============================================================================
 // Public API
 // ============================================================================
 
-export { toCardinal, toOrdinal }
+export { toCardinal, toOrdinal, toCurrency }
