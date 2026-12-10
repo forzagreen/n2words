@@ -1,0 +1,69 @@
+name: Commit Messages
+
+# PR Title checks the title before the merge; this checks what reached main
+# after it. Under squash the two match unless whoever merged edited the
+# message, and this also sees commits that land without a pull request, such
+# as the release commit. It reports and is never required: it cannot run on a
+# pull request, so a ruleset requiring it would leave every pull request
+# waiting on a check that never arrives.
+on:
+  push:
+    branches:
+      - main
+
+# No concurrency group. CI's cancels a run when a newer push arrives, which
+# here would leave the commits that run was checking unchecked.
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Commit Messages
+    runs-on: ubuntu-latest
+    # Same budget as PR Title, for `npm ci`.
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Full history, so every commit the push brought is here.
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: 'npm'
+
+      # As in PR Title: commitlint from the lockfile, with no dependency's
+      # install script run.
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --prefer-offline
+
+      # Each commit the push brought, oldest first, read whole. A squash merge
+      # appends " (#N)" to the title, which the title check never saw, so it
+      # comes off the subject first. Where `before` isn't in the history (a
+      # rewritten branch), only the pushed commit is checked.
+      - name: Validate commit messages
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        run: |
+          if git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            commits=$(git rev-list --reverse "${BEFORE}..${AFTER}")
+          else
+            commits=$AFTER
+          fi
+          failed=0
+          for c in $commits; do
+            echo "::group::$(git log -1 --format='%h %s' "$c")"
+            if ! git log -1 --format=%B "$c" | sed -E '1s/ \(#[0-9]+\)$//' |
+              npx --no-install commitlint --config .commitlintrc.mjs; then
+              echo "::error::$(git log -1 --format=%h "$c") does not follow the commit convention"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$failed"
