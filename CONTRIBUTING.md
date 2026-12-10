@@ -11,6 +11,8 @@ npm test
 
 **Requirements:** Node.js >=22, Git
 
+**Git hooks:** installing dependencies also installs the git hooks. A commit lints the files it stages and checks its message. A push first runs every check CI runs that needs nothing online, the build included, which takes a minute or more. `git push --no-verify` skips them for one push.
+
 **Package manager:** examples use npm, but **pnpm** and **bun** work too — scripts run through `node --run`, so `pnpm run <script>` / `bun run <script>` behave the same. `package-lock.json` is the committed lockfile; pnpm/bun/yarn lockfiles are gitignored.
 
 ## Pull Request Process
