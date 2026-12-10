@@ -8,6 +8,11 @@ updates:
       day: "monday"
       time: "06:00"
     open-pull-requests-limit: 10
+    # A new version waits a week, a major two, the same week .npmrc holds
+    # npm to. Security updates are not held.
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     labels:
       - "dependencies"
       - "automated"
@@ -31,6 +36,9 @@ updates:
       day: "monday"
       time: "06:00"
     open-pull-requests-limit: 5
+    # A new version waits a week. Actions takes no separate wait for a major.
+    cooldown:
+      default-days: 7
     labels:
       - "dependencies"
       - "github-actions"
