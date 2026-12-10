@@ -87,7 +87,7 @@
     "lint:js": "eslint",
     "lint:md": "markdownlint-cli2",
     "prepack": "node --run build",
-    "prepare:husky": "husky",
+    "prepare": "husky",
     "site:build": "node scripts/build-site.js",
     "site:data": "node scripts/generate-site-data.js",
     "site:serve": "node scripts/serve-site.js",

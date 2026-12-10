@@ -21,6 +21,8 @@ permissions:
 
 # One job per check, so a red check names what failed. A job's name is the
 # check name a ruleset requires, so renaming one is a protection change.
+# .husky/pre-push runs every job here but Actionlint and Audit, by the same
+# commands, so a step added to any other job goes in the hook too.
 jobs:
   actionlint:
     name: Actionlint
