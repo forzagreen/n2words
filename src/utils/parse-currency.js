@@ -71,7 +71,7 @@ export function parseCurrencyValue(value, minorDigits = 2) {
 function parseCurrencyString(value, minorDigits) {
   let str = value.trim()
 
-  if (str.length === 0 || Number.isNaN(Number(str))) {
+  if (str.length === 0 || Number.isNaN(Number(str)) || str.endsWith('Infinity')) {
     throw new RangeError(`Invalid currency format: "${value}"`)
   }
 
