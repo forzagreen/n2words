@@ -231,8 +231,10 @@ function buildLargeNumberWords(n, useAnd) {
     const { word, hasHundred } = buildSegment(segment, useAnd)
     const isLastSegment = (i === firstNonZeroIdx)
 
-    // Add "and" only before FINAL segment if it follows scale and doesn't have hundred
-    if (useAnd && result && isLastSegment && prevWasScale && !hasHundred) {
+    // "and" separates a scale word from a number below a hundred, so it only
+    // belongs before the final group when that group has no scale word of its
+    // own: "one million and five", but "one million five thousand".
+    if (useAnd && result && isLastSegment && prevWasScale && !hasHundred && i === 0) {
       result += ' and'
     }
 

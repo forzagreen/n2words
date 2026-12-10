@@ -5,7 +5,8 @@
  *
  * British English conventions:
  * - "and" after hundreds: "one hundred and twenty-three"
- * - "and" before final segment: "one million and one"
+ * - "and" before a final group below a hundred: "one million and one"
+ *   (never before a group carrying its own scale word: "one million five thousand")
  * - Hyphenated tens-ones: "twenty-one", "forty-two"
  * - Western numbering system (short scale: billion = 10^9)
  */
@@ -190,8 +191,10 @@ function buildLargeNumberWords(n) {
     const { word, hasHundred } = buildSegment(segment)
     const isLastSegment = (i === firstNonZeroIdx)
 
-    // Add "and" only before FINAL segment if it follows scale and doesn't have hundred
-    if (result && isLastSegment && prevWasScale && !hasHundred) {
+    // "and" separates a scale word from a number below a hundred, so it only
+    // belongs before the final group when that group has no scale word of its
+    // own: "one million and five", but "one million five thousand".
+    if (result && isLastSegment && prevWasScale && !hasHundred && i === 0) {
       result += ' and'
     }
 

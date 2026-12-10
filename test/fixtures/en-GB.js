@@ -69,6 +69,18 @@ export const cardinal = [
   [1_000_000, 'one million'],
   [1_000_001, 'one million and one'],
   [4_000_000, 'four million'],
+
+  // "and" joins a scale word to a number below a hundred; a later group that
+  // carries its own scale word takes none (#474)
+  [1_005_000, 'one million five thousand'],
+  [2_050_000, 'two million fifty thousand'],
+  [1_005_000_000, 'one billion five million'],
+  [1_000_099_000, 'one billion ninety-nine thousand'],
+  [1_005_100, 'one million five thousand one hundred'],
+  // A final group below a hundred, with no scale word of its own, still takes it
+  [1_000_005, 'one million and five'],
+  [1_005_099, 'one million five thousand and ninety-nine'],
+
   [10_000_000_000_000, 'ten trillion'],
   [100_000_000_000_000, 'one hundred trillion'],
   [9_007_199_254_740_995n, 'nine quadrillion seven trillion one hundred and ninety-nine billion two hundred and fifty-four million seven hundred and forty thousand nine hundred and ninety-five'],
@@ -204,6 +216,7 @@ export const currency = [
   [100, 'one hundred pounds'],
   [1000, 'one thousand pounds'],
   [1000000, 'one million pounds'],
+  [1005000, 'one million five thousand pounds'],
 
   // Pence only (singular/plural)
   [0.01, 'one penny'],

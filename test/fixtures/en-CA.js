@@ -39,6 +39,15 @@ export const cardinal = [
   [1000000, 'one million'],
   [1000001, 'one million and one'],
 
+  // "and" joins a scale word to a number below a hundred; a later group that
+  // carries its own scale word takes none (#474)
+  [1005000, 'one million five thousand'],
+  [2050000, 'two million fifty thousand'],
+  [1005000000, 'one billion five million'],
+  [1000099000, 'one billion ninety-nine thousand'],
+  // A final group below a hundred, with no scale word of its own, still takes it
+  [1000005, 'one million and five'],
+
   // Billions
   [1000000000, 'one billion'],
 
