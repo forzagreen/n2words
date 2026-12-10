@@ -21,8 +21,8 @@ permissions:
 
 # One job per check, so a red check names what failed. A job's name is the
 # check name a ruleset requires, so renaming one is a protection change.
-# .husky/pre-push runs every job here but Actionlint and Audit, by the same
-# commands, so a step added to any other job goes in the hook too.
+# .husky/pre-push runs every job here but Actionlint, Actions Lock and Audit,
+# by the same commands, so a step added to any other job goes in the hook too.
 jobs:
   actionlint:
     name: Actionlint
@@ -31,7 +31,7 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
@@ -68,6 +68,32 @@ jobs:
           tar -xzf "$tarball" actionlint
           ./actionlint -color
 
+  actions-lock:
+    name: Actions Lock
+    runs-on: ubuntu-latest
+    # Installs one gh extension and reads each locked action from GitHub;
+    # there is no `npm ci`.
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      # actions.lock holds the commit every workflow's actions run at, and is
+      # written by `gh actions-lock` in the change that adds or edits a
+      # workflow. This fails when a workflow or action is missing from it, or
+      # when a locked commit is one GitHub would refuse to run, and names it.
+      #
+      # The extension is installed at an exact version. Its releases are
+      # immutable, so the version alone fixes the bytes.
+      - name: Verify the actions lockfile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh extension install github/gh-actions-lock --pin v0.5.1
+          gh actions-lock --verify
+
   audit:
     name: Audit
     runs-on: ubuntu-latest
@@ -75,12 +101,12 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '26'
           cache: 'npm'
@@ -105,12 +131,12 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '26'
           cache: 'npm'
@@ -128,12 +154,12 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '26'
           cache: 'npm'
@@ -154,12 +180,12 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '26'
           cache: 'npm'
@@ -192,12 +218,12 @@ jobs:
             coverage: true
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup Node.js ${{ matrix.node }}
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ matrix.node }}
           cache: 'npm'
@@ -250,14 +276,14 @@ jobs:
 
       - name: Upload coverage to Coveralls
         if: ${{ matrix.coverage }}
-        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
+        uses: coverallsapp/github-action@v2.3.8
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           fail-on-error: false
 
       - name: Upload coverage artifacts
         if: ${{ matrix.coverage && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: coverage-report
           path: coverage/
@@ -270,12 +296,12 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '26'
           cache: 'npm'
