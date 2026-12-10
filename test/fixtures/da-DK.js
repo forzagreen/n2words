@@ -66,17 +66,25 @@ export const cardinal = [
   [7232, 'syvtusinde og tohundrede og toogtredive'],
   [8569, 'ottetusinde og femhundrede og niogtreds'],
   [9539, 'nitusinde og femhundrede og niogtredive'],
-  [1_000_000, 'en millioner'],
-  [1_000_001, 'en millioner et'],
+  [1_000_000, 'en million'],
+  [1_000_001, 'en million et'],
   // Multi-scale-group numbers (regression: these used to emit a double space
   // between groups — see joinDanishParts).
-  [1_001_001, 'en millioner ettusinde og et'],
+  [1_001_001, 'en million ettusinde og et'],
   [4_000_000, 'fire millioner'],
-  [1_001_000_000, 'en millarder en millioner'],
+  [1_001_000_000, 'en milliard en million'],
   [2_000_002_000_000n, 'to billioner to millioner'],
   [10_000_000_000_000, 'ti billioner'],
   [100_000_000_000_000, 'ethundrede billioner'],
-  [1_000_000_000_000_000_000n, 'en trillioner'],
+  [1_000_000_000_000_000_000n, 'en trillion'],
+  // Scale nouns: singular after "en", plural otherwise
+  [2_000_000_000, 'to milliarder'],
+  [1_000_000_000_000, 'en billion'],
+  [1_000_000_000_000_000, 'en billiard'],
+  [5_000_000_000_000_000, 'fem billiarder'],
+  [1_000_000_000_000_000_000_000n, 'en trilliard'],
+  [3_000_000_000_000_000_000_000n, 'tre trilliarder'],
+  [1_000_000_000_000_000_000_000_000_000n, 'en quadrilliard'],
 ]
 
 /**
@@ -135,6 +143,8 @@ export const currency = [
   [42, 'toogfyrre kroner'],
   [100, 'ethundrede kroner'],
   [1000, 'ettusind kroner'],
+  [1_000_000, 'en million kroner'],
+  [2_000_000_000, 'to milliarder kroner'],
 
   // Øre only
   [0.01, 'et øre'],
