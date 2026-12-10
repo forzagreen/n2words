@@ -39,8 +39,17 @@ const ZERO = 'nul'
 const NEGATIVE = 'minus'
 const DECIMAL_SEP = 'komma'
 
-// Long scale: millioner, millarder, billioner, etc.
-const SCALES = ['millioner', 'millarder', 'billioner', 'billarder', 'trillioner', 'trillarder', 'quadrillioner', 'quadrillarder']
+// Long scale as [singular, plural]: "en million", "to millioner"
+const SCALES = [
+  ['million', 'millioner'],
+  ['milliard', 'milliarder'],
+  ['billion', 'billioner'],
+  ['billiard', 'billiarder'],
+  ['trillion', 'trillioner'],
+  ['trilliard', 'trilliarder'],
+  ['quadrillion', 'quadrillioner'],
+  ['quadrilliard', 'quadrilliarder'],
+]
 
 // Supported magnitude ceiling (checked at the public entry points). Segments
 // are [units, thousands, then one per SCALES entry], so cardinals span at most
@@ -207,14 +216,14 @@ function buildLargeNumberWords(n) {
         parts.push({ word: segmentWord + THOUSAND, type: 'thousand' })
       }
       else {
-        // Millions+ - space-separated, use "en" for 1
-        const scaleWord = SCALES[scaleIndex - 2]
-        let numWord = segmentWord
-        // "et" → "en" before millions+
+        // Millions+ - space-separated, "en million" but "to millioner"
+        const [singular, plural] = SCALES[scaleIndex - 2]
         if (segment === 1) {
-          numWord = 'en'
+          parts.push({ word: 'en ' + singular, type: 'million' })
         }
-        parts.push({ word: numWord + ' ' + scaleWord, type: 'million' })
+        else {
+          parts.push({ word: segmentWord + ' ' + plural, type: 'million' })
+        }
       }
     }
 
@@ -290,7 +299,7 @@ function decimalPartToWords(decimalPart) {
  * @example
  * toCardinal(21)       // 'enogtyve'
  * toCardinal(1000)     // 'ettusind'
- * toCardinal(1000000)  // 'en millioner'
+ * toCardinal(1000000)  // 'en million'
  */
 function toCardinal(value) {
   const { isNegative, integerPart, decimalPart } = parseCardinalValue(value)
