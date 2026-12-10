@@ -2,11 +2,11 @@
 
 > **Auto-generated** — Do not edit manually. Run `npm run docs:languages` to update.
 
-n2words supports **50 languages** (73 regional/script variants total) with
-cardinal number conversion, 73 variants with ordinal support, 73 variants
+n2words supports **51 languages** (74 regional/script variants total) with
+cardinal number conversion, 74 variants with ordinal support, 73 variants
 with currency support.
 
-46 languages have a **bare-tag entry point** that resolves without a region
+47 languages have a **bare-tag entry point** that resolves without a region
 subtag (e.g. `n2words/de`) — this is the primary, recommended way to import
 them. The other 4 require picking a specific variant explicitly, because
 their variants genuinely diverge in script or core numbering grammar, not
@@ -22,6 +22,7 @@ Language codes follow [IETF BCP 47](https://tools.ietf.org/html/bcp47) standards
 |[`ar`](#arabic-saudi-arabia-ar-sa)|Arabic|[`ar-SA`](#arabic-saudi-arabia-ar-sa)|
 |[`az`](#azerbaijani-azerbaijan-az-az)|Azerbaijani|[`az-AZ`](#azerbaijani-azerbaijan-az-az)|
 |[`bn`](#bangla-bangladesh-bn-bd)|Bangla|[`bn-BD`](#bangla-bangladesh-bn-bd)|
+|`eu`|Basque|`eu-ES`|
 |[`hbo`](#biblical-hebrew-israel-hbo-il)|Biblical Hebrew|[`hbo-IL`](#biblical-hebrew-israel-hbo-il)|
 |—|Chinese|[`zh-Hans-CN`](#chinese-simplified-china-zh-hans-cn), [`zh-Hant-TW`](#chinese-traditional-taiwan-zh-hant-tw)|
 |[`hr`](#croatian-croatia-hr-hr)|Croatian|[`hr-HR`](#croatian-croatia-hr-hr)|
@@ -133,6 +134,7 @@ reference.
 |`es-ES`|European Spanish|10^30 - 1 [*](#european-spanish-es-es)|10^9 - 1 [*](#european-spanish-es-es)|10^30 - 1 [*](#european-spanish-es-es)|
 |`es-MX`|Mexican Spanish|10^30 - 1|10^9 - 1|10^30 - 1 [*](#mexican-spanish-es-mx)|
 |`es-US`|Spanish (United States)|10^21 - 1 [*](#spanish-united-states-es-us)|10^9 - 1 [*](#spanish-united-states-es-us)|10^21 - 1 [*](#spanish-united-states-es-us)|
+|`eu-ES`|Basque (Spain)|∞|∞||
 |`fa-IR`|Persian (Iran)|∞|∞|∞ [*](#persian-iran-fa-ir)|
 |`fi-FI`|Finnish (Finland)|10^18 - 1|10^18 - 1|10^18 - 1 [*](#finnish-finland-fi-fi)|
 |`fil-PH`|Filipino (Philippines)|10^15 - 1|10^15 - 1|10^15 - 1 [*](#filipino-philippines-fil-ph)|
