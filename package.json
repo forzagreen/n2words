@@ -164,6 +164,12 @@
     "tinybench": "^6.2.3",
     "typescript": "^7.0.2"
   },
+  "overrides": {
+    "test-exclude": {
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.8"
+    }
+  },
   "engines": {
     "node": "^22 || ^24 || ^26"
   },
