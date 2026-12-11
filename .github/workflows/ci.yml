@@ -117,7 +117,7 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts --prefer-offline
 
-      # audit-ci runs `npm audit` at high severity and sets aside only the
+      # audit-ci runs `npm audit` at every severity and sets aside only the
       # advisories listed in audit-ci.jsonc, each with its reason and expiry.
       - name: Security audit
         run: npx --no-install audit-ci --config ./audit-ci.jsonc
