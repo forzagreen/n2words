@@ -1,17 +1,27 @@
-// audit-ci fails CI on any high or critical `npm audit` advisory (the Security
-// audit step in .github/workflows/ci.yml). npm audit itself can't set an
-// advisory aside, so each exception lives here with its reason and an expiry:
-// once the date passes the advisory fails the gate again, and the exception is
-// re-checked or dropped.
+// audit-ci fails CI on every `npm audit` advisory, whatever its severity (the
+// Security audit step in .github/workflows/ci.yml). Severity rates the worst
+// case across every project that installs a package; whether an advisory
+// reaches this one is decided by reading this tree. npm audit itself can't set
+// an advisory aside, so each exception lives here with its reason and an expiry
+// no more than three months out: once the date passes the advisory fails the
+// gate again, and the exception is re-checked or dropped. Its Dependabot alert
+// is dismissed with the same reason.
 {
   "$schema": "https://github.com/IBM/audit-ci/raw/main/docs/schema.json",
-  "high": true,
+  "low": true,
   "allowlist": [
     {
       "tar": {
         "active": true,
         "notes": "Every tar 7.x advisory is fixed only in tar 8, and @mapbox/node-pre-gyp 2.0.3 (latest) still pins tar ^7.4.0, so no update reaches a fix. tar's only parent is ava > @vercel/nft > @mapbox/node-pre-gyp: nft imports node-pre-gyp only to locate prebuilt binaries, and node-pre-gyp requires tar only inside its install/package commands, which nothing here runs, so tar is never loaded. npm audit reports no dependency paths, so this record can't be narrowed to that one path and covers the tar module as a whole; re-check `npm ls tar` before renewing it. n2words ships no dependencies, so users never install it.",
         "expiry": "2027-03-02"
+      }
+    },
+    {
+      "GHSA-238p-pmpm-9mq7": {
+        "active": true,
+        "notes": "katex is fixed only in 0.18.2, outside the ^0.16 range of micromark-extension-math 3.1.0 (its latest, which markdownlint 0.42.2 pins exactly), so no update reaches a fix; upstream is micromark/micromark-extension-math#16. katex's only parent is markdownlint-cli2 > markdownlint > micromark-extension-math. markdownlint imports only that package's math syntax; its index also loads katex for the HTML extension, but nothing here calls katex's renderer, which is where the advisory applies. n2words ships no dependencies, so users never install it.",
+        "expiry": "2027-03-11"
       }
     }
   ]
