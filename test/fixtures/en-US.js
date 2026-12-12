@@ -122,6 +122,13 @@ export const cardinal = [
   [1000001, 'one million and one', { and: true }],
   [1001001, 'one million one thousand and one', { and: true }],
   [1000000001, 'one billion and one', { and: true }],
+  // "and" joins a scale word to a number below a hundred; a later group that
+  // carries its own scale word takes none (#474)
+  [1005000, 'one million five thousand', { and: true }],
+  [2050000, 'two million fifty thousand', { and: true }],
+  [1005000000, 'one billion five million', { and: true }],
+  [1000099000, 'one billion ninety-nine thousand', { and: true }],
+  [1000005, 'one million and five', { and: true }],
 
   // Combined "and" with hundred-pairing
   [1501, 'fifteen hundred and one', { and: true, hundredPairing: true }],

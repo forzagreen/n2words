@@ -11,7 +11,8 @@
  * Canadian English conventions:
  * - Follows British English style for number words
  * - "and" after hundreds: "one hundred and twenty-three" (default)
- * - "and" before final segment: "one million and one" (default)
+ * - "and" before a final group below a hundred: "one million and one" (default),
+ *   never before a group carrying its own scale word: "one million five thousand"
  * - Hyphenated tens-ones: "twenty-one", "forty-two"
  * - Western numbering system (short scale: billion = 10^9)
  * - Optional hundred-pairing: 1500 → "fifteen hundred" (colloquial)
@@ -230,8 +231,10 @@ function buildLargeNumberWords(n, useAnd) {
     const { word, hasHundred } = buildSegment(segment, useAnd)
     const isLastSegment = (i === firstNonZeroIdx)
 
-    // Add "and" only before FINAL segment if it follows scale and doesn't have hundred
-    if (useAnd && result && isLastSegment && prevWasScale && !hasHundred) {
+    // "and" separates a scale word from a number below a hundred, so it only
+    // belongs before the final group when that group has no scale word of its
+    // own: "one million and five", but "one million five thousand".
+    if (useAnd && result && isLastSegment && prevWasScale && !hasHundred && i === 0) {
       result += ' and'
     }
 

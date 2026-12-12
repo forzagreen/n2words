@@ -44,10 +44,13 @@ export const cardinal = [
   [1000000, 'one million'],
   [1000001, 'one million and one'],
   [1234567, 'one million two hundred and thirty-four thousand five hundred and sixty-seven'],
+  // "and" never precedes a later group that carries its own scale word (#474)
+  [1005000, 'one million five thousand'],
 
   // Billions
   [1000000000, 'one billion'],
   [1000000001, 'one billion and one'],
+  [1005000000, 'one billion five million'],
 
   // Trillions
   [1000000000000, 'one trillion'],

@@ -78,6 +78,7 @@ export const cardinal = [
   // Ten lakhs (10^6 = 1,000,000)
   [1000000, 'ten lakh'],
   [1000001, 'ten lakh and one'],
+  [1005000, 'ten lakh five thousand'],
   [1234567, 'twelve lakh thirty-four thousand five hundred and sixty-seven'],
   [5000000, 'fifty lakh'],
   [9999999, 'ninety-nine lakh ninety-nine thousand nine hundred and ninety-nine'],
