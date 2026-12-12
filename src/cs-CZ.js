@@ -182,6 +182,30 @@ function pluralize(n, forms) {
 }
 
 /**
+ * Makes a currency amount's final numeral agree with the noun's gender.
+ * Only the last word needs adjusting: 1 and 2 are the only numerals that
+ * decline for gender, and they only do so as the final digit (not 11/12).
+ * - feminine noun (koruna): 2 is "dvě" (dvě koruny, dvacet dvě koruny)
+ * - masculine noun (haléř): 1 is "jeden" (jeden haléř, dvacet jeden haléřů)
+ * @param {string} words - The amount spelled with the default forms (jedna, dva)
+ * @param {bigint} n - The amount
+ * @param {'masculine'|'feminine'} gender - Gender of the currency noun
+ * @returns {string} The words with the final numeral in the right gender
+ */
+function agreeGender(words, n, gender) {
+  const lastTwoDigits = n % 100n
+  if (lastTwoDigits >= 10n && lastTwoDigits < 20n) return words
+  const lastDigit = n % 10n
+  if (gender === 'feminine' && lastDigit === 2n && words.endsWith('dva')) {
+    return words.slice(0, -3) + 'dvě'
+  }
+  if (gender === 'masculine' && lastDigit === 1n && words.endsWith('jedna')) {
+    return words.slice(0, -5) + 'jeden'
+  }
+  return words
+}
+
+/**
  * Gets the decimal separator word based on integer part.
  * celá (0-1), celé (2-4), celých (5+)
  * @param {bigint} integerPart - The integer part of the value
@@ -538,7 +562,7 @@ export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['
  * @throws {TypeError} If value is not a valid numeric type
  * @throws {Error} If value is not a valid number format
  * @example
- * toCurrency(42)     // 'čtyřicet dva koruny'
+ * toCurrency(42)     // 'čtyřicet dvě koruny'
  * toCurrency(1)      // 'jedna koruna'
  * toCurrency(1.50)   // 'jedna koruna padesát haléřů'
  * toCurrency(-5)     // 'mínus pět korun'
@@ -557,7 +581,7 @@ function toCurrency(value, options) {
 
   // Koruna part
   if (koruny > 0n || halere === 0n) {
-    result += integerToWords(koruny)
+    result += agreeGender(integerToWords(koruny), koruny, 'feminine')
     result += ' ' + pluralize(koruny, major)
   }
 
@@ -566,7 +590,7 @@ function toCurrency(value, options) {
     if (koruny > 0n) {
       result += ' '
     }
-    result += integerToWords(halere)
+    result += agreeGender(integerToWords(halere), halere, 'masculine')
     result += ' ' + pluralize(halere, /** @type {string[]} */ (minor))
   }
 
