@@ -9,7 +9,10 @@
  *
  * Validation of option *values* stays the library's job: this module builds a
  * plain options object and hands it over, so `resolveOptions` produces the
- * errors (which already name the offending key and the allowed set).
+ * errors (which already name the offending key and the allowed set). An
+ * `--option` *key* the form doesn't declare is not a value problem — it is
+ * wrong for every input, so it is refused here as the usage error an unknown
+ * flag is, once, before anything is converted.
  *
  * @module cli/args
  */
@@ -36,7 +39,10 @@ export class UsageError extends Error {
  */
 export const BUILTIN_OPTIONS = {
   lang: { type: 'string', short: 'l' },
-  form: { type: 'string', short: 'f' },
+  // `multiple`, so every `--form` reaches resolveForm. A single-value option
+  // would keep only the last one, letting `--form cardinal --form ordinal`
+  // through while the equivalent `--cardinal --ordinal` is refused.
+  form: { type: 'string', short: 'f', multiple: true },
   cardinal: { type: 'boolean' },
   ordinal: { type: 'boolean' },
   currency: { type: 'string' },
@@ -47,10 +53,36 @@ export const BUILTIN_OPTIONS = {
   version: { type: 'boolean', short: 'v' },
 }
 
+/** How to answer a built-in flag that takes a value but was given none. */
+const MISSING_VALUE_HINTS = {
+  lang: 'For example: n2words 42 --lang en. Run n2words --list for every code.',
+  form: 'Pick one of --cardinal, --ordinal, --currency.',
+  currency: 'For example: n2words 42.50 --currency EUR.',
+  option: 'For example: --option gender=feminine',
+}
+
 // Wrapper for negative numbers, which would otherwise parse as short-option
-// groups (`-42` -> `-4 -2`). Substitution is bounds-checked against what was
-// actually shielded, so this prefix is inert unless the run produced it.
+// groups (`-42` -> `-4 -2`). Placeholders are recorded in a per-run map under
+// a prefix no argv token carries (see shieldPrefix), so a shield is restored
+// only when this run produced it — the shape alone restores nothing.
 const SHIELD = 'n2words:negative:'
+
+/**
+ * A placeholder prefix that no argument already starts with.
+ *
+ * Observed rather than assumed: `n2words:negative:0` typed as a value must not
+ * read back as a shield, so the prefix steps out of the way when argv holds
+ * that shape. A NUL can't reach argv through a shell, so this settles on the
+ * first retry.
+ *
+ * @param {string[]} argv Raw arguments
+ * @returns {string} The prefix every placeholder in this run carries
+ */
+function shieldPrefix(argv) {
+  let prefix = SHIELD
+  while (argv.some(token => token.startsWith(prefix))) prefix = `\u0000${prefix}`
+  return prefix
+}
 
 /**
  * camelCase option key -> kebab-case flag (`hundredPairing` -> `hundred-pairing`).
@@ -115,8 +147,14 @@ export function buildFlagIndex(defaults) {
  * Declaring the built-ins keeps `--lang en` from parsing as a boolean plus a
  * stray positional; everything not yet known is tolerated rather than rejected.
  *
+ * A value-taking flag with nothing after it parses as `true` (`--lang`) or as
+ * an empty string (`--lang=`). Neither is a value, and reporting `true` as an
+ * unknown language sends the reader looking in the wrong place, so both stop
+ * here, where the flag names are still known.
+ *
  * @param {string[]} argv Raw arguments (process.argv.slice(2))
  * @returns {Record<string, unknown>} The built-in flag values found
+ * @throws {UsageError} When a built-in flag that takes a value was given none
  */
 export function parseGlobals(argv) {
   const { values } = parseArgs({
@@ -125,6 +163,17 @@ export function parseGlobals(argv) {
     strict: false,
     allowPositionals: true,
   })
+
+  for (const [flag, hint] of Object.entries(MISSING_VALUE_HINTS)) {
+    const raw = values[flag]
+    if (raw === undefined) continue
+
+    const supplied = Array.isArray(raw) ? raw : [raw]
+    if (supplied.every(value => typeof value === 'string' && value !== '')) continue
+
+    throw new UsageError(`Missing value for --${flag}`, hint)
+  }
+
   return values
 }
 
@@ -141,7 +190,12 @@ export function parseGlobals(argv) {
  */
 export function resolveForm(values) {
   const selectors = []
-  if (values.form !== undefined) selectors.push(String(values.form))
+  // `--form` is a multiple option, so every occurrence counts as a selection:
+  // `--form cardinal --form ordinal` conflicts exactly as `--cardinal
+  // --ordinal` does, instead of the last one silently winning.
+  if (values.form !== undefined) {
+    for (const form of /** @type {string[]} */ (values.form)) selectors.push(String(form))
+  }
   if (values.cardinal === true) selectors.push('cardinal')
   if (values.ordinal === true) selectors.push('ordinal')
   if (values.currency !== undefined) selectors.push('currency')
@@ -205,11 +259,13 @@ function parseBoolean(text, flag) {
  * @param {object} config The full parseArgs options config
  * @param {Map<string, {key: string, value?: boolean}>} byFlag Derived flag index
  * @param {Map<string, {on: string, off?: string}>} byKey Per-key flag names
- * @returns {{args: string[], shielded: string[]}} Rewritten argv and the originals it hid
+ * @returns {{args: string[], shielded: Map<string, string>}} Rewritten argv and the originals it hid
  */
 function rewriteArgs(argv, config, byFlag, byKey) {
   const args = []
-  const shielded = []
+  /** @type {Map<string, string>} */
+  const shielded = new Map()
+  const prefix = shieldPrefix(argv)
   let literal = false
 
   for (const [position, token] of argv.entries()) {
@@ -236,9 +292,12 @@ function rewriteArgs(argv, config, byFlag, byKey) {
       continue
     }
 
-    if (/^-\d/.test(token) && !takesValue(argv[position - 1], config)) {
-      args.push(`${SHIELD}${shielded.length}`)
-      shielded.push(token)
+    // A decimal with no leading zero (`-.5`) is a value too; `/^-\d/` alone
+    // read it as an option and sent the reader to `--` for nothing.
+    if (/^-(?:\d|\.\d)/.test(token) && !takesValue(argv[position - 1], config)) {
+      const placeholder = `${prefix}${shielded.size}`
+      args.push(placeholder)
+      shielded.set(placeholder, token)
       continue
     }
 
@@ -249,16 +308,18 @@ function rewriteArgs(argv, config, byFlag, byKey) {
 }
 
 /**
- * Restores a shielded negative number, if that's what this positional is.
+ * Restores a negative number hidden by rewriteArgs, if that's what this is.
+ *
+ * Lookup is by this run's own placeholder rather than by the shape of the
+ * string: a positional that merely starts with the prefix was never recorded,
+ * so it passes through as typed.
  *
  * @param {string} positional A parsed positional
- * @param {string[]} shielded The originals hidden by rewriteArgs
- * @returns {string} The original token
+ * @param {Map<string, string>} shielded The originals this run hid
+ * @returns {string} The original token, or the positional unchanged
  */
 function unshield(positional, shielded) {
-  if (!positional.startsWith(SHIELD)) return positional
-  const index = Number(positional.slice(SHIELD.length))
-  return Number.isInteger(index) && index < shielded.length ? shielded[index] : positional
+  return shielded.get(positional) ?? positional
 }
 
 /**
@@ -290,16 +351,17 @@ export function parseInvocation(argv, defaults) {
 
   /** @type {Map<string, unknown>} */
   const options = new Map()
+  /** @type {Map<string, string>} */
   const setBy = new Map()
 
   for (const [flag, raw] of Object.entries(parsed.values)) {
     const entry = byFlag.get(flag)
     if (entry === undefined) continue // A built-in; the caller handles those.
 
-    if (setBy.has(entry.key) && setBy.get(entry.key) !== flag) {
-      throw new UsageError(`Contradictory flags: --${setBy.get(entry.key)} and --${flag}`)
+    if (setBy.has(entry.key) && setBy.get(entry.key) !== `--${flag}`) {
+      throw new UsageError(`Contradictory flags: ${setBy.get(entry.key)} and --${flag}`)
     }
-    setBy.set(entry.key, flag)
+    setBy.set(entry.key, `--${flag}`)
     options.set(entry.key, entry.value ?? raw)
   }
 
@@ -310,8 +372,34 @@ export function parseInvocation(argv, defaults) {
     }
     const key = spec.slice(0, separator)
     const raw = spec.slice(separator + 1)
+
+    // An undeclared key is a usage error, not a conversion failure: it is wrong
+    // for every input, so resolveOptions would report it once per line and exit
+    // 2, where an unknown flag exits 1. `currency` is exempt because it is also
+    // the form shorthand's key and a bare tag declares it nowhere (see the
+    // forwarding in n2words.js).
+    if (key !== 'currency' && (defaults === undefined || !Object.hasOwn(defaults, key))) {
+      const declared = Object.keys(defaults ?? {})
+      throw new UsageError(
+        `Unknown option "${key}"`,
+        declared.length > 0 ? `Expected one of: ${declared.join(', ')}` : 'This form takes no options.',
+      )
+    }
+
     const isBoolean = defaults !== undefined && Object.hasOwn(defaults, key) && typeof defaults[key] === 'boolean'
-    options.set(key, isBoolean ? parseBoolean(raw, key) : raw)
+    const value = isBoolean ? parseBoolean(raw, key) : raw
+
+    // `--option` is the long way round to the same key a flag sets, so it has to
+    // lose the same argument: an explicit flag was a request, and silently
+    // overriding it is how `--and --option and=false` printed the wrong words.
+    if (setBy.has(key)) {
+      if (options.get(key) !== value) {
+        throw new UsageError(`Contradictory flags: ${setBy.get(key)} and --option ${spec}`)
+      }
+      continue
+    }
+    setBy.set(key, `--option ${spec}`)
+    options.set(key, value)
   }
 
   return {

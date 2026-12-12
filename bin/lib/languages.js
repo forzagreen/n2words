@@ -112,7 +112,11 @@ export function suggestCodes(input, codes) {
   const primary = needle.split('-')[0]
 
   const family = codes.filter(code => code.toLowerCase().split('-')[0] === primary)
-  const prefix = codes.filter(code => code.toLowerCase().startsWith(primary.slice(0, 2)))
+  // Nothing to match on: every code starts with `''`, which would turn the
+  // error into an arbitrary list of eight. Worthless, so no prefix pass.
+  const prefix = primary === ''
+    ? []
+    : codes.filter(code => code.toLowerCase().startsWith(primary.slice(0, 2)))
 
   return [...new Set([...family, ...prefix])].slice(0, 8)
 }

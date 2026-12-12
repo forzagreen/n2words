@@ -71,6 +71,16 @@ test('rejects contradictory form selectors', async (t) => {
   t.regex(result.stderr, /Conflicting forms/)
 })
 
+test('rejects a repeated --form that names a different form', async (t) => {
+  const result = await run(['42', '-l', 'en', '--form', 'cardinal', '--form', 'ordinal'])
+  t.is(result.code, 1)
+  t.regex(result.stderr, /Conflicting forms requested: cardinal, ordinal/)
+})
+
+test('accepts the same form named twice, by --form and by shorthand', async (t) => {
+  t.is(await output(t, ['42', '-l', 'en', '--form', 'cardinal', '--cardinal']), 'forty-two')
+})
+
 // ============================================================================
 // Options derived from the language's own declarations
 // ============================================================================
@@ -109,6 +119,20 @@ test('rejects contradictory boolean flags', async (t) => {
   t.regex(result.stderr, /Contradictory flags/)
 })
 
+test('rejects an --option that contradicts an explicit flag', async (t) => {
+  const result = await run(['105', '-l', 'en-CA', '--and', '--option', 'and=false'])
+  t.is(result.code, 1)
+  t.regex(result.stderr, /Contradictory flags: --and and --option and=false/)
+})
+
+test('accepts an --option that agrees with an explicit flag', async (t) => {
+  t.is(await output(t, ['105', '-l', 'en-CA', '--and', '--option', 'and=true']), 'one hundred and five')
+})
+
+test('accepts an --option for a flag that was not passed', async (t) => {
+  t.is(await output(t, ['105', '-l', 'en-CA', '--option', 'and=false']), 'one hundred five')
+})
+
 // ============================================================================
 // Value parsing
 // ============================================================================
@@ -119,6 +143,23 @@ test('reads a negative value as a value, not as short flags', async (t) => {
 
 test('reads a negative value after the -- escape', async (t) => {
   t.is(await output(t, ['-l', 'en', '--', '-42']), 'minus forty-two')
+})
+
+test('a positional cannot forge the negative-number shield', async (t) => {
+  const forged = ['n2words:negative:0', 'n2words:negative:', 'n2words:negative:-1']
+  const results = await Promise.all(forged.map(token => run(['-42', token, '-l', 'en'])))
+
+  // A forged token is data: the run converts `-42`, then refuses the string it
+  // was handed — never a second `-42`, never `undefined`.
+  t.deepEqual(results.map(result => result.code), [2, 2, 2])
+  t.deepEqual(results.map(result => result.stdout), ['minus forty-two\n', 'minus forty-two\n', 'minus forty-two\n'])
+  t.true(results.every((result, index) => result.stderr.includes(forged[index])))
+  t.true(results.every(result => /Invalid number format/.test(result.stderr)))
+})
+
+test('reads a negative decimal without a leading zero as a value', async (t) => {
+  t.is(await output(t, ['-.5', '-l', 'en']), 'minus zero point five')
+  t.is(await output(t, ['-l', 'en', '--', '-.5']), 'minus zero point five')
 })
 
 test('does not mistake a flag value for a negative number', async (t) => {
@@ -180,6 +221,23 @@ test('exits 1 when --lang is missing', async (t) => {
   const result = await run(['42'])
   t.is(result.code, 1)
   t.regex(result.stderr, /Missing --lang/)
+})
+
+test('exits 1 when --lang is given without a value', async (t) => {
+  for (const args of [['42', '--lang'], ['42', '--lang=']]) {
+    const result = await run(args)
+    t.is(result.code, 1)
+    t.regex(result.stderr, /Missing value for --lang/)
+    t.notRegex(result.stderr, /Unknown language/)
+  }
+})
+
+test('exits 1 once for an --option key the form does not declare', async (t) => {
+  const result = await run(['-l', 'en', '--option', 'bogus=1'], '1\n2\n3\n')
+  t.is(result.code, 1)
+  t.is(result.stdout, '')
+  t.regex(result.stderr, /Unknown option "bogus"/)
+  t.is(result.stderr.match(/Unknown option/g)?.length, 1)
 })
 
 test('exits 2 with the library message when a value is out of range', async (t) => {
