@@ -140,3 +140,31 @@ export const ordinal = [
   [18, 'hamazortzigarren', { hamazortzi: true }],
   [60, 'hiruretan hogeigarren', { hiruretanHogei: true }],
 ]
+
+/**
+ * Currency test cases for Basque (Spain) (eu-ES)
+ * Format: [input, expected_output, options?]
+ *
+ * Nouns after a numeral are invariable ("bi euro"); one unit puts "bat"
+ * after the noun ("euro bat"), any larger number precedes it ("hogeita bat
+ * euro", "milioi bat euro" — norm 203 §4). Parts join with "eta" (norm 203
+ * §3.2.1.3: "hiru euro eta hogeita bost").
+ */
+export const currency = [
+  [0, 'zero euro'],
+  [1, 'euro bat'],
+  [2, 'bi euro'],
+  [21, 'hogeita bat euro'],
+  [100, 'ehun euro'],
+  [1000, 'mila euro'],
+  [1_000_000, 'milioi bat euro'], // norm 203
+  [2_700_000, 'bi milioi eta zazpiehun mila euro'],
+  [0.01, 'zentimo bat'],
+  [0.5, 'berrogeita hamar zentimo'],
+  [1.01, 'euro bat eta zentimo bat'],
+  [3.25, 'hiru euro eta hogeita bost zentimo'], // norm 203
+  [42.5, 'berrogeita bi euro eta berrogeita hamar zentimo'],
+  [-5, 'minus bost euro'],
+  [5.15, 'bortz euro eta hamabortz zentimo', { bortz: true }],
+  [80, 'lauretan hogei euro', { hiruretanHogei: true }],
+]
