@@ -161,34 +161,46 @@ export const currency = [
 
   // Whole koruny
   [1, 'jedna koruna'],
-  [2, 'dva koruny'],
+  [2, 'dvě koruny'],
   [3, 'tři koruny'],
   [4, 'čtyři koruny'],
   [5, 'pět korun'],
   [10, 'deset korun'],
   [21, 'dvacet jedna korun'],
-  [42, 'čtyřicet dva koruny'],
+  [42, 'čtyřicet dvě koruny'],
   [100, 'sto korun'],
   [1000, 'tisíc korun'],
 
   // Haléře only
-  [0.01, 'jedna haléř'],
+  [0.01, 'jeden haléř'],
   [0.02, 'dva haléře'],
   [0.05, 'pět haléřů'],
   [0.25, 'dvacet pět haléřů'],
   [0.50, 'padesát haléřů'],
   [0.99, 'devadesát devět haléřů'],
 
+  // Gender agreement: koruna is feminine (dvě), haléř is masculine (jeden)
+  [22, 'dvacet dvě koruny'],
+  [12, 'dvanáct korun'],
+  [102, 'sto dvě koruny'],
+  [1002, 'tisíc dvě koruny'],
+  [1000002, 'milion dvě koruny'],
+  [0.21, 'dvacet jeden haléřů'],
+  [0.31, 'třicet jeden haléřů'],
+  [0.11, 'jedenáct haléřů'],
+  [0.22, 'dvacet dva haléře'],
+  [2.21, 'dvě koruny dvacet jeden haléřů'],
+
   // Koruny and haléře
-  [1.01, 'jedna koruna jedna haléř'],
+  [1.01, 'jedna koruna jeden haléř'],
   [1.50, 'jedna koruna padesát haléřů'],
-  [2.02, 'dva koruny dva haléře'],
-  [42.50, 'čtyřicet dva koruny padesát haléřů'],
+  [2.02, 'dvě koruny dva haléře'],
+  [42.50, 'čtyřicet dvě koruny padesát haléřů'],
   [100.99, 'sto korun devadesát devět haléřů'],
 
   // Negative amounts
   [-1, 'mínus jedna koruna'],
-  [-42.50, 'mínus čtyřicet dva koruny padesát haléřů'],
+  [-42.50, 'mínus čtyřicet dvě koruny padesát haléřů'],
 
   // Edge cases
   ['5.00', 'pět korun'],
