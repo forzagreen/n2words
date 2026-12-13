@@ -116,6 +116,14 @@ export const es = {
   USD: { major: ['dólar', 'dólares'], minor: ['centavo', 'centavos'], majorGender: 'masculine', minorGender: 'masculine' },
 }
 
+// Basque Euro/Zentimo — both invariable: a noun after a numeral takes no
+// plural ("bi euro", "hogeita bost zentimo"). Where "bat" (one) goes is
+// grammar, not vocabulary, and stays in eu-ES.js.
+/** @satisfies {Record<string, CurrencyWordForms>} */
+export const eu = {
+  EUR: { major: ['euro'], minor: ['zentimo'] },
+}
+
 // Portuguese STAYS SPLIT by region, unlike en/fr/es above: pt-BR and pt-PT
 // name the same EUR cêntimo/centavo with different spellings — a real
 // wording conflict, not just an unpopulated union — and pt-BR/pt-PT are
@@ -567,6 +575,7 @@ export function assertCurrencyExponent(cents, currencyCode) {
  * @typedef {keyof typeof el} ElCurrency
  * @typedef {keyof typeof en} EnCurrency
  * @typedef {keyof typeof es} EsCurrency
+ * @typedef {keyof typeof eu} EuCurrency
  * @typedef {keyof typeof fa} FaCurrency
  * @typedef {keyof typeof fi} FiCurrency
  * @typedef {keyof typeof fil} FilCurrency
