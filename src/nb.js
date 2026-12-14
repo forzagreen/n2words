@@ -54,7 +54,7 @@ export const currencyDefaults = baseDefaultsWithoutCurrency
  * @returns {string} The amount in Norwegian Bokmål currency words
  * @throws {TypeError} If `currency` is omitted, or options are malformed
  * @example
- * toCurrency(42.50, { currency: 'NOK' }) // 'førti-to kroner og femti øre'
+ * toCurrency(42.50, { currency: 'NOK' }) // 'førtito kroner og femti øre'
  */
 function toCurrency(value, options) {
   // Run nb-NO's own options contract first so a malformed argument reports
