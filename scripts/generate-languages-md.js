@@ -7,12 +7,18 @@
  * Usage:
  *   npm run docs:languages
  *   node scripts/generate-languages-md.js
+ *   node scripts/generate-languages-md.js --check   (npm run lint:languages)
  *
  * Output:
  *   LANGUAGES.md - Complete language reference table
+ *
+ * --check writes nothing. It exits 1 when the committed LANGUAGES.md differs
+ * from what src/ generates, and names the first line that differs. `npm run
+ * lint` runs it, so CI and the pre-push hook catch a stale file.
  */
 
-import { writeFileSync, readdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
+import { parseArgs } from 'node:util'
 import { getExportedForms } from '../test/helpers/language-helpers.js'
 import { getLanguageName } from '../test/helpers/language-naming.js'
 import { buildOptionsIndex } from './lib/options-index.js'
@@ -567,7 +573,10 @@ ${optionSections.join('\n\n')}
 // Main
 // ============================================================================
 
-async function main() {
+/**
+ * @param {{ check: boolean }} options `check`: compare instead of writing
+ */
+async function main({ check }) {
   const allCodes = getLanguageCodes()
   const allMods = new Map(
     await Promise.all(allCodes.map(async code => [code, await import(`../src/${code}.js`)])),
@@ -591,9 +600,39 @@ async function main() {
   optionsIndex = buildOptionsIndex(codes, mods)
   const markdown = generateMarkdown(codes, forms, mods, aliases)
 
+  if (check) {
+    checkCommitted(markdown)
+    return
+  }
+
   writeFileSync('./LANGUAGES.md', markdown)
   const familyCount = new Set(codes.map(code => code.split('-')[0])).size
   console.log(`✓ Generated LANGUAGES.md (${familyCount} languages, ${codes.length} variants, ${aliases.size} bare-tag entry points)`)
 }
 
-main()
+/**
+ * Compare the committed LANGUAGES.md with freshly generated content, and
+ * fail naming the first line that differs.
+ *
+ * @param {string} markdown Generated content
+ */
+function checkCommitted(markdown) {
+  const committed = readFileSync('./LANGUAGES.md', 'utf8')
+  if (committed === markdown) {
+    console.log('✓ LANGUAGES.md matches src/')
+    return
+  }
+  const want = markdown.split('\n')
+  const have = committed.split('\n')
+  let line = 0
+  while (line < want.length && want[line] === have[line]) line++
+  console.error('✗ LANGUAGES.md is out of date with src/. Run `npm run docs:languages` and commit the result.')
+  console.error(`  First difference, line ${line + 1}:`)
+  console.error(`    committed: ${have[line] ?? '(end of file)'}`)
+  console.error(`    generated: ${want[line] ?? '(end of file)'}`)
+  process.exitCode = 1
+}
+
+const { values } = parseArgs({ options: { check: { type: 'boolean', default: false } } })
+
+main(values)
