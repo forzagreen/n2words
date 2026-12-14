@@ -50,7 +50,7 @@ export const currencyMax = western(SCALES.length + 1)
 // Ordinal Vocabulary
 // ============================================================================
 
-// Norwegian ordinals: 1st-12th special forms, then cardinal + -de/-te
+// Norwegian ordinals: 1st-12th special forms, then -ende/-de/-te on the last element
 /** @type {Record<number, string>} */
 const ORDINAL_SPECIAL = {
   1: 'første',
@@ -66,6 +66,9 @@ const ORDINAL_SPECIAL = {
   11: 'ellevte',
   12: 'tolvte',
 }
+
+// Ordinal tens (tjue -> tjuende, not tjueende)
+const ORDINAL_TENS = ['', '', 'tjuende', 'trettiende', 'førtiende', 'femtiende', 'sekstiende', 'syttiende', 'åttiende', 'nittiende']
 
 // ============================================================================
 // Segment Building
@@ -329,45 +332,46 @@ function toCardinal(value) {
 // ============================================================================
 
 /**
- * Converts a non-negative integer to Norwegian Bokmål ordinal words.
+ * Converts 1-99 to its Norwegian ordinal word.
+ * @param {number} n - Integer in range 1-99
+ * @returns {string} Norwegian ordinal word
+ */
+function sub100ToOrdinal(n) {
+  if (n <= 12) return ORDINAL_SPECIAL[n]
+  // tretten -> trettende, atten -> attende
+  if (n < 20) return TEENS[n - 10].slice(0, -2) + 'ende'
+
+  const ones = n % 10
+  const tens = Math.trunc(n / 10)
+  if (ones === 0) return ORDINAL_TENS[tens]
+  return TENS[tens] + '-' + ORDINAL_SPECIAL[ones]
+}
+
+/**
+ * Converts a positive integer to Norwegian Bokmål ordinal words.
  *
- * Norwegian ordinals: første (1st), andre (2nd), tredje (3rd), etc.
- * 1-12 have special forms, others use cardinal + de/te suffix.
- * Teens (13-19): drop -en and add -ende (tretten → trettende)
- * Numbers ending in 'en' (one): replace with 'ende' (tjue-en → tjue-ende)
- * Numbers ending in 9 (ni): add 'ede' (nitti-ni → nitti-niede)
+ * Only the last element of the number takes the ordinal form; everything
+ * before it stays cardinal: "en hundre og første", "to tusende".
+ * - 1-99: the ordinal word (første, tjue-første, tjuende, nittiende)
+ * - hundre, tusen: add -de
+ * - million, milliard, ...: add -te
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Norwegian ordinal words
  */
 function integerToOrdinal(n) {
-  // Special forms for 1-12
-  if (n >= 1n && n <= 12n) {
-    return ORDINAL_SPECIAL[Number(n)]
-  }
-
-  const num = Number(n)
   const cardinal = integerToWords(n)
 
-  // Teens 13-19: drop -en and add -ende
-  if (num >= 13 && num <= 19) {
-    // tretten → trettende, nitten → nittende
-    return cardinal.slice(0, -2) + 'ende'
+  // The cardinal ends with the words for its last two digits, so swap them.
+  const lastTwo = Number(n % 100n)
+  if (lastTwo !== 0) {
+    return cardinal.slice(0, -buildSegment(lastTwo).word.length) + sub100ToOrdinal(lastTwo)
   }
 
-  // For other numbers, check if cardinal ends with 'en' (one)
-  // tjue-en → tjue-ende, en hundre og en → en hundre og ende
-  if (cardinal.endsWith('en')) {
-    return cardinal.slice(0, -2) + 'ende'
-  }
+  // Ends in hundre or tusen
+  if (n % 1_000_000n !== 0n) return cardinal + 'de'
 
-  // Numbers ending in 'ni' (9): add 'ede'
-  // nitti-ni → nitti-niede
-  if (cardinal.endsWith('ni')) {
-    return cardinal + 'ede'
-  }
-
-  // Others use -de suffix
-  return cardinal + 'de'
+  // Ends in a scale noun
+  return cardinal + 'te'
 }
 
 /**
