@@ -182,6 +182,30 @@ function pluralize(n, forms) {
 }
 
 /**
+ * Makes a currency amount's final numeral agree with the noun's gender.
+ * integerToWords spells 1 as feminine "jedna" and 2 as masculine "dva".
+ * - feminine noun (koruna): a final 2 is "dvě" (dvě koruny, dvacet dvě
+ *   koruny), except in 12
+ * - masculine noun (haléř): exactly 1 is "jeden" (jeden haléř). A compound
+ *   ending in one keeps "jedna" with the genitive plural (dvacet jedna
+ *   haléřů), the more common of the two forms the Internetová jazyková
+ *   příručka gives, and the one pluralize() picks the noun for.
+ * @param {string} words - The amount spelled with the default forms (jedna, dva)
+ * @param {bigint} n - The amount
+ * @param {'masculine'|'feminine'} gender - Gender of the currency noun
+ * @returns {string} The words with the final numeral in the right gender
+ */
+function agreeGender(words, n, gender) {
+  if (gender === 'feminine' && n % 10n === 2n && n % 100n !== 12n && words.endsWith('dva')) {
+    return words.slice(0, -3) + 'dvě'
+  }
+  if (gender === 'masculine' && n === 1n && words === 'jedna') {
+    return 'jeden'
+  }
+  return words
+}
+
+/**
  * Gets the decimal separator word based on integer part.
  * celá (0-1), celé (2-4), celých (5+)
  * @param {bigint} integerPart - The integer part of the value
@@ -538,7 +562,7 @@ export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['
  * @throws {TypeError} If value is not a valid numeric type
  * @throws {Error} If value is not a valid number format
  * @example
- * toCurrency(42)     // 'čtyřicet dva koruny'
+ * toCurrency(42)     // 'čtyřicet dvě koruny'
  * toCurrency(1)      // 'jedna koruna'
  * toCurrency(1.50)   // 'jedna koruna padesát haléřů'
  * toCurrency(-5)     // 'mínus pět korun'
@@ -548,7 +572,10 @@ function toCurrency(value, options) {
   checkMax(koruny, currencyMax)
   const { currency } = resolveOptions(options, currencyDefaults, currencyValues)
   assertCurrencyExponent(halere, currency)
-  const { major, minor } = CURRENCY_VOCAB[currency]
+  const { major, minor, majorGender: majorGenderRaw, minorGender: minorGenderRaw } = CURRENCY_VOCAB[currency]
+  // Every cs entry declares both genders (currency-vocab-contract.test.js)
+  const majorGender = /** @type {'masculine' | 'feminine'} */ (majorGenderRaw)
+  const minorGender = /** @type {'masculine' | 'feminine'} */ (minorGenderRaw)
 
   let result = ''
   if (isNegative) {
@@ -557,7 +584,7 @@ function toCurrency(value, options) {
 
   // Koruna part
   if (koruny > 0n || halere === 0n) {
-    result += integerToWords(koruny)
+    result += agreeGender(integerToWords(koruny), koruny, majorGender)
     result += ' ' + pluralize(koruny, major)
   }
 
@@ -566,7 +593,7 @@ function toCurrency(value, options) {
     if (koruny > 0n) {
       result += ' '
     }
-    result += integerToWords(halere)
+    result += agreeGender(integerToWords(halere), halere, minorGender)
     result += ' ' + pluralize(halere, /** @type {string[]} */ (minor))
   }
 
