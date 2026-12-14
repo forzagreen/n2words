@@ -56,7 +56,10 @@ Then:
    options, its options contract (see
    [docs/options-contract.md](docs/options-contract.md))
 2. Add test cases to `test/fixtures/<code>.js`
-3. Run `npm test` — the suite's gates verify everything automatically and tell
+3. Run `npm run docs:languages`. The LANGUAGES.md that `lang:add` wrote
+   describes the stub, and `npm run lint` fails until it matches your
+   finished file
+4. Run `npm test` — the suite's gates verify everything automatically and tell
    you exactly what's missing; green means done
 
 Nothing else needs editing. The shipped `n2words` CLI (`bin/`) and the demo site
@@ -74,6 +77,7 @@ npm run build && npm run site:build && npm run site:serve  # preview the site
 
 - **JavaScript:** [ESLint](https://eslint.org/) — `npm run lint:fix`
 - **Markdown:** [markdownlint](https://github.com/DavidAnson/markdownlint) — `npm run lint:md -- --fix`
+- **LANGUAGES.md:** generated from `src/` — `npm run docs:languages`; `npm run lint` fails while it's stale
 
 ## Testing
 

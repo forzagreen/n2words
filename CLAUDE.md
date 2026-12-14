@@ -221,7 +221,7 @@ miss), replace the stub with a locale profile instead: `export *` from the base,
 a `toCurrency` wrapper overriding only the default currency. This is a human call the tool doesn't
 make for you.
 
-Then: implement the form(s) you're adding (`toCardinal`, `toOrdinal`, and/or `toCurrency` — at least one) in `src/{code}.js` — **including the `*Max` declarations and `checkMax` guards** (see Language File Pattern) — add cases to `test/fixtures/{code}.js`, run `npm test`.
+Then: implement the form(s) you're adding (`toCardinal`, `toOrdinal`, and/or `toCurrency` — at least one) in `src/{code}.js` — **including the `*Max` declarations and `checkMax` guards** (see Language File Pattern) — add cases to `test/fixtures/{code}.js`, run `npm run docs:languages`, run `npm test`. The `LANGUAGES.md` that `lang:add` wrote describes the stub, and `npm run lint` fails until it matches the finished file.
 
 A new language must clear these enforced gates (in `test/`):
 
@@ -247,7 +247,8 @@ A new language must clear these enforced gates (in `test/`):
 
 ```bash
 npm test                         # Unit tests + build types
-npm run lint:fix                 # Fix linting issues
+npm run lint:fix                 # Fix linting issues, regenerate LANGUAGES.md
+npm run docs:languages           # Regenerate LANGUAGES.md from src/ (lint fails while it's stale)
 npm run bench                    # All languages
 npm run bench -- en-US           # Single language
 npm run bench -- en-US,fr-FR,de-DE  # Multiple languages
