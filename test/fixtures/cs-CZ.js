@@ -179,17 +179,18 @@ export const currency = [
   [0.50, 'padesát haléřů'],
   [0.99, 'devadesát devět haléřů'],
 
-  // Gender agreement: koruna is feminine (dvě), haléř is masculine (jeden)
+  // Gender agreement: koruna is feminine (dvě), haléř is masculine (jeden for
+  // exactly one; a compound ending in one keeps jedna with haléřů)
   [22, 'dvacet dvě koruny'],
   [12, 'dvanáct korun'],
   [102, 'sto dvě koruny'],
   [1002, 'tisíc dvě koruny'],
   [1000002, 'milion dvě koruny'],
-  [0.21, 'dvacet jeden haléřů'],
-  [0.31, 'třicet jeden haléřů'],
+  [0.21, 'dvacet jedna haléřů'],
+  [0.31, 'třicet jedna haléřů'],
   [0.11, 'jedenáct haléřů'],
   [0.22, 'dvacet dva haléře'],
-  [2.21, 'dvě koruny dvacet jeden haléřů'],
+  [2.21, 'dvě koruny dvacet jedna haléřů'],
 
   // Koruny and haléře
   [1.01, 'jedna koruna jeden haléř'],

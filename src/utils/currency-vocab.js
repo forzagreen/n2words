@@ -150,7 +150,7 @@ export const ja = { JPY: { major: ['円'], minor: null } }
 // pluralize() selects the index; this module only holds the word forms.
 /** @satisfies {Record<string, CurrencyWordForms>} */
 export const cs = {
-  CZK: { major: ['koruna', 'koruny', 'korun'], minor: ['haléř', 'haléře', 'haléřů'] },
+  CZK: { major: ['koruna', 'koruny', 'korun'], minor: ['haléř', 'haléře', 'haléřů'], majorGender: 'feminine', minorGender: 'masculine' },
 }
 
 /** @satisfies {Record<string, CurrencyWordForms>} */
