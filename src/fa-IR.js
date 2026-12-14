@@ -6,7 +6,7 @@
  * Key features:
  * - "و" (and) conjunction for compound numbers
  * - Omit "یک" (one) before thousand
- * - Pre-composed hundreds (دویست, سيصد, etc.)
+ * - Pre-composed hundreds (دویست, سیصد, چهارصد, etc.)
  */
 
 import { parseCardinalValue } from './utils/parse-cardinal.js'
@@ -33,14 +33,14 @@ const TEENS = { 10: 'ده', 11: 'یازده', 12: 'دوازده', 13: 'سیزد�
 /** @type {Record<number, string>} */
 const TENS = { 20: 'بیست', 30: 'سی', 40: 'چهل', 50: 'پنجاه', 60: 'شصت', 70: 'هفتاد', 80: 'هشتاد', 90: 'نود' }
 /** @type {Record<number, string>} */
-const HUNDREDS = { 100: 'صد', 200: 'دویست', 300: 'سيصد', 400: 'چهار صد', 500: 'پانصد', 600: 'ششصد', 700: 'هفتصد', 800: 'هشتصد', 900: 'نهصد' }
+const HUNDREDS = { 100: 'صد', 200: 'دویست', 300: 'سیصد', 400: 'چهارصد', 500: 'پانصد', 600: 'ششصد', 700: 'هفتصد', 800: 'هشتصد', 900: 'نهصد' }
 
 const THOUSAND = 'هزار'
 const MILLION = 'میلیون'
 const MILLIARD = 'میلیارد'
 
 const ZERO = 'صفر'
-const NEGATIVE = 'منفى'
+const NEGATIVE = 'منفی'
 const DECIMAL_SEP = 'ممیّز'
 
 // ============================================================================
@@ -113,7 +113,8 @@ function integerToWords(n) {
       ? ''
       : integerToWords(thousandMultiplier) + ' '
     const remainder = n % 1000n
-    const suffix = remainder === 0n ? '' : ' ' + integerToWords(remainder)
+    // "و" joins the thousands to the rest, as it does after millions: هزار و یک ("a thousand and one")
+    const suffix = remainder === 0n ? '' : ' و ' + integerToWords(remainder)
     return `${thousandPrefix}${THOUSAND}${suffix}`
   }
 
@@ -200,6 +201,11 @@ function integerToOrdinal(n) {
 
   // For 10+, add -م suffix to cardinal
   const cardinal = integerToWords(n)
+  const lastWord = cardinal.slice(cardinal.lastIndexOf(' ') + 1)
+  // 23rd is بیست و سوم, not بیست و سهم: the irregular 3rd applies to a final "سه"
+  if (lastWord === 'سه') return cardinal.slice(0, -lastWord.length) + ORDINAL_ONES[3]
+  // 30th is سی‌ام: the suffix after ی takes a zero-width non-joiner and an alef
+  if (lastWord === 'سی') return cardinal + '\u200cام'
   return cardinal + ORDINAL_SUFFIX
 }
 
@@ -248,7 +254,7 @@ export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['
  * @example
  * toCurrency(42)     // 'چهل و دو ریال'
  * toCurrency(1000)   // 'هزار ریال'
- * toCurrency(-5)     // 'منفى پنج ریال'
+ * toCurrency(-5)     // 'منفی پنج ریال'
  */
 function toCurrency(value, options) {
   const { isNegative, dollars: rial, cents } = parseCurrencyValue(value)
