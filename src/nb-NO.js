@@ -4,10 +4,10 @@
  * CLDR: nb-NO | Norwegian Bokmål as used in Norway
  *
  * Key features:
- * - Hyphenated tens+ones: "tjue-en" (21)
+ * - Tens+ones as one word: "tjueen" (21)
  * - "og" conjunction after hundreds
  * - Comma separator after thousands before hundreds
- * - Short scale: million, milliard, billion, etc.
+ * - Long scale: million, milliard, billion (10^12), etc.
  */
 
 import { parseCardinalValue } from './utils/parse-cardinal.js'
@@ -34,8 +34,17 @@ const ZERO = 'null'
 const NEGATIVE = 'minus'
 const DECIMAL_SEP = 'komma'
 
-// Short scale: million, milliard, billion, etc.
-const SCALES = ['million', 'milliard', 'billion', 'billiard', 'kvintillion', 'sekstillion', 'septillion', 'oktillion']
+// Long scale as [singular, plural]: "en million", "to millioner"
+const SCALES = [
+  ['million', 'millioner'],
+  ['milliard', 'milliarder'],
+  ['billion', 'billioner'],
+  ['billiard', 'billiarder'],
+  ['trillion', 'trillioner'],
+  ['trilliard', 'trilliarder'],
+  ['kvadrillion', 'kvadrillioner'],
+  ['kvadrilliard', 'kvadrilliarder'],
+]
 
 // Supported magnitude ceiling (checked at the public entry points). SCALES is
 // indexed [scaleIndex - 2] (units and thousands separate), so segments are
@@ -115,8 +124,8 @@ function buildSegment(n) {
     parts.push(TENS[tens])
   }
   else {
-    // Hyphenated: "tjue-en"
-    parts.push(TENS[tens] + '-' + ONES[ones])
+    // One word: "tjueen"
+    parts.push(TENS[tens] + ONES[ones])
   }
 
   // Combine with " og " between hundreds and remainder
@@ -211,8 +220,9 @@ function buildLargeNumberWords(n) {
         parts.push({ word: segmentResult.word + ' ' + THOUSAND, hasHundred: false, type: 'thousand' })
       }
       else {
-        // Millions+
-        const scaleWord = SCALES[scaleIndex - 2]
+        // Millions+: "en million" but "to millioner"
+        const [singular, plural] = SCALES[scaleIndex - 2]
+        const scaleWord = segment === 1 ? singular : plural
         parts.push({ word: segmentResult.word + ' ' + scaleWord, hasHundred: false, type: 'million' })
       }
     }
@@ -302,7 +312,7 @@ function decimalPartToWords(decimalPart) {
  * @throws {TypeError} If value is not a valid numeric type
  * @throws {Error} If value is not a valid number format
  * @example
- * toCardinal(21)       // 'tjue-en'
+ * toCardinal(21)       // 'tjueen'
  * toCardinal(101)      // 'en hundre og en'
  * toCardinal(1000000)  // 'en million'
  */
@@ -344,7 +354,7 @@ function sub100ToOrdinal(n) {
   const ones = n % 10
   const tens = Math.trunc(n / 10)
   if (ones === 0) return ORDINAL_TENS[tens]
-  return TENS[tens] + '-' + ORDINAL_SPECIAL[ones]
+  return TENS[tens] + ORDINAL_SPECIAL[ones]
 }
 
 /**
@@ -352,9 +362,9 @@ function sub100ToOrdinal(n) {
  *
  * Only the last element of the number takes the ordinal form; everything
  * before it stays cardinal: "en hundre og første", "to tusende".
- * - 1-99: the ordinal word (første, tjue-første, tjuende, nittiende)
+ * - 1-99: the ordinal word (første, tjueførste, tjuende, nittiende)
  * - hundre, tusen: add -de
- * - million, milliard, ...: add -te
+ * - million, milliard, ...: singular + -te, even after a multiplier ("to millionte")
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Norwegian ordinal words
  */
@@ -370,8 +380,16 @@ function integerToOrdinal(n) {
   // Ends in hundre or tusen
   if (n % 1_000_000n !== 0n) return cardinal + 'de'
 
-  // Ends in a scale noun
-  return cardinal + 'te'
+  // Ends in a scale noun: find the lowest nonzero group (index 0 = million).
+  let rest = n / 1_000_000n
+  let scaleIndex = 0
+  while (rest % 1000n === 0n) {
+    rest /= 1000n
+    scaleIndex++
+  }
+  const [singular, plural] = SCALES[scaleIndex]
+  const scaleWord = rest % 1000n === 1n ? singular : plural
+  return cardinal.slice(0, -scaleWord.length) + singular + 'te'
 }
 
 /**
@@ -383,7 +401,7 @@ function integerToOrdinal(n) {
  * @example
  * toOrdinal(1)    // 'første'
  * toOrdinal(2)    // 'andre'
- * toOrdinal(21)   // 'tjue-ende'
+ * toOrdinal(21)   // 'tjueførste'
  */
 function toOrdinal(value) {
   const integerPart = parseOrdinalValue(value)
@@ -417,7 +435,7 @@ export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['
  * @throws {Error} If value is not a valid number format
  * @example
  * toCurrency(1)      // 'en krone'
- * toCurrency(42)     // 'førti-to kroner'
+ * toCurrency(42)     // 'førtito kroner'
  * toCurrency(1.50)   // 'en krone og femti øre'
  */
 function toCurrency(value, options) {
