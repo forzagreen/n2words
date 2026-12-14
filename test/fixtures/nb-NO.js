@@ -93,24 +93,41 @@ export const ordinal = [
   [11, 'ellevte'],
   [12, 'tolvte'],
 
-  // Regular forms (cardinal + de)
+  // Teens and tens
   [13, 'trettende'],
   [14, 'fjortende'],
+  [18, 'attende'],
   [19, 'nittende'],
-  [20, 'tjuede'],
-  [21, 'tjue-ende'],
-  [30, 'trettide'],
-  [42, 'førti-tode'],
-  [99, 'nitti-niede'],
+  [20, 'tjuende'],
+  [30, 'trettiende'],
+  [40, 'førtiende'],
+  [90, 'nittiende'],
+
+  // Only the last element takes the ordinal form
+  [21, 'tjue-første'],
+  [22, 'tjue-andre'],
+  [23, 'tjue-tredje'],
+  [42, 'førti-andre'],
+  [57, 'femti-sjuende'],
+  [99, 'nitti-niende'],
 
   // Hundreds
   [100, 'en hundrede'],
-  [101, 'en hundre og ende'],
+  [101, 'en hundre og første'],
+  [111, 'en hundre og ellevte'],
+  [120, 'en hundre og tjuende'],
   [200, 'to hundrede'],
 
   // Thousands
   [1000, 'en tusende'],
-  [1001, 'en tusen og ende'],
+  [1001, 'en tusen og første'],
+  [1020, 'en tusen og tjuende'],
+  [2000, 'to tusende'],
+
+  // Millions and up
+  [1_000_000, 'en millionte'],
+  [1_000_001, 'en million og første'],
+  [2_000_000_000, 'to milliardte'],
 ]
 
 /**
