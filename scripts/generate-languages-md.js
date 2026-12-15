@@ -23,6 +23,12 @@ import { getExportedForms } from '../test/helpers/language-helpers.js'
 import { getLanguageName } from '../test/helpers/language-naming.js'
 import { buildOptionsIndex } from './lib/options-index.js'
 
+// Every sort compares in English. localeCompare with no locale uses the
+// machine's own language, and Czech or Lithuanian collation puts some names in
+// a different order, so LANGUAGES.md would depend on who generated it, and
+// `npm run lint` would fail on a correct copy elsewhere.
+const compareText = new Intl.Collator('en').compare
+
 // ============================================================================
 // Language Discovery
 // ============================================================================
@@ -43,7 +49,7 @@ function getLanguageCodes() {
     .filter(f => f.isFile() && f.name.endsWith('.js') && !f.name.startsWith('utils'))
     .map(f => f.name.replace('.js', ''))
     .filter(code => !code.includes('/')) // Exclude utils subfolder
-    .sort((a, b) => a.localeCompare(b))
+    .sort(compareText)
 }
 
 /**
@@ -163,7 +169,7 @@ function collectOptionsByLanguage(codes) {
   }
 
   // Sort by language name
-  return result.sort((a, b) => a.language.localeCompare(b.language))
+  return result.sort((a, b) => compareText(a.language, b.language))
 }
 
 /**
@@ -217,7 +223,7 @@ function groupByFamily(codes) {
     if (!families.has(primary)) families.set(primary, [])
     families.get(primary).push(code)
   }
-  for (const variants of families.values()) variants.sort((a, b) => a.localeCompare(b))
+  for (const variants of families.values()) variants.sort(compareText)
   return families
 }
 
@@ -250,7 +256,7 @@ function formatFamilyTable(families, aliases, optionAnchors, displayName) {
     const anchor = optionAnchors.get(anchorCode)
     return anchor ? `[\`${label}\`](#${anchor})` : `\`${label}\``
   }
-  const sortedPrimaries = [...families.keys()].sort((a, b) => displayName(a).localeCompare(displayName(b)))
+  const sortedPrimaries = [...families.keys()].sort((a, b) => compareText(displayName(a), displayName(b)))
   for (const primary of sortedPrimaries) {
     const variants = families.get(primary)
     const entryTarget = aliases.get(primary)
@@ -357,7 +363,7 @@ function formatCurrencyCoverage(codes, mods, families, aliases) {
         collapsed.push(...familyCodesInList)
       }
     }
-    return collapsed.sort((a, b) => a.localeCompare(b))
+    return collapsed.sort(compareText)
   }
 
   // Most widely-known currencies first: that ordering puts the genuinely
@@ -365,7 +371,7 @@ function formatCurrencyCoverage(codes, mods, families, aliases) {
   // bottom, which is what makes the gaps legible at a glance.
   const sorted = [...byCurrency.entries()].sort(([isoA, a], [isoB, b]) => {
     const total = entry => entry.isDefault.length + entry.alsoNamed.length
-    return total(b) - total(a) || isoA.localeCompare(isoB)
+    return total(b) - total(a) || compareText(isoA, isoB)
   })
 
   const lines = [
