@@ -494,16 +494,19 @@ entry point resolves to.
 
 \`\`\`js
 // Most languages: import via their bare-tag entry point
-import { toCardinal } from 'n2words/de'
 import { toCardinal, toOrdinal, toCurrency } from 'n2words/de'
 
-toCardinal(42)     // 'zweiundvierzig'
-toOrdinal(42)      // 'zweiundvierzigste' (if supported)
-toCurrency(42.50)  // 'zweiundvierzig Euro und fünfzig Cent' (if supported)
+toCardinal(42)  // 'zweiundvierzig'
+toOrdinal(42)   // 'zweiundvierzigste' (if supported)
 
-// Need a specific regional/script variant, or one of the 4 languages with
+// A bare tag names a language, not a country, so name the currency
+toCurrency(42.50, { currency: 'EUR' })  // 'zweiundvierzig Euro und fünfzig Cent' (if supported)
+
+// Need a specific regional/script variant, or one of the ${noEntryPointFamilyCount} languages with
 // no single default? Import the full BCP 47 code instead
-import { toCardinal } from 'n2words/en-GB'
+import { toCardinal as gb } from 'n2words/en-GB'
+
+gb(101)  // 'one hundred and one'
 \`\`\`
 
 ### Import Paths
