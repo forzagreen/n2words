@@ -18,7 +18,7 @@
  *   _site/languages.json (default) — see build-site.js, which calls this.
  */
 
-import { writeFileSync, statSync, readFileSync } from 'node:fs'
+import { writeFileSync, readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { createHash } from 'node:crypto'
 import { getLanguageCodes, getExportedForms, FORM_EXPORTS } from '../test/helpers/language-helpers.js'
@@ -98,13 +98,16 @@ function maxLabel(max) {
  * @returns {{ raw: number, gzip: number } | null} Byte sizes
  */
 function bundleSize(path) {
+  // One read, no stat first: the bytes measured are the bytes gzipped. A
+  // missing file (ENOENT) or a directory (EISDIR) both land in the catch.
+  let bytes
   try {
-    if (!statSync(path).isFile()) return null
-    return { raw: statSync(path).size, gzip: gzipSync(readFileSync(path)).length }
+    bytes = readFileSync(path)
   }
   catch {
     return null
   }
+  return { raw: bytes.length, gzip: gzipSync(bytes).length }
 }
 
 /**
