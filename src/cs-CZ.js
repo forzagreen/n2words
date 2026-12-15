@@ -77,12 +77,21 @@ const ORDINAL_HUNDREDS = ['', 'stý', 'dvoustý', 'třístý', 'čtyřstý', 'p�
 
 // Scale ordinals
 // Ordinals of the scale words, indexed by PLURAL_FORMS key minus one. The
-// Internetová jazyková příručka gives tisící, miliontý, miliardtý and biliontý;
-// the rest follow the same pattern (the stem plus -tý, an -arda noun dropping
-// its -a), so every PLURAL_FORMS key has one.
+// Internetová jazyková příručka gives tisící, miliontý, miliardtý and biliontý,
+// and also triliontý and kvadriliontý (SSJČ entries under trilion and
+// kvadrilion, like biliontý under bilion). Only biliardtý, triliardtý and
+// kvadriliardtý are by analogy with miliardtý (the stem plus -tý, an -arda
+// noun dropping its -a), so every PLURAL_FORMS key has one.
 const ORDINAL_SCALES = [
-  'tisící', 'miliontý', 'miliardtý', 'biliontý', 'biliardtý',
-  'triliontý', 'triliardtý', 'kvadriliontý', 'kvadriliardtý',
+  'tisící',
+  'miliontý',
+  'miliardtý',
+  'biliontý',
+  'biliardtý',
+  'triliontý',
+  'triliardtý',
+  'kvadriliontý',
+  'kvadriliardtý',
 ]
 
 // ============================================================================
@@ -489,12 +498,8 @@ function buildLargeOrdinal(n) {
     const isLastNonZero = (i === lastNonZeroIdx)
 
     if (i === 0) {
-      if (isLastNonZero) {
-        parts.push(integerToOrdinal(segment))
-      }
-      else {
-        parts.push(buildSegmentWithHundreds(Number(segment)))
-      }
+      // Lowest segment is always the last non-zero one
+      parts.push(integerToOrdinal(segment))
     }
     else {
       if (isLastNonZero) {
