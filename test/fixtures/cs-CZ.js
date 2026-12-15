@@ -156,6 +156,24 @@ export const ordinal = [
   // Millions
   [1000000, 'miliontý'],
   [2000000, 'dva miliontý'],
+
+  // Past a million the last word is the ordinal one, as below it (#531)
+  [1_000_001, 'milion první'],
+  [1_001_000, 'milion tisící'],
+  [1_002_003, 'milion dva tisíce třetí'],
+  [2_500_000, 'dva miliony pět set tisící'],
+  [1_000_000_001, 'miliarda první'],
+  [123_456_789, 'sto dvacet tři miliony čtyři sta padesát šest tisíc sedm set osmdesát devátý'],
+
+  // Every scale word has an ordinal form, up to the ceiling (#531)
+  [1_000_000_000, 'miliardtý'],
+  [10n ** 12n, 'biliontý'],
+  [10n ** 15n, 'biliardtý'],
+  [2n * 10n ** 18n, 'dva triliontý'],
+  [10n ** 21n, 'triliardtý'],
+  [10n ** 24n, 'kvadriliontý'],
+  [10n ** 27n, 'kvadriliardtý'],
+  [10n ** 27n + 1n, 'kvadriliarda první'],
 ]
 
 /**

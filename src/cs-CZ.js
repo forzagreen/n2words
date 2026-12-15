@@ -82,7 +82,23 @@ const ORDINAL_TENS = ['', '', 'dvacátý', 'třicátý', 'čtyřicátý', 'pades
 const ORDINAL_HUNDREDS = ['', 'stý', 'dvoustý', 'třístý', 'čtyřstý', 'pětistý', 'šestistý', 'sedmistý', 'osmistý', 'devítistý']
 
 // Scale ordinals
-const ORDINAL_SCALES = ['tisící', 'miliontý', 'miliardtý', 'biliontý']
+// Ordinals of the scale words, indexed by PLURAL_FORMS key minus one. The
+// Internetová jazyková příručka gives tisící, miliontý, miliardtý and biliontý,
+// and also triliontý and kvadriliontý (SSJČ entries under trilion and
+// kvadrilion, like biliontý under bilion). Only biliardtý, triliardtý and
+// kvadriliardtý are by analogy with miliardtý (the stem plus -tý, an -arda
+// noun dropping its -a), so every PLURAL_FORMS key has one.
+const ORDINAL_SCALES = [
+  'tisící',
+  'miliontý',
+  'miliardtý',
+  'biliontý',
+  'biliardtý',
+  'triliontý',
+  'triliardtý',
+  'kvadriliontý',
+  'kvadriliardtý',
+]
 
 // ============================================================================
 // Segment Building
@@ -485,12 +501,9 @@ function buildLargeOrdinal(n) {
     temp = temp / 1000n
   }
 
-  let lastNonZeroIdx = 0
-  for (let i = 0; i < segmentValues.length; i++) {
-    if (segmentValues[i] !== 0n) {
-      lastNonZeroIdx = i
-    }
-  }
+  // The last word said is the lowest non-zero segment's, so that is the one
+  // that takes the ordinal form: milion první, milion tisící
+  const lastNonZeroIdx = segmentValues.findIndex(segment => segment !== 0n)
 
   const parts = []
 
@@ -501,20 +514,16 @@ function buildLargeOrdinal(n) {
     const isLastNonZero = (i === lastNonZeroIdx)
 
     if (i === 0) {
-      if (isLastNonZero) {
-        parts.push(integerToOrdinal(segment))
-      }
-      else {
-        parts.push(buildSegmentWithHundreds(Number(segment)))
-      }
+      // Lowest segment is always the last non-zero one
+      parts.push(integerToOrdinal(segment))
     }
     else {
       if (isLastNonZero) {
         if (segment === 1n) {
-          parts.push(ORDINAL_SCALES[i - 1] || PLURAL_FORMS[i][0])
+          parts.push(ORDINAL_SCALES[i - 1])
         }
         else {
-          parts.push(buildSegment(Number(segment)) + ' ' + (ORDINAL_SCALES[i - 1] || PLURAL_FORMS[i][0]))
+          parts.push(buildSegment(Number(segment)) + ' ' + ORDINAL_SCALES[i - 1])
         }
       }
       else {
