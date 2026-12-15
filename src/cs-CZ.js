@@ -49,6 +49,12 @@ const PLURAL_FORMS = {
   9: ['kvadriliarda', 'kvadriliardy', 'kvadriliard'], // 10^27
 }
 
+// Scale words of feminine gender (miliarda, biliarda, triliarda, kvadriliarda),
+// keyed like PLURAL_FORMS. A count ending in two takes "dvě" before them
+// (dvě miliardy), as it does before a feminine currency noun; the others are
+// masculine and take "dva" (dva miliony).
+const FEMININE_SCALE_KEYS = new Set([3, 5, 7, 9])
+
 // PLURAL_FORMS is keyed by 1000-power; past its largest key the builder drops the
 // scale word (cardinal) or dereferences undefined (ordinal), so cap there.
 const MAX_SCALE_KEY = Math.max(...Object.keys(PLURAL_FORMS).map(Number))
@@ -222,6 +228,17 @@ function agreeGender(words, n, gender) {
 }
 
 /**
+ * Spells the count in front of a scale word, in the scale word's gender.
+ * @param {bigint} segment - The count, 2-999
+ * @param {number} scaleKey - The scale word's PLURAL_FORMS key
+ * @returns {string} Czech words for the count
+ */
+function buildScaleMultiplier(segment, scaleKey) {
+  const words = buildSegment(Number(segment))
+  return FEMININE_SCALE_KEYS.has(scaleKey) ? agreeGender(words, segment, 'feminine') : words
+}
+
+/**
  * Gets the decimal separator word based on integer part.
  * celá (0-1), celé (2-4), celých (5+)
  * @param {bigint} integerPart - The integer part of the value
@@ -324,8 +341,7 @@ function buildLargeNumberWords(n) {
           result += scaleWord
         }
         else {
-          // Use masculine form for multiplier before scale words
-          result += buildSegment(Number(segment)) + ' ' + scaleWord
+          result += buildScaleMultiplier(segment, i) + ' ' + scaleWord
         }
       }
       else {
@@ -518,7 +534,7 @@ function buildLargeOrdinal(n) {
             parts.push(scaleWord)
           }
           else {
-            parts.push(buildSegment(Number(segment)) + ' ' + scaleWord)
+            parts.push(buildScaleMultiplier(segment, i) + ' ' + scaleWord)
           }
         }
       }
