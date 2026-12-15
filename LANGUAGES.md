@@ -132,7 +132,7 @@ reference.
 |`en-US`|American English|10^66 - 1 [*](#american-english-en-us)|10^66 - 1|10^66 - 1 [*](#american-english-en-us)|
 |`en-ZA`|English (South Africa)|10^66 - 1|10^66 - 1|10^66 - 1 [*](#english-south-africa-en-za)|
 |`es-ES`|European Spanish|10^30 - 1 [*](#european-spanish-es-es)|10^9 - 1 [*](#european-spanish-es-es)|10^30 - 1 [*](#european-spanish-es-es)|
-|`es-MX`|Mexican Spanish|10^30 - 1|10^9 - 1|10^30 - 1 [*](#mexican-spanish-es-mx)|
+|`es-MX`|Mexican Spanish|10^30 - 1 [*](#mexican-spanish-es-mx)|10^9 - 1 [*](#mexican-spanish-es-mx)|10^30 - 1 [*](#mexican-spanish-es-mx)|
 |`es-US`|Spanish (United States)|10^21 - 1 [*](#spanish-united-states-es-us)|10^9 - 1 [*](#spanish-united-states-es-us)|10^21 - 1 [*](#spanish-united-states-es-us)|
 |`eu-ES`|Basque (Spain)|10^24 - 1 [*](#basque-spain-eu-es)|10^24 - 1 [*](#basque-spain-eu-es)|10^24 - 1 [*](#basque-spain-eu-es)|
 |`fa-IR`|Persian (Iran)|∞|∞|∞ [*](#persian-iran-fa-ir)|
@@ -163,7 +163,7 @@ reference.
 |`pl-PL`|Polish (Poland)|10^33 - 1 [*](#polish-poland-pl-pl)|10^24 - 1|10^33 - 1 [*](#polish-poland-pl-pl)|
 |`pt-BR`|Brazilian Portuguese|10^27 - 1|10^24 - 1|10^27 - 1 [*](#brazilian-portuguese-pt-br)|
 |`pt-PT`|European Portuguese|10^30 - 1|10^21 - 1|10^30 - 1 [*](#european-portuguese-pt-pt)|
-|`ro-MD`|Romanian (Moldova)|10^30 - 1|10^9 - 1|10^30 - 1 [*](#romanian-moldova-ro-md)|
+|`ro-MD`|Romanian (Moldova)|10^30 - 1 [*](#romanian-moldova-ro-md)|10^9 - 1|10^30 - 1 [*](#romanian-moldova-ro-md)|
 |`ro-RO`|Romanian (Romania)|10^30 - 1 [*](#romanian-romania-ro-ro)|10^9 - 1|10^30 - 1 [*](#romanian-romania-ro-ro)|
 |`ru-RU`|Russian (Russia)|10^33 - 1 [*](#russian-russia-ru-ru)|10^33 - 1|10^33 - 1 [*](#russian-russia-ru-ru)|
 |`sr-Cyrl-RS`|Serbian (Cyrillic, Serbia)|10^30 - 1 [*](#serbian-cyrillic-serbia-sr-cyrl-rs)|10^30 - 1|10^30 - 1 [*](#serbian-cyrillic-serbia-sr-cyrl-rs)|
@@ -677,6 +677,8 @@ own defaults.
 
 |Option|Form|Type|Default|Description|
 |------|----|----|-------|-----------|
+|`gender`|cardinal|'feminine' \| 'masculine'|`masculine`|Grammatical gender|
+|`gender`|ordinal|'feminine' \| 'masculine'|`masculine`|Grammatical gender|
 |`and`|currency|`boolean`|`true`|Use "con" between the major and minor unit|
 |`currency`|currency|'EUR' \| 'MXN' \| 'USD'|`MXN`|ISO 4217 currency code to name the amount in|
 
@@ -709,6 +711,7 @@ own defaults.
 
 |Option|Form|Type|Default|Description|
 |------|----|----|-------|-----------|
+|`gender`|cardinal|'feminine' \| 'masculine'|`masculine`|Gender for numbers|
 |`currency`|currency|'MDL' \| 'RON'|`MDL`|ISO 4217 currency code to name the amount in|
 
 ### Romanian (Romania) (`ro-RO`)

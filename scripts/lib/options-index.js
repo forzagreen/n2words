@@ -81,6 +81,8 @@ export function buildOptionsIndex(codes, mods) {
     }
     const checker = project.checker
     const index = new Map()
+    // code -> form functions its own file declares, options or not
+    const declared = new Map()
 
     for (const code of codes) {
       const sourceFile = project.program.getSourceFile(resolve('src', `${code}.js`))
@@ -88,11 +90,13 @@ export function buildOptionsIndex(codes, mods) {
         throw new Error(`Could not load source for "${code}" (src/${code}.js) — cannot extract options`)
       }
       const byFunction = new Map()
+      const declaredHere = new Set()
 
       for (const node of sourceFile.statements) {
         if (!isFunctionDeclaration(node) || !node.name) continue
         const fnName = node.name.text
         if (!(fnName in FORM_FUNCTIONS)) continue
+        declaredHere.add(fnName)
 
         const optionsParam = node.parameters.find(
           p => isIdentifier(p.name) && p.name.text === 'options',
@@ -132,6 +136,21 @@ export function buildOptionsIndex(codes, mods) {
       }
 
       index.set(code, byFunction)
+      declared.set(code, declaredHere)
+    }
+
+    // A locale profile takes toCardinal and toOrdinal from its base through
+    // `export *`, so its own file declares neither, and the loop above finds
+    // no options for them. They are the base's functions, so they take the
+    // base's options: find the variant whose file declares the same function.
+    for (const code of codes) {
+      for (const fnName of Object.keys(FORM_FUNCTIONS)) {
+        const fn = mods.get(code)?.[fnName]
+        if (typeof fn !== 'function' || declared.get(code).has(fnName)) continue
+        const owner = codes.find(other => declared.get(other).has(fnName) && mods.get(other)?.[fnName] === fn)
+        const options = owner === undefined ? undefined : index.get(owner).get(fnName)
+        if (options !== undefined) index.get(code).set(fnName, options)
+      }
     }
 
     return index
