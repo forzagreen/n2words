@@ -25,6 +25,11 @@ import { getLanguageCodes, getExportedForms, FORM_EXPORTS } from '../test/helper
 import { getLanguageName } from '../test/helpers/language-naming.js'
 import { buildOptionsIndex } from './lib/options-index.js'
 
+// Every sort compares in English. localeCompare with no locale uses the
+// machine's own language, and Czech or Lithuanian collation puts some names in
+// a different order, so the site's lists would depend on where it was built.
+const compareText = new Intl.Collator('en').compare
+
 const FORMS = /** @type {const} */ (['cardinal', 'ordinal', 'currency'])
 
 // Scripts written right-to-left. `Intl.Locale.prototype.getTextInfo` answers
@@ -239,7 +244,7 @@ function spellingGroups(codes, signatures, profileOf, defaultCode) {
     .sort((a, b) => {
       if (a.representative === defaultCode) return -1
       if (b.representative === defaultCode) return 1
-      return b.codes.length - a.codes.length || a.representative.localeCompare(b.representative)
+      return b.codes.length - a.codes.length || compareText(a.representative, b.representative)
     })
 }
 
@@ -353,7 +358,7 @@ async function main() {
   const outFile = process.argv[2] ?? '_site/languages.json'
   const pkg = JSON.parse(readFileSync('./package.json', 'utf8'))
 
-  const allCodes = getLanguageCodes().sort((a, b) => a.localeCompare(b))
+  const allCodes = getLanguageCodes().sort(compareText)
   const allMods = new Map(
     await Promise.all(allCodes.map(async code => /** @type {const} */ ([code, await import(`../src/${code}.js`)]))),
   )
@@ -436,7 +441,7 @@ async function main() {
         bundle: bundleSize(`dist/${target ? target.bareTag : landing.code}.js`),
       }
     })
-    .sort((a, b) => a.name.localeCompare(b.name))
+    .sort((a, b) => compareText(a.name, b.name))
 
   const manifest = {
     version: pkg.version,
