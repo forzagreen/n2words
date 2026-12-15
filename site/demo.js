@@ -131,9 +131,9 @@ function specifier() {
 /**
  * Drop an explicit currency that the current selection can't or needn't name.
  *
- * Two cases collapse to "nothing named": a currency this language has no words
- * for (carried over from a previous language), and one that merely restates
- * the resolved variant's own default. The second matters because the snippet
+ * Two cases collapse to "nothing named": a currency the resolved variant has no
+ * words for (carried over from another language or region), and one that
+ * merely restates its own default. The second matters because the snippet
  * shows the shortest call producing this output — the same rule the options
  * panel already follows by reporting only what differs from a declared default.
  * Without it, picking GBP and then picking USD back on en-US leaves an explicit
@@ -142,7 +142,7 @@ function specifier() {
  */
 function normalizeCurrency() {
   if (state.currency === null) return
-  if (!family().currencies.includes(state.currency) || state.currency === variant().defaultCurrency) {
+  if (!variant().currencies.includes(state.currency) || state.currency === variant().defaultCurrency) {
     state.currency = null
   }
 }
@@ -216,7 +216,7 @@ function refineSummary(element, now, count) {
  */
 function renderCurrency() {
   const item = variant()
-  const known = family().currencies
+  const known = item.currencies
   const isCurrency = state.form === 'currency' && item.forms.currency !== undefined
 
   // Open it the moment currency becomes relevant — the note inside is the
@@ -244,7 +244,9 @@ function renderCurrency() {
   elements.currencyNote.innerHTML = usingDefault
     ? `A default currency belongs to a country, so this imports <code>${escapeHtml(item.code)}</code> to borrow ${escapeHtml(fallback)}.`
     + (family().entry ? ` <button type="button" class="linky" id="show-throw">See what <code>${escapeHtml(family().entry)}</code> throws</button>` : '')
-    : `${escapeHtml(family().name)} knows currency words for ${known.length} currencies, so any entry point can name `
+    : (family().currenciesVary
+        ? `<code>${escapeHtml(item.code)}</code> knows currency words for ${known.length} currencies, so it can name `
+        : `${escapeHtml(family().name)} knows currency words for ${known.length} currencies, so any entry point can name `)
       + `${escapeHtml(state.currency)} explicitly — no country involved.`
 
   const throwButton = $('#show-throw')
