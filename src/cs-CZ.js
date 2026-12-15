@@ -49,6 +49,12 @@ const PLURAL_FORMS = {
   9: ['kvadriliarda', 'kvadriliardy', 'kvadriliard'], // 10^27
 }
 
+// Scale words of feminine gender (miliarda, biliarda, triliarda, kvadriliarda),
+// keyed like PLURAL_FORMS. A count ending in two takes "dvě" before them
+// (dvě miliardy), as it does before a feminine currency noun; the others are
+// masculine and take "dva" (dva miliony).
+const FEMININE_SCALE_KEYS = new Set([3, 5, 7, 9])
+
 // PLURAL_FORMS is keyed by 1000-power; past its largest key the builder drops the
 // scale word (cardinal) or dereferences undefined (ordinal), so cap there.
 const MAX_SCALE_KEY = Math.max(...Object.keys(PLURAL_FORMS).map(Number))
@@ -76,7 +82,23 @@ const ORDINAL_TENS = ['', '', 'dvacátý', 'třicátý', 'čtyřicátý', 'pades
 const ORDINAL_HUNDREDS = ['', 'stý', 'dvoustý', 'třístý', 'čtyřstý', 'pětistý', 'šestistý', 'sedmistý', 'osmistý', 'devítistý']
 
 // Scale ordinals
-const ORDINAL_SCALES = ['tisící', 'miliontý', 'miliardtý', 'biliontý']
+// Ordinals of the scale words, indexed by PLURAL_FORMS key minus one. The
+// Internetová jazyková příručka gives tisící, miliontý, miliardtý and biliontý,
+// and also triliontý and kvadriliontý (SSJČ entries under trilion and
+// kvadrilion, like biliontý under bilion). Only biliardtý, triliardtý and
+// kvadriliardtý are by analogy with miliardtý (the stem plus -tý, an -arda
+// noun dropping its -a), so every PLURAL_FORMS key has one.
+const ORDINAL_SCALES = [
+  'tisící',
+  'miliontý',
+  'miliardtý',
+  'biliontý',
+  'biliardtý',
+  'triliontý',
+  'triliardtý',
+  'kvadriliontý',
+  'kvadriliardtý',
+]
 
 // ============================================================================
 // Segment Building
@@ -206,6 +228,17 @@ function agreeGender(words, n, gender) {
 }
 
 /**
+ * Spells the count in front of a scale word, in the scale word's gender.
+ * @param {bigint} segment - The count, 2-999
+ * @param {number} scaleKey - The scale word's PLURAL_FORMS key
+ * @returns {string} Czech words for the count
+ */
+function buildScaleMultiplier(segment, scaleKey) {
+  const words = buildSegment(Number(segment))
+  return FEMININE_SCALE_KEYS.has(scaleKey) ? agreeGender(words, segment, 'feminine') : words
+}
+
+/**
  * Gets the decimal separator word based on integer part.
  * celá (0-1), celé (2-4), celých (5+)
  * @param {bigint} integerPart - The integer part of the value
@@ -308,8 +341,7 @@ function buildLargeNumberWords(n) {
           result += scaleWord
         }
         else {
-          // Use masculine form for multiplier before scale words
-          result += buildSegment(Number(segment)) + ' ' + scaleWord
+          result += buildScaleMultiplier(segment, i) + ' ' + scaleWord
         }
       }
       else {
@@ -469,12 +501,9 @@ function buildLargeOrdinal(n) {
     temp = temp / 1000n
   }
 
-  let lastNonZeroIdx = 0
-  for (let i = 0; i < segmentValues.length; i++) {
-    if (segmentValues[i] !== 0n) {
-      lastNonZeroIdx = i
-    }
-  }
+  // The last word said is the lowest non-zero segment's, so that is the one
+  // that takes the ordinal form: milion první, milion tisící
+  const lastNonZeroIdx = segmentValues.findIndex(segment => segment !== 0n)
 
   const parts = []
 
@@ -485,20 +514,16 @@ function buildLargeOrdinal(n) {
     const isLastNonZero = (i === lastNonZeroIdx)
 
     if (i === 0) {
-      if (isLastNonZero) {
-        parts.push(integerToOrdinal(segment))
-      }
-      else {
-        parts.push(buildSegmentWithHundreds(Number(segment)))
-      }
+      // Lowest segment is always the last non-zero one
+      parts.push(integerToOrdinal(segment))
     }
     else {
       if (isLastNonZero) {
         if (segment === 1n) {
-          parts.push(ORDINAL_SCALES[i - 1] || PLURAL_FORMS[i][0])
+          parts.push(ORDINAL_SCALES[i - 1])
         }
         else {
-          parts.push(buildSegment(Number(segment)) + ' ' + (ORDINAL_SCALES[i - 1] || PLURAL_FORMS[i][0]))
+          parts.push(buildSegment(Number(segment)) + ' ' + ORDINAL_SCALES[i - 1])
         }
       }
       else {
@@ -509,7 +534,7 @@ function buildLargeOrdinal(n) {
             parts.push(scaleWord)
           }
           else {
-            parts.push(buildSegment(Number(segment)) + ' ' + scaleWord)
+            parts.push(buildScaleMultiplier(segment, i) + ' ' + scaleWord)
           }
         }
       }

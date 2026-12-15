@@ -80,23 +80,30 @@ export const cardinal = [
   [2_000_000, 'dva miliony'],
   [5_000_000, 'pět milionů'],
   [1_000_000_000, 'miliarda'],
-  [2_000_000_000, 'dva miliardy'],
+  [2_000_000_000, 'dvě miliardy'],
+  // miliarda and the other -arda scale words are feminine: a count ending in
+  // two takes "dvě", except in 12
+  [22_000_000_000, 'dvacet dvě miliardy'],
+  [202_000_000_000, 'dvě stě dvě miliardy'],
+  [12_000_000_000, 'dvanáct miliard'],
+  [2_002_002_002, 'dvě miliardy dva miliony dva tisíce dva'],
   [5_000_000_000, 'pět miliard'],
   [1_000_000_000_000, 'bilion'],
   [2_000_000_000_000, 'dva biliony'],
   [5_000_000_000_000, 'pět bilionů'],
   [1_000_000_000_000_000, 'biliarda'],
-  [2_000_000_000_000_000, 'dva biliardy'],
+  [2_000_000_000_000_000, 'dvě biliardy'],
   [5_000_000_000_000_000, 'pět biliard'],
   [1_000_000_000_000_000_000n, 'trilion'],
   [2_000_000_000_000_000_000n, 'dva triliony'],
   [5_000_000_000_000_000_000n, 'pět trilionů'],
   [1_000_000_000_000_000_000_000n, 'triliarda'],
-  [2_000_000_000_000_000_000_000n, 'dva triliardy'],
+  [2_000_000_000_000_000_000_000n, 'dvě triliardy'],
   [5_000_000_000_000_000_000_000n, 'pět triliard'],
   [1_000_000_000_000_000_000_000_000n, 'kvadrilion'],
   [2_000_000_000_000_000_000_000_000n, 'dva kvadriliony'],
   [5_000_000_000_000_000_000_000_000n, 'pět kvadrilionů'],
+  [2_000_000_000_000_000_000_000_000_000n, 'dvě kvadriliardy'],
 ]
 
 /**
@@ -149,6 +156,24 @@ export const ordinal = [
   // Millions
   [1000000, 'miliontý'],
   [2000000, 'dva miliontý'],
+
+  // Past a million the last word is the ordinal one, as below it (#531)
+  [1_000_001, 'milion první'],
+  [1_001_000, 'milion tisící'],
+  [1_002_003, 'milion dva tisíce třetí'],
+  [2_500_000, 'dva miliony pět set tisící'],
+  [1_000_000_001, 'miliarda první'],
+  [123_456_789, 'sto dvacet tři miliony čtyři sta padesát šest tisíc sedm set osmdesát devátý'],
+
+  // Every scale word has an ordinal form, up to the ceiling (#531)
+  [1_000_000_000, 'miliardtý'],
+  [10n ** 12n, 'biliontý'],
+  [10n ** 15n, 'biliardtý'],
+  [2n * 10n ** 18n, 'dva triliontý'],
+  [10n ** 21n, 'triliardtý'],
+  [10n ** 24n, 'kvadriliontý'],
+  [10n ** 27n, 'kvadriliardtý'],
+  [10n ** 27n + 1n, 'kvadriliarda první'],
 ]
 
 /**
@@ -186,6 +211,7 @@ export const currency = [
   [102, 'sto dvě koruny'],
   [1002, 'tisíc dvě koruny'],
   [1000002, 'milion dvě koruny'],
+  [2_000_000_000, 'dvě miliardy korun'],
   [0.21, 'dvacet jedna haléřů'],
   [0.31, 'třicet jedna haléřů'],
   [0.11, 'jedenáct haléřů'],
