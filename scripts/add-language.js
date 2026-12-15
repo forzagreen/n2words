@@ -409,6 +409,42 @@ export const currency = [
 }
 
 /**
+ * Create `path` with `content`, refusing to overwrite anything already there.
+ *
+ * The `wx` flag makes "does it exist?" and "write it" one atomic step, so a
+ * file that appears after main()'s existence checks (e.g. while the user is
+ * answering prompts, or from a concurrent run) fails loudly here instead of
+ * being clobbered. Those checks stay, but only to choose a path and print a
+ * friendly error early: this flag is what protects existing work.
+ *
+ * @param {string} path File to create
+ * @param {string} content File contents
+ * @returns {boolean} true if created, false if the file already existed
+ */
+function createFile(path, content) {
+  try {
+    writeFileSync(path, content, { flag: 'wx' })
+    return true
+  }
+  catch (err) {
+    if (/** @type {NodeJS.ErrnoException} */ (err).code === 'EEXIST') return false
+    throw err
+  }
+}
+
+/**
+ * Whether `path` exists. Only for choosing what to do and failing early with
+ * a clear message: it's a snapshot, so anything that writes a new file goes
+ * through createFile, which re-checks atomically.
+ *
+ * @param {string} path Path to test
+ * @returns {boolean} true if something exists at `path`
+ */
+function pathExists(path) {
+  return existsSync(path)
+}
+
+/**
  * Existing canonical (non-alias) sibling variants sharing `code`'s BCP 47
  * primary subtag — e.g. for a new `de-AT`, an existing `de-DE` is a sibling.
  * Region/script variant codes always contain a hyphen after the primary
@@ -686,7 +722,8 @@ async function main() {
   // a typo'd `lang:add -- de` would scaffold a full implementation at the
   // exact path the alias-completeness gate (test/bare-tag-contract.test.js)
   // expects to be a thin re-export.
-  if (!existsSync(langFilePath) && !code.includes('-')) {
+  const langFileExists = pathExists(langFilePath)
+  if (!langFileExists && !code.includes('-')) {
     console.error(chalk.red(`"${code}" has no region/script subtag — bare codes are reserved for bare-tag aliases.`))
     console.log(chalk.gray(`Scaffold a region/script-qualified variant instead (e.g. "${code}-XX"); its bare-tag alias is created automatically when it's the first ${code}-* variant.`))
     process.exitCode = 1
@@ -698,7 +735,7 @@ async function main() {
   // forms": a work-in-progress file with a syntax error imports as zero forms,
   // and treating that as new would silently overwrite the contributor's work.
   const existingForms = await getExportedForms(code)
-  const isNewLanguage = !existsSync(langFilePath)
+  const isNewLanguage = !langFileExists
 
   // A bare-tag alias (e.g. en.js re-exporting en-US.js, marked by its own
   // `aliasOf` export) has real forms via `export *`, so it would otherwise
@@ -719,7 +756,7 @@ async function main() {
     process.exitCode = 1
     return
   }
-  if (isNewLanguage && existsSync(fixtureFilePath)) {
+  if (isNewLanguage && pathExists(fixtureFilePath)) {
     console.error(chalk.red(`${fixtureFilePath} exists but ${langFilePath} doesn't.`))
     console.error(chalk.gray('Refusing to overwrite the fixture. Move it aside (or delete it), then re-run.'))
     process.exitCode = 1
@@ -766,16 +803,17 @@ async function main() {
   if (isNewLanguage) {
     // Create new language file
     console.log(chalk.gray(`\nCreating ${langFilePath}...`))
-    writeFileSync(langFilePath, generateLanguageFile(code, languageName, formsToScaffold))
+    if (!createFile(langFilePath, generateLanguageFile(code, languageName, formsToScaffold))) {
+      throw new Error(`${langFilePath} appeared while scaffolding — refusing to overwrite it. Re-run to add forms to it instead.`)
+    }
     console.log(chalk.green('✓ Created language file'))
 
     // Create test fixture
     console.log(chalk.gray(`Creating ${fixtureFilePath}...`))
-    const fixtureDir = './test/fixtures'
-    if (!existsSync(fixtureDir)) {
-      mkdirSync(fixtureDir, { recursive: true })
+    mkdirSync('./test/fixtures', { recursive: true })
+    if (!createFile(fixtureFilePath, generateTestFixture(code, languageName, formsToScaffold))) {
+      throw new Error(`${fixtureFilePath} appeared while scaffolding — refusing to overwrite it. Move it aside (or delete it), then re-run.`)
     }
-    writeFileSync(fixtureFilePath, generateTestFixture(code, languageName, formsToScaffold))
     console.log(chalk.green('✓ Created test fixture'))
 
     // Bare-tag alias: auto-scaffold one when this is the first variant in
@@ -784,10 +822,11 @@ async function main() {
     const primary = code.split('-')[0]
     const siblings = getSiblingVariants(primary, code)
     const aliasFilePath = `./src/${primary}.js`
-    if (siblings.length === 0 && !existsSync(aliasFilePath)) {
-      const familyName = getLanguageName(primary) ?? languageName
-      console.log(chalk.gray(`\nCreating ${aliasFilePath}...`))
-      writeFileSync(aliasFilePath, generateAliasFile(primary, code, familyName))
+    // No existence pre-check: createFile's atomic create *is* the check, and
+    // an alias that already exists is simply left alone.
+    const familyName = getLanguageName(primary) ?? languageName
+    if (siblings.length === 0 && createFile(aliasFilePath, generateAliasFile(primary, code, familyName))) {
+      console.log(chalk.gray(`\nCreated ${aliasFilePath}`))
       writeFileSync(`./test/fixtures/${primary}.js`, `export * from './${code}.js'\n`)
       console.log(chalk.green(`✓ Created bare-tag alias: ${primary} -> ${code} (first ${primary}-* variant)`))
       if (formsToScaffold.has('currency')) {
