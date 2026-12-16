@@ -68,6 +68,10 @@ export const ordinal = [
   // Thousands
   [1000, 'tusende'],
   [1001, 'tusen och ettde'],
+
+  // Millions: singular stem only when the scale word ends the number
+  [2000000, 'två miljonde'],
+  [2500000, 'två miljoner fem hundra tusende'],
 ]
 
 /**

@@ -219,8 +219,11 @@ function buildLargeNumberWords(n, plural) {
         })
       }
       else {
-        // Segment with scale word
-        const scaleWord = segment > 1 && plural ? SCALES_PLURAL[scaleIndex - 1] : SCALES[scaleIndex - 1]
+        // Segment with scale word. An ordinal keeps the singular stem only when
+        // the scale word ends the number ("två miljonde"); before more words it
+        // is still a cardinal count ("två miljoner fem hundra tusende").
+        const isLastWord = segments.slice(i + 1).every(s => s === 0)
+        const scaleWord = segment > 1 && (plural || !isLastWord) ? SCALES_PLURAL[scaleIndex - 1] : SCALES[scaleIndex - 1]
 
         let segmentWord
         if (segment === 1) {
@@ -358,7 +361,8 @@ function integerToOrdinal(n) {
 
   // For numbers > 12, add -de suffix to cardinal
   // But need to handle endings in 1, 2 specially
-  // The suffix goes on the singular stem ("två miljonde"), so skip the plural
+  // The suffix goes on the singular stem ("två miljonde"), so the last scale
+  // word stays singular
   const cardinal = integerToWords(n, false)
 
   // Numbers ending in ett -> första pattern not used for compound
