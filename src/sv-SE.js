@@ -37,6 +37,9 @@ const DECIMAL_SEP = 'komma'
 // Scale words (long scale with -ard forms)
 const SCALES = ['tusen', 'miljon', 'miljard', 'biljon', 'biljard', 'triljon', 'triljard', 'kvadriljon']
 
+// Plural of each scale word: "en miljon", "två miljoner" ("tusen" does not change)
+const SCALES_PLURAL = ['tusen', 'miljoner', 'miljarder', 'biljoner', 'biljarder', 'triljoner', 'triljarder', 'kvadriljoner']
+
 // Supported magnitude ceiling (checked at the public entry points). SCALES is
 // indexed [scaleIndex - 1] from 'tusen' (10^3), so segments are [units, then
 // one per SCALES entry] -> ceiling 10^((SCALES.length + 1) * 3) = 10^27.
@@ -135,9 +138,10 @@ function buildSegment(n) {
 /**
  * Converts a non-negative integer to Swedish words.
  * @param {bigint} n - Non-negative integer to convert
+ * @param {boolean} [plural] - Use the plural of a scale word after a count above one. Pass false for an ordinal: the scale word that ends the number then keeps the singular stem
  * @returns {string} Swedish words
  */
-function integerToWords(n) {
+function integerToWords(n, plural = true) {
   if (n === 0n) return ZERO
 
   // Fast path: numbers < 1000
@@ -168,15 +172,16 @@ function integerToWords(n) {
   }
 
   // For numbers >= 1,000,000, use scale decomposition
-  return buildLargeNumberWords(n)
+  return buildLargeNumberWords(n, plural)
 }
 
 /**
  * Builds words for numbers >= 1,000,000.
  * @param {bigint} n - Number >= 1,000,000
+ * @param {boolean} plural - Use the plural of a scale word after a count above one. Pass false for an ordinal: the scale word that ends the number then keeps the singular stem
  * @returns {string} Swedish words
  */
-function buildLargeNumberWords(n) {
+function buildLargeNumberWords(n, plural) {
   const numStr = n.toString()
   const len = numStr.length
 
@@ -214,8 +219,11 @@ function buildLargeNumberWords(n) {
         })
       }
       else {
-        // Segment with scale word
-        const scaleWord = SCALES[scaleIndex - 1]
+        // Segment with scale word. An ordinal keeps the singular stem only when
+        // the scale word ends the number ("två miljonde"); before more words it
+        // is still a cardinal count ("två miljoner fem hundra tusende").
+        const isLastWord = segments.slice(i + 1).every(s => s === 0)
+        const scaleWord = segment > 1 && (plural || !isLastWord) ? SCALES_PLURAL[scaleIndex - 1] : SCALES[scaleIndex - 1]
 
         let segmentWord
         if (segment === 1) {
@@ -353,7 +361,9 @@ function integerToOrdinal(n) {
 
   // For numbers > 12, add -de suffix to cardinal
   // But need to handle endings in 1, 2 specially
-  const cardinal = integerToWords(n)
+  // The suffix goes on the singular stem ("två miljonde"), so the last scale
+  // word stays singular
+  const cardinal = integerToWords(n, false)
 
   // Numbers ending in ett -> första pattern not used for compound
   // Swedish ordinals mostly add -de for >12

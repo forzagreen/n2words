@@ -20,6 +20,12 @@ export const cardinal = [
   [1234, 'tusen två hundra och trettio-fyra'],
   [2000, 'två tusen'],
   [1000000, 'en miljon'],
+  [2000000, 'två miljoner'],
+  [1000000000, 'en miljard'],
+  [3000000000, 'tre miljarder'],
+  [2000000000000, 'två biljoner'],
+  [5000000000000000, 'fem biljarder'],
+  [2000000000000000000n, 'två triljoner'],
   [-5, 'minus fem'],
   ['3.05', 'tre komma noll fem'],
 ]
@@ -62,6 +68,10 @@ export const ordinal = [
   // Thousands
   [1000, 'tusende'],
   [1001, 'tusen och ettde'],
+
+  // Millions: singular stem only when the scale word ends the number
+  [2000000, 'två miljonde'],
+  [2500000, 'två miljoner fem hundra tusende'],
 ]
 
 /**
@@ -81,6 +91,7 @@ export const currency = [
   [42, 'fyrtio-två kronor'],
   [100, 'hundra kronor'],
   [1000, 'tusen kronor'],
+  [2000000, 'två miljoner kronor'],
 
   // Öre only
   [0.01, 'ett öre'],
