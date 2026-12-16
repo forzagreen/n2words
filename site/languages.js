@@ -56,6 +56,27 @@ function rangeOf(variant) {
 }
 
 /**
+ * Which currencies a language's entry points can name. Usually one list shared
+ * by every variant; where a variant can name only part of the language's list,
+ * each variant's own list instead.
+ *
+ * @param {object} family A manifest family entry
+ * @returns {string} Sentence markup
+ */
+function currencyReach(family) {
+  if (family.currenciesVary) {
+    const lists = family.variants.map((code) => {
+      const list = variantsByCode.get(code).currencies
+      return `<code>${escapeHtml(code)}</code> ${escapeHtml(list.length > 0 ? list.join(', ') : '—')}`
+    })
+    return `Each ${escapeHtml(family.name)} variant can name only its own currencies via <code>{ currency }</code>: ${lists.join('; ')}.`
+  }
+  const count = family.currencies.length
+  return `Any ${escapeHtml(family.name)} entry point can name any of its
+      ${count} currenc${count === 1 ? 'y' : 'ies'} via <code>{ currency }</code>.`
+}
+
+/**
  * The regions expansion: every variant of a language, grouped by measured
  * spelling. A group heading carries a worked example of that spelling, so the
  * difference is shown rather than asserted; inside a group, a variant that
@@ -96,9 +117,7 @@ function renderRegions(family) {
   }).join('')
 
   return `<div class="regions">${groups}
-    <p class="rg-foot">Any ${escapeHtml(family.name)} entry point can name any of its
-      ${family.currencies.length} currenc${family.currencies.length === 1 ? 'y' : 'ies'} via
-      <code>{ currency }</code>. The column above is only which one each region defaults to.</p>
+    <p class="rg-foot">${currencyReach(family)} The column above is only which one each region defaults to.</p>
   </div>`
 }
 

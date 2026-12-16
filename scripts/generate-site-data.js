@@ -333,6 +333,10 @@ function buildVariant(code, mod, forms, options, bareTag) {
     // variant is built — see main().
     signature: spellingSignature(mod),
     defaultCurrency: mod.currencyDefaults?.currency ?? null,
+    // The currencies this variant can name. Usually its whole language's list,
+    // but the languages whose currency words stay split by script or region
+    // (docs/currency-vocab.md) differ between variants.
+    currencies: mod.currencyValues?.currency ?? [],
     forms: Object.fromEntries(FORMS.filter(form => forms.has(form)).map((form) => {
       const max = mod[`${form}Max`] ?? null
       return [form, {
@@ -416,6 +420,7 @@ async function main() {
       // resolves to, or the first variant when there is no bare tag.
       const landing = target ?? members[0]
       const familyName = getLanguageName(primary) || primary
+      const currencies = [...new Set([landing, ...members].flatMap(v => v.currencies))]
 
       return {
         primary,
@@ -431,10 +436,12 @@ async function main() {
         variants: members.map(v => v.code),
         spellings: groups,
         sample: groupSample(groups, mods),
-        // Currency words are a per-LANGUAGE fact (docs/currency-vocab.md), so
-        // the site states them once per language instead of repeating the same
-        // list on all sixteen English rows.
-        currencies: mods.get(landing.code)?.currencyValues?.currency ?? [],
+        // Every currency some variant of this language can name, the landing
+        // variant's first. `currenciesVary` marks a language where a variant
+        // can name only part of the list, so neither page claims that any
+        // entry point can name any of them.
+        currencies,
+        currenciesVary: members.some(v => v.forms.currency !== undefined && v.currencies.length !== currencies.length),
         // Sizes of the bundle the Import column actually names. An alias
         // bundle is not its target's: dist/en/currency.js carries the
         // missing-currency guard that dist/en-US/currency.js has no need for.
