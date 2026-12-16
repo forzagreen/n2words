@@ -39,6 +39,16 @@ export const FORM_EXPORTS = {
 }
 
 /**
+ * Minimum fixture cases required per form — a low, deliberate floor that
+ * demands more than a token value or two (a real smoke test) without pinning
+ * languages to an arbitrary count. Acts as a tripwire: a new or regressed
+ * fixture that drops below it fails the build. Exported because
+ * scripts/add-language.js states it in its next steps; a second copy there
+ * could drift from this one.
+ */
+export const MIN_TEST_CASES_PER_FORM = 5
+
+/**
  * Gets the forms a language supports, read from the module's real exports
  * rather than by scanning source text. The exports ARE the behavior, so this
  * can't drift from comment or formatting changes.

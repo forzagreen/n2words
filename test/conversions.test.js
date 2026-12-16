@@ -1,6 +1,7 @@
 import test from 'ava'
 import { readdirSync } from 'node:fs'
 import { isPlainObject } from '../src/utils/is-plain-object.js'
+import { MIN_TEST_CASES_PER_FORM } from './helpers/language-helpers.js'
 import { getCanonicalCode, isValidLanguageCode } from './helpers/language-naming.js'
 import { isValidCardinalInput, isValidOrdinalInput, safeStringify } from './helpers/value-utils.js'
 
@@ -232,14 +233,6 @@ function runTestCases(t, fn, testCases, form) {
     }
   }
 }
-
-/**
- * Minimum fixture cases required per form — a low, deliberate floor that
- * demands more than a token value or two (a real smoke test) without pinning
- * languages to an arbitrary count. Acts as a tripwire: a new or regressed
- * fixture that drops below it fails the build.
- */
-const MIN_TEST_CASES_PER_FORM = 5
 
 /**
  * Builds the ordered list of checks (assertion thunks) for one form.

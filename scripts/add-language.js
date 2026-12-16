@@ -32,7 +32,7 @@ import { execSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import * as readline from 'node:readline/promises'
 import chalk from 'chalk'
-import { getExportedForms } from '../test/helpers/language-helpers.js'
+import { getExportedForms, MIN_TEST_CASES_PER_FORM } from '../test/helpers/language-helpers.js'
 import { getCanonicalCode, getLanguageName, isValidLanguageCode, normalizeCode } from '../test/helpers/language-naming.js'
 
 // ============================================================================
@@ -856,17 +856,36 @@ async function main() {
 
   // Success message
   console.log(chalk.green(`\n✓ Successfully scaffolded ${code} ${isNewLanguage ? 'language' : 'forms'}`))
-  console.log(chalk.cyan('\nNext steps:'))
-  console.log(chalk.gray(`1. Implement ${langFilePath} (replace the \`throw\` in each form)`))
-  console.log(chalk.gray('2. Set each form\'s *Max ceiling (replace the UNBOUNDED placeholder) —'))
-  console.log(chalk.gray('   a scale.js helper derived from your table, or UNBOUNDED; see docs/range-contract.md'))
-  console.log(chalk.gray(`3. Add at least one case per form to ${fixtureFilePath}`))
-  console.log(chalk.gray('   — the suite rejects empty fixtures, so it fails until you do'))
-  console.log(chalk.gray('4. Run: npm test  (runs the suite and builds types)'))
+  const steps = [
+    [chalk.gray, [`Implement ${langFilePath} (replace the \`throw\` in each form)`]],
+    [chalk.gray, [
+      'Set each form\'s *Max ceiling (replace the UNBOUNDED placeholder) —',
+      'a scale.js helper derived from your table, or UNBOUNDED; see docs/range-contract.md',
+    ]],
+    [chalk.gray, [
+      `Add at least ${MIN_TEST_CASES_PER_FORM} cases per form to ${fixtureFilePath}`,
+      '— the suite fails until every form has them',
+    ]],
+  ]
   if (nameNeedsOverride) {
-    console.log(chalk.yellow(`5. "${code}" isn't in CLDR: add it to LANGUAGE_NAME_OVERRIDES in`))
-    console.log(chalk.yellow(`   test/helpers/language-naming.js ('${code}': '${languageName}')`))
-    console.log(chalk.yellow('   so LANGUAGES.md shows the name instead of the code'))
+    steps.push([chalk.yellow, [
+      `"${code}" isn't in CLDR: add it to LANGUAGE_NAME_OVERRIDES in`,
+      `test/helpers/language-naming.js ('${code}': '${languageName}')`,
+      'so LANGUAGES.md shows the name instead of the code',
+    ]])
+  }
+  steps.push(
+    [chalk.gray, [
+      'Run: npm run docs:languages',
+      '— LANGUAGES.md still describes the stub, and npm run lint fails until it matches',
+    ]],
+    [chalk.gray, ['Run: npm test  (runs the suite and builds types)']],
+  )
+
+  console.log(chalk.cyan('\nNext steps:'))
+  for (const [index, [color, [first, ...rest]]] of steps.entries()) {
+    console.log(color(`${index + 1}. ${first}`))
+    for (const line of rest) console.log(color(`   ${line}`))
   }
 }
 
