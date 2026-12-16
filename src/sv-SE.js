@@ -138,7 +138,7 @@ function buildSegment(n) {
 /**
  * Converts a non-negative integer to Swedish words.
  * @param {bigint} n - Non-negative integer to convert
- * @param {boolean} [plural] - Use the plural of a scale word after a count above one
+ * @param {boolean} [plural] - Use the plural of a scale word after a count above one. Pass false for an ordinal: the scale word that ends the number then keeps the singular stem
  * @returns {string} Swedish words
  */
 function integerToWords(n, plural = true) {
@@ -178,7 +178,7 @@ function integerToWords(n, plural = true) {
 /**
  * Builds words for numbers >= 1,000,000.
  * @param {bigint} n - Number >= 1,000,000
- * @param {boolean} plural - Use the plural of a scale word after a count above one
+ * @param {boolean} plural - Use the plural of a scale word after a count above one. Pass false for an ordinal: the scale word that ends the number then keeps the singular stem
  * @returns {string} Swedish words
  */
 function buildLargeNumberWords(n, plural) {
