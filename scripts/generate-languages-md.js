@@ -279,7 +279,7 @@ function formatFamilyTable(families, aliases, optionAnchors, displayName) {
  * because keying it by currency would defeat per-language tree-shaking
  * (docs/currency-vocab.md explains the bundling constraint in full). That
  * shape is right for the build and useless for answering "which languages can
- * name EUR?", which is only visible by reading all 72 exports. This table is
+ * name EUR?", which is only visible by reading every export. This table is
  * that missing view, generated so it can't drift from the data.
  *
  * Built from each language's exported `currencyValues.currency` enum rather

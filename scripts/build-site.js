@@ -40,7 +40,7 @@ try {
   // UMD builds are excluded: nothing on the site loads one. The demo imports
   // `dist/{code}/{form}.js`, and the single UMD mention in site/ is a jsDelivr
   // snippet in docs.html — a code sample pointing at the CDN, not a fetch.
-  // Copying all 118 would add ~1.3 MB to the Pages artifact for no request.
+  // Copying them would add about 1 MB to the Pages artifact for no request.
   cpSync('dist', `${STAGE}/dist`, { recursive: true, filter: source => !source.endsWith('.umd.js') })
 
   execFileSync(process.execPath, ['scripts/generate-site-data.js', `${STAGE}/languages.json`], { stdio: 'inherit' })
