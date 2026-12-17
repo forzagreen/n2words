@@ -92,7 +92,8 @@ export const LANGUAGE_NAME_OVERRIDES = {
  * @returns {string|null} Language name in English, or null if unknown
  * @example
  * getLanguageName('en-US')       // 'American English'
- * getLanguageName('zh-Hans-CN')  // 'Simplified Chinese (China)'
+ * getLanguageName('zh-Hans-CN')  // 'Chinese (Simplified, China)'
+ * getLanguageName('qaa-XX')      // null (not in CLDR, no override)
  * getLanguageName('hbo-IL')      // 'Biblical Hebrew (Israel)' (override; not in CLDR)
  */
 export function getLanguageName(code) {
@@ -100,10 +101,15 @@ export function getLanguageName(code) {
     return LANGUAGE_NAME_OVERRIDES[code]
   }
   try {
-    const displayNames = new Intl.DisplayNames(['en'], { type: 'language' })
-    const name = displayNames.of(code)
-    // Intl.DisplayNames returns the code itself if not found
-    return name && name !== code ? name : null
+    // Ask about the language subtag on its own: the whole code's name can't
+    // tell. Intl.DisplayNames echoes an unknown language back, and with a
+    // region attached the echo reads like a name ('qaa-XX' gives "qaa (XX)").
+    // A known language keeps its name even when the region is unknown.
+    const { language } = new Intl.Locale(code)
+    if (new Intl.DisplayNames(['en'], { type: 'language', fallback: 'none' }).of(language) === undefined) {
+      return null
+    }
+    return new Intl.DisplayNames(['en'], { type: 'language' }).of(code)
   }
   catch {
     return null

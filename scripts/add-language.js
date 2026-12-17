@@ -108,7 +108,7 @@ async function promptForLanguageCode() {
 }
 
 /**
- * Prompt user for language name when code is not in CLDR.
+ * Prompt user for the language's own name (no region) when CLDR doesn't know it.
  *
  * @param {string} code Language code
  * @returns {Promise<string|null>} Language name from user, or null if cancelled
@@ -123,7 +123,7 @@ async function promptForLanguageName(code) {
     console.log(chalk.yellow(`\nNote: "${code}" is not in CLDR (language name unknown)`))
     console.log(chalk.gray('Valid BCP 47 codes may not be in Unicode CLDR (e.g., hbo = Biblical Hebrew)'))
 
-    const name = await rl.question(chalk.cyan('\nEnter the language name: '))
+    const name = await rl.question(chalk.cyan('\nEnter the language name, without the region (e.g. Biblical Hebrew): '))
     if (!name.trim()) {
       console.log(chalk.red('\nNo name provided. Aborting.'))
       return null
@@ -189,6 +189,24 @@ async function promptForForms(existingForms) {
   finally {
     rl.close()
   }
+}
+
+/**
+ * A variant's display name for a language CLDR doesn't know, in CLDR's own
+ * pattern: the language, then its script and region in parentheses, as in
+ * "Serbian (Latin, Serbia)" or the "Biblical Hebrew (Israel)" override.
+ *
+ * @param {string} code BCP 47 code (e.g. 'hbo-IL')
+ * @param {string} language The language's name (e.g. 'Biblical Hebrew')
+ * @returns {string} e.g. 'Biblical Hebrew (Israel)'
+ */
+function variantName(code, language) {
+  const { script, region } = new Intl.Locale(code)
+  const subtags = [
+    script && new Intl.DisplayNames(['en'], { type: 'script' }).of(script),
+    region && new Intl.DisplayNames(['en'], { type: 'region' }).of(region),
+  ].filter(Boolean)
+  return subtags.length > 0 ? `${language} (${subtags.join(', ')})` : language
 }
 
 // ============================================================================
@@ -799,16 +817,16 @@ async function main() {
   // Get language name — CLDR or the LANGUAGE_NAME_OVERRIDES in
   // test/helpers/language-naming.js; prompt only when neither knows it.
   let languageName = getLanguageName(code)
-  let nameNeedsOverride = false
+  /** @type {string|null} The language's name as entered, when CLDR doesn't know it */
+  let enteredName = null
 
   if (languageName === null) {
-    const userProvidedName = await promptForLanguageName(code)
-    if (userProvidedName === null) {
+    enteredName = await promptForLanguageName(code)
+    if (enteredName === null) {
       process.exitCode = 1
       return
     }
-    languageName = userProvidedName
-    nameNeedsOverride = true
+    languageName = variantName(code, enteredName)
   }
 
   console.log(chalk.cyan(`\nAdding ${isNewLanguage ? 'language' : 'forms'}: ${languageName} (${code})`))
@@ -839,7 +857,7 @@ async function main() {
     const aliasFilePath = `./src/${primary}.js`
     // No existence pre-check: createFile's atomic create *is* the check, and
     // an alias that already exists is simply left alone.
-    const familyName = getLanguageName(primary) ?? languageName
+    const familyName = getLanguageName(primary) ?? enteredName ?? languageName
     if (siblings.length === 0 && createFile(aliasFilePath, generateAliasFile(primary, code, familyName))) {
       console.log(chalk.gray(`\nCreated ${aliasFilePath}`))
       writeFileSync(`./test/fixtures/${primary}.js`, `export * from './${code}.js'\n`)
@@ -882,11 +900,16 @@ async function main() {
       '— the suite fails until every form has them',
     ]],
   ]
-  if (nameNeedsOverride) {
+  if (enteredName !== null) {
+    // The family's row in LANGUAGES.md is named by the bare subtag, so it
+    // needs its own entry too, as 'hbo' sits beside 'hbo-IL'.
+    const primary = code.split('-')[0]
+    const entries = [`'${code}': '${languageName}'`]
+    if (getLanguageName(primary) === null) entries.push(`'${primary}': '${enteredName}'`)
     steps.push([chalk.yellow, [
-      `"${code}" isn't in CLDR: add it to LANGUAGE_NAME_OVERRIDES in`,
-      `test/helpers/language-naming.js ('${code}': '${languageName}')`,
-      'so LANGUAGES.md shows the name instead of the code',
+      `"${code}" isn't in CLDR: add ${entries.length > 1 ? 'these' : 'it'} to LANGUAGE_NAME_OVERRIDES in`,
+      `test/helpers/language-naming.js (${entries.join(', ')})`,
+      'so LANGUAGES.md shows names instead of codes',
     ]])
   }
   steps.push(
