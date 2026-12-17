@@ -223,7 +223,6 @@ function generateCardinalFunction(code) {
   return `/**
  * Converts a numeric value to cardinal words.
  * @param {number | string | bigint} value - The numeric value to convert
- * @returns {string} The number in words
  */
 function toCardinal(value) {
   const { integerPart, decimalPart } = parseCardinalValue(value)
@@ -245,7 +244,6 @@ function generateOrdinalFunction(code) {
   return `/**
  * Converts a positive integer to ordinal words.
  * @param {number | string | bigint} value - Positive integer to convert
- * @returns {string} The ordinal in words
  * @throws {RangeError} If value is not a positive integer
  */
 function toOrdinal(value) {
@@ -267,7 +265,6 @@ function generateCurrencyFunction(code) {
   return `/**
  * Converts a numeric value to currency words.
  * @param {number | string | bigint} value - The currency amount to convert
- * @returns {string} The amount in currency words
  */
 function toCurrency(value) {
   const { dollars } = parseCurrencyValue(value)
