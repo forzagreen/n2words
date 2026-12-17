@@ -8,7 +8,7 @@
  *                  bare tag (`en`, `ar`, `fr`), the documented entry point.
  *   2. REGION    — optional. Refines which spelling, and supplies a default
  *                  currency. Folded into a disclosure under the answer,
- *                  because 43 of the 50 languages have exactly one.
+ *                  because most languages have exactly one.
  *   3. CURRENCY  — exists only for the currency form, and is lifted out of the
  *                  generic options panel: `and` tunes one language's grammar,
  *                  while `currency` sits between a language (which currency

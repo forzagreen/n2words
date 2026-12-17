@@ -7,7 +7,7 @@
 [![npm downloads](https://img.shields.io/npm/dw/n2words)](https://npmjs.com/package/n2words)
 [![jsDelivr](https://img.shields.io/jsdelivr/npm/hm/n2words)](https://www.jsdelivr.com/package/npm/n2words)
 
-**Numbers to words. 50 languages, 72 regional variants. Zero dependencies.**
+**Numbers to words. 51 languages, 74 regional variants. Zero dependencies.**
 
 **[Try it live →](https://forzagreen.github.io/n2words/)** — an interactive demo
 running this library in your browser.
@@ -22,7 +22,7 @@ same languages, same words ([crates.io](https://crates.io/crates/n2words) ·
 - **Tree-Shakeable** — Import only what you need. Unused exports are eliminated by modern bundlers.
 - **Tiny Bundles** — ~2.5-3.5 KB gzipped per language with all three forms, less per form. No bloat.
 - **Multiple Forms** — Cardinal ("forty-two"), ordinal ("forty-second"), and currency ("forty-two dollars")
-- **50 Languages, 72 Regional Variants** — European, Asian, Middle Eastern, African, and more — most importable via a single bare-tag code (`n2words/de`), no region required
+- **51 Languages, 74 Regional Variants** — European, Asian, Middle Eastern, African, and more — most importable via a single bare-tag code (`n2words/de`), no region required
 - **Zero Dependencies** — Works everywhere: Node.js, browsers, Deno, Bun
 - **BigInt Support** — Accepts `bigint` (and numeric-string) input, so large values keep full precision
 - **Type-Safe** — Full TypeScript support with generated `.d.ts` declarations
@@ -254,7 +254,7 @@ Requires BigInt support (cannot be polyfilled).
 
 ## Rust
 
-[n2words-rs](https://github.com/forzagreen/n2words-rs) brings the same 50 languages, the same
+[n2words-rs](https://github.com/forzagreen/n2words-rs) brings 50 of these languages, the same
 words and the same contracts to Rust, with typed per-language option structs and `Result`
 instead of exceptions:
 

@@ -1,11 +1,11 @@
 /**
  * The languages index.
  *
- * One row per LANGUAGE, not per variant: n2words supports 50 languages, and
- * the 72 regional/script variants are a refinement inside them. A row's
- * headline identifier is the code you import — the bare tag where the language
- * has one — and its regions live in an expansion, grouped by the spelling they
- * actually produce rather than listed flat.
+ * One row per LANGUAGE, not per variant: a language's regional/script
+ * variants are a refinement inside it. A row's headline identifier is the code
+ * you import — the bare tag where the language has one — and its regions live
+ * in an expansion, grouped by the spelling they actually produce rather than
+ * listed flat.
  *
  * Every column is read from the generated manifest, so this page cannot claim
  * support the library doesn't have.
@@ -169,7 +169,7 @@ function apply() {
     if (kind === 'options') {
       const landing = variantsByCode.get(family.landing)
       // `currency` is declared by every currency form, so counting it would
-      // match all 50 languages and filter nothing. What the reader means by
+      // match every language and filter nothing. What the reader means by
       // "has options" is a knob this language has and others don't — the same
       // set the demo's options panel shows, which excludes currency because it
       // has its own control there.

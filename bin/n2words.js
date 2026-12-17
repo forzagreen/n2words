@@ -140,9 +140,9 @@ async function main(argv) {
   const { values, positionals, options } = parseInvocation(argv, defaults)
 
   // `--currency CODE` is both the form shorthand and the option value. Forward
-  // it even when the module's own defaults omit `currency`: the 46 bare-tag
-  // aliases deliberately carry no default currency and require an explicit one
-  // (see src/en.js and docs/bare-tag-aliases.md).
+  // it even when the module's own defaults omit `currency`: bare-tag aliases
+  // deliberately carry no default currency and require an explicit one (see
+  // src/en.js and docs/bare-tag-aliases.md).
   if (form === 'currency' && typeof values.currency === 'string') {
     options.set('currency', values.currency)
   }

@@ -32,10 +32,10 @@ bin/
 ├── n2words.js           # The shipped `n2words` command (package.json `bin`)
 └── lib/                 # Arg parsing, language loading, output rendering
 src/
-├── {lang-code}.js       # Full implementations: one per numerally-distinct variant (59)
+├── {lang-code}.js       # Full implementations: one per numerally-distinct variant (60)
 ├── {lang-code}.js       # Locale profiles (14): `export * from './{base}.js'` + `variantOf`,
 │                         #   overriding only currencyDefaults/toCurrency — see docs/language-layers.md
-├── {primary-subtag}.js  # Bare-tag aliases (46): `export * from './{target}.js'` + `aliasOf`
+├── {primary-subtag}.js  # Bare-tag aliases (47): `export * from './{target}.js'` + `aliasOf`
 └── utils/
     ├── parse-cardinal.js    # Cardinal form parsing (decimals, negatives)
     ├── parse-ordinal.js     # Ordinal form parsing (positive integers only)
@@ -292,7 +292,7 @@ Two seams to keep in mind when touching it:
 
 - `currency` is both a form name and an option key. `--currency <CODE>` means "as currency,
   in CODE"; `--form currency` uses the locale default. It's forwarded even when a module's
-  `currencyDefaults` omits `currency`, since the 46 bare-tag aliases deliberately require an
+  `currencyDefaults` omits `currency`, since the 47 bare-tag aliases deliberately require an
   explicit one (`docs/bare-tag-aliases.md`).
 - Flags are derived *after* `--lang` resolves, which is why nl-NL's `noHundredPairing` and
   en-US's `hundredPairing` can both map to `--no-hundred-pairing` without colliding.

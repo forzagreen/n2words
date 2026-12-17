@@ -172,12 +172,12 @@ const PROBE_VALUES = [
  * spell every number the same way; `en-US` is the one that says "one hundred
  * one"; `en-IN` groups in lakh and crore. Grouping by measured output says
  * that in one number ("16 regions, 4 spellings") where a flat list of 16 codes
- * says nothing. `variantOf` in the source marks deliberate clones, but not
- * every identical pair is a declared clone — en-AU is a full implementation
- * that happens to agree with en-GB — so this probes the real functions rather
- * than trusting the declaration. It earns that: en-CA lands in a group of its
- * own because it takes British cardinals ("one hundred and one") with American
- * ordinals ("...seven hundred eighty-ninth"), which no declaration records.
+ * says nothing. `variantOf` in the source marks deliberate clones, but a full
+ * implementation can still happen to agree with another one, so this probes
+ * the real functions rather than trusting the declaration. It earns that:
+ * en-CA lands in a group of its own because it takes British cardinals ("one
+ * hundred and one") with American ordinals ("...seven hundred eighty-ninth"),
+ * which no declaration records.
  *
  * Currency is excluded on purpose: a differing default currency is exactly
  * what we want to report separately from differing words.
@@ -392,8 +392,8 @@ async function main() {
     bareTagFor.get(code),
   ))
 
-  // One row per BCP 47 primary subtag — the sense in which n2words supports
-  // "50 languages" (see CLAUDE.md and docs/bare-tag-aliases.md).
+  // One row per BCP 47 primary subtag — the sense in which n2words counts
+  // languages (see CLAUDE.md and docs/bare-tag-aliases.md).
   const signatures = new Map(variants.map(v => [v.code, v.signature]))
   const profileOf = new Map(variants.map(v => [v.code, v.variantOf]))
 
