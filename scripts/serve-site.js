@@ -53,4 +53,9 @@ createServer((request, response) => {
 
   response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' })
   createReadStream(file).pipe(response)
-}).listen(port, () => console.log(`Serving ${ROOT}/ at http://localhost:${port}`))
+})
+  // Loopback only: with no host, listen() takes every interface and the preview
+  // answers anyone on the network. 127.0.0.1 rather than 'localhost', which can
+  // resolve to ::1 alone and refuse http://127.0.0.1; http://localhost still
+  // connects, since clients that try ::1 first fall back to 127.0.0.1.
+  .listen(port, '127.0.0.1', () => console.log(`Serving ${ROOT}/ at http://localhost:${port}`))
