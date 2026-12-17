@@ -2,8 +2,8 @@
 
 > **Auto-generated** — Do not edit manually. Run `npm run docs:languages` to update.
 
-n2words supports **51 languages** (74 regional/script variants total) with
-cardinal number conversion, 74 variants with ordinal support, 74 variants
+n2words supports **51 languages** (74 regional/script variants total):
+74 variants with cardinal support, 74 variants with ordinal support, 74 variants
 with currency support.
 
 47 languages have a **bare-tag entry point** that resolves without a region

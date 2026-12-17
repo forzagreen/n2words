@@ -397,6 +397,7 @@ function formatCurrencyCoverage(codes, mods, families, aliases) {
  * @returns {string} Markdown content
  */
 function generateMarkdown(codes, forms, mods, aliases) {
+  const hasCardinal = code => forms.get(code).has('cardinal')
   const hasOrdinal = code => forms.get(code).has('ordinal')
   const hasCurrency = code => forms.get(code).has('currency')
 
@@ -409,6 +410,7 @@ function generateMarkdown(codes, forms, mods, aliases) {
   const bareTagFamilyCount = aliases.size
   const noEntryPointFamilyCount = familyCount - bareTagFamilyCount
 
+  const cardinalCount = codes.filter(hasCardinal).length
   const codesWithOrdinal = codes.filter(hasOrdinal)
   const ordinalCount = codesWithOrdinal.length
   const codesWithCurrency = codes.filter(hasCurrency)
@@ -448,7 +450,7 @@ function generateMarkdown(codes, forms, mods, aliases) {
       return hasOpts ? `${range} [*](#${anchor})` : range
     }
 
-    const cardinalCol = cell(mod.cardinalMax, hasCardinalOptions(code), 'cardinal')
+    const cardinalCol = hasCardinal(code) ? cell(mod.cardinalMax, hasCardinalOptions(code), 'cardinal') : ''
     const ordinalCol = hasOrdinal(code) ? cell(mod.ordinalMax, hasOrdinalOptions(code), 'ordinal') : ''
     const currencyCol = hasCurrency(code) ? cell(mod.currencyMax, hasCurrencyOptions(code), 'currency') : ''
 
@@ -470,8 +472,8 @@ function generateMarkdown(codes, forms, mods, aliases) {
 
 > **Auto-generated** — Do not edit manually. Run \`npm run docs:languages\` to update.
 
-n2words supports **${familyCount} languages** (${variantCount} regional/script variants total) with
-cardinal number conversion, ${ordinalCount} variants with ordinal support, ${currencyCount} variants
+n2words supports **${familyCount} languages** (${variantCount} regional/script variants total):
+${cardinalCount} variants with cardinal support, ${ordinalCount} variants with ordinal support, ${currencyCount} variants
 with currency support.
 
 ${bareTagFamilyCount} languages have a **bare-tag entry point** that resolves without a region
