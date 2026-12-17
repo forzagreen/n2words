@@ -504,6 +504,21 @@ export const aliasOf = '${code}'
 // File Update Functions
 // ============================================================================
 
+// The braces' contents are captured with `[^}]*`, which crosses line breaks,
+// so a list written one name per line is found the same as one on a single line.
+const EXPORT_LIST = /export \{([^}]*)\}/
+const SCALE_IMPORT = /import \{([^}]*)\} from '\.\/utils\/scale\.js'/
+
+/**
+ * The names in an import or export list's braces, however it is laid out.
+ *
+ * @param {string} list Text between the braces
+ * @returns {string[]} Each name (with any `as` rename), trimmed, without blanks from a trailing comma
+ */
+function listedNames(list) {
+  return list.split(',').map(s => s.trim()).filter(Boolean)
+}
+
 /**
  * Add new forms to an existing language file.
  *
@@ -515,34 +530,36 @@ function addFormsToExistingFile(code, newForms) {
   let content = readFileSync(filePath, 'utf-8')
 
   // Add new functions before the export statement
-  const exportMatch = content.match(/export \{[^}]+\}/)
+  const exportMatch = content.match(EXPORT_LIST)
   if (!exportMatch) {
     throw new Error(`Could not find export statement in ${filePath}`)
   }
 
-  // Add missing imports
+  // Add missing imports. Each check looks for the import statement, not just
+  // the name: the scaffolded TODO comments mention UNBOUNDED and scale.js, so
+  // a bare text search would count a comment as an import.
+  const importsFrom = module => content.includes(`from './utils/${module}'`)
   const newImports = []
-  if (newForms.has('cardinal') && !content.includes('parse-cardinal.js')) {
+  if (newForms.has('cardinal') && !importsFrom('parse-cardinal.js')) {
     newImports.push('import { parseCardinalValue } from \'./utils/parse-cardinal.js\'')
   }
-  if (newForms.has('ordinal') && !content.includes('parse-ordinal.js')) {
+  if (newForms.has('ordinal') && !importsFrom('parse-ordinal.js')) {
     newImports.push('import { parseOrdinalValue } from \'./utils/parse-ordinal.js\'')
   }
-  if (newForms.has('currency') && !content.includes('parse-currency.js')) {
+  if (newForms.has('currency') && !importsFrom('parse-currency.js')) {
     newImports.push('import { parseCurrencyValue } from \'./utils/parse-currency.js\'')
   }
   // Every scaffolded guard needs checkMax; every placeholder ceiling needs
   // UNBOUNDED. checkMax is its own module; UNBOUNDED shares scale.js, so fold it
   // into an existing scale.js import when there is one instead of duplicating it.
-  if (!content.includes('check-max.js')) {
+  if (!importsFrom('check-max.js')) {
     newImports.push('import { checkMax } from \'./utils/check-max.js\'')
   }
-  if (!/\bUNBOUNDED\b/.test(content)) {
-    if (/from '\.\/utils\/scale\.js'/.test(content)) {
-      content = content.replace(
-        /import \{ ([^}]+) \} from '\.\/utils\/scale\.js'/,
-        (_m, names) => `import { ${names}, UNBOUNDED } from './utils/scale.js'`,
-      )
+  const scaleImport = content.match(SCALE_IMPORT)
+  const scaleNames = scaleImport ? listedNames(scaleImport[1]) : []
+  if (!scaleNames.includes('UNBOUNDED')) {
+    if (scaleImport) {
+      content = content.replace(scaleImport[0], `import { ${[...scaleNames, 'UNBOUNDED'].join(', ')} } from './utils/scale.js'`)
     }
     else {
       newImports.push('import { UNBOUNDED } from \'./utils/scale.js\'')
@@ -550,16 +567,13 @@ function addFormsToExistingFile(code, newForms) {
   }
 
   if (newImports.length > 0) {
-    // Insert after the last existing import
-    const lastImportIdx = content.lastIndexOf('\nimport ')
-    if (lastImportIdx !== -1) {
-      const endOfLine = content.indexOf('\n', lastImportIdx + 1)
-      content = content.slice(0, endOfLine) + '\n' + newImports.join('\n') + content.slice(endOfLine)
-    }
-    else {
-      // No existing imports — add at top
-      content = newImports.join('\n') + '\n\n' + content
-    }
+    // Insert above the first import. Whole lines placed before a statement are
+    // safe however the existing imports are written, where finding the end of
+    // the last one would mean parsing it: an import can span several lines.
+    const firstImport = content.search(/^import\s/m)
+    content = firstImport === -1
+      ? newImports.join('\n') + '\n\n' + content
+      : content.slice(0, firstImport) + newImports.join('\n') + '\n' + content.slice(firstImport)
   }
 
   const newFunctions = []
@@ -582,17 +596,16 @@ function addFormsToExistingFile(code, newForms) {
 
   // Insert the new forms' *Max declarations + functions before the export
   // statement (re-find since content may have shifted).
-  const updatedExportMatch = content.match(/export \{[^}]+\}/)
+  const updatedExportMatch = content.match(EXPORT_LIST)
   const insertPos = content.indexOf(updatedExportMatch[0])
   const needsTodoComment = !content.includes('TODO: set each form')
   const insertion = `${generateMaxExportsBlock(newForms, needsTodoComment)}\n\n${newFunctions.join('\n\n')}\n\n`
   content = content.slice(0, insertPos) + insertion + content.slice(insertPos)
 
   // Update export statement
-  const currentExports = updatedExportMatch[0].match(/\{ ([^}]+) \}/)?.[1].split(',').map(s => s.trim()) || []
-  const allExports = [...currentExports, ...newExports]
+  const allExports = [...listedNames(updatedExportMatch[1]), ...newExports]
   const newExportStatement = `export { ${allExports.join(', ')} }`
-  content = content.replace(/export \{[^}]+\}/, newExportStatement)
+  content = content.replace(EXPORT_LIST, newExportStatement)
 
   writeFileSync(filePath, content)
 }
