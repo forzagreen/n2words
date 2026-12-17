@@ -257,7 +257,9 @@ function toCurrency(value) {
 
   // parseCurrencyValue also returns isNegative and cents — use them when you build the words.
   // TODO: build the words from dollars (bigint) and cents, applying the sign
-  // TODO: define this locale's currency vocabulary (major/minor unit names)
+  // TODO: take the major/minor unit names from this language's export in
+  //       src/utils/currency-vocab.js, adding one if it has none — currency
+  //       words live there, not in this file (see docs/currency-vocab.md)
   // TODO: if this form takes options (e.g. an "and" joiner), declare the options
   //       contract — typedef + <form>Defaults export + resolveOptions — per
   //       CLAUDE.md's Options Pattern; the gate fails an undeclared options param.
