@@ -40,17 +40,21 @@ import { getCanonicalCode, getLanguageName, isValidLanguageCode, normalizeCode }
 // ============================================================================
 
 /**
- * Parse CLI arguments.
+ * Parse CLI arguments. An unrecognized flag or a second language code is
+ * reported rather than skipped: skipping a mistyped `--ordinals` would
+ * scaffold fewer forms than were asked for, with no sign anything was lost.
  *
  * @param {string[]} args Command line arguments
- * @returns {{code: string|null, forms: Set<string>, help: boolean}}
+ * @returns {{code: string|null, forms: Set<string>, help: boolean, errors: string[]}}
  */
 function parseArgs(args) {
   const result = {
     code: null,
     forms: new Set(),
     help: false,
+    errors: [],
   }
+  const codes = []
 
   for (const arg of args) {
     if (arg === '--help' || arg === '-h') {
@@ -65,10 +69,18 @@ function parseArgs(args) {
     else if (arg === '--currency') {
       result.forms.add('currency')
     }
-    else if (!arg.startsWith('-')) {
-      result.code = arg
+    else if (arg.startsWith('-')) {
+      result.errors.push(`Unknown option: ${arg}`)
+    }
+    else {
+      codes.push(arg)
     }
   }
+
+  if (codes.length > 1) {
+    result.errors.push(`Expected one language code, got ${codes.length}: ${codes.join(', ')}`)
+  }
+  result.code = codes[0] ?? null
 
   return result
 }
@@ -689,7 +701,7 @@ export const currency = [
 // ============================================================================
 
 async function main() {
-  const { code: cliCode, forms: cliFlags, help } = parseArgs(process.argv.slice(2))
+  const { code: cliCode, forms: cliFlags, help, errors } = parseArgs(process.argv.slice(2))
 
   if (help) {
     console.log(chalk.cyan('Usage: npm run lang:add -- [language-code] [options]'))
@@ -712,6 +724,15 @@ async function main() {
     console.log(chalk.gray('  npm run lang:add -- ko-KR --ordinal              # Ordinal only'))
     console.log(chalk.gray('  npm run lang:add -- ko-KR --currency             # Currency only'))
     console.log(chalk.gray('  npm run lang:add -- ko-KR --cardinal --ordinal   # Multiple forms'))
+    return
+  }
+
+  if (errors.length > 0) {
+    for (const error of errors) {
+      console.error(chalk.red(`Error: ${error}`))
+    }
+    console.log(chalk.gray('\nRun `npm run lang:add -- --help` to see the options.'))
+    process.exitCode = 1
     return
   }
 
