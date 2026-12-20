@@ -5,7 +5,7 @@
  *
  * Key features:
  * - Myriad-based (만) grouping - 4 digits
- * - Implicit '일' (one) omission before scale words
+ * - Implicit '일' (one) omission before 십, 백, 천 and 만, but not before 억 and up
  * - Space separation after 만+ scales
  * - Hangul numerals
  */
@@ -169,8 +169,8 @@ function buildLargeNumberWords(n) {
         // Segment with scale word
         const scaleWord = SCALES[scaleIndex - 1]
 
-        // Korean omits segment when it's 1 before scale words
-        if (segment === 1) {
+        // A lone 1 is dropped before 만 (만, not 일만) but said before 억 and up (일억)
+        if (segment === 1 && scaleIndex === 1) {
           parts.push({ word: scaleWord, isScale: true })
         }
         else {
