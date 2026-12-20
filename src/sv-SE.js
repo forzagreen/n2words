@@ -237,6 +237,11 @@ function buildLargeNumberWords(n, plural) {
         }
         else {
           segmentWord = segmentResult.word
+          // A longer count that ends in one also takes "en" before million+
+          // ("tjugo-en miljoner"); "tusen" keeps "ett" ("tjugo-ett tusen")
+          if (scaleIndex > 1 && segment % 10 === 1 && segment % 100 !== 11) {
+            segmentWord = segmentWord.slice(0, -ONES[1].length) + 'en'
+          }
         }
 
         if (segmentWord) {

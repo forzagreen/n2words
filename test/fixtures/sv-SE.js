@@ -21,7 +21,13 @@ export const cardinal = [
   [2000, 'två tusen'],
   [1000000, 'en miljon'],
   [2000000, 'två miljoner'],
+  [21000, 'tjugo-ett tusen'],
+  [1000001, 'en miljon och ett'],
+  [11000000, 'elva miljoner'],
+  [21000000, 'tjugo-en miljoner'],
+  [101000000, 'hundra och en miljoner'],
   [1000000000, 'en miljard'],
+  [21000000000, 'tjugo-en miljarder'],
   [3000000000, 'tre miljarder'],
   [2000000000000, 'två biljoner'],
   [5000000000000000, 'fem biljarder'],
@@ -92,6 +98,7 @@ export const currency = [
   [100, 'hundra kronor'],
   [1000, 'tusen kronor'],
   [2000000, 'två miljoner kronor'],
+  [21000000, 'tjugo-en miljoner kronor'],
 
   // Öre only
   [0.01, 'ett öre'],
