@@ -49,29 +49,36 @@ export const ordinal = [
   [11, 'elfte'],
   [12, 'tolfte'],
 
-  // Regular forms (cardinal + de)
+  // Regular forms
   [13, 'trettonde'],
   [14, 'fjortonde'],
   [15, 'femtonde'],
   [19, 'nittonde'],
-  [20, 'tjugode'],
-  [21, 'tjugo-ettde'],
-  [30, 'trettiode'],
-  [42, 'fyrtio-tvåde'],
-  [99, 'nittio-niode'],
+  [20, 'tjugonde'],
+  [21, 'tjugo-första'],
+  [22, 'tjugo-andra'],
+  [30, 'trettionde'],
+  [42, 'fyrtio-andra'],
+  [99, 'nittio-nionde'],
 
   // Hundreds
   [100, 'hundrade'],
-  [101, 'hundra och ettde'],
+  [101, 'hundra och första'],
+  [110, 'hundra och tionde'],
+  [121, 'hundra och tjugo-första'],
   [200, 'två hundrade'],
 
   // Thousands
   [1000, 'tusende'],
-  [1001, 'tusen och ettde'],
+  [1001, 'tusen och första'],
+  [1013, 'tusen och trettonde'],
+  [2000, 'två tusende'],
 
-  // Millions: singular stem only when the scale word ends the number
-  [2000000, 'två miljonde'],
+  // Millions and above: singular stem + -te when the scale word ends the number
+  [1000000, 'en miljonte'],
+  [2000000, 'två miljonte'],
   [2500000, 'två miljoner fem hundra tusende'],
+  [1000000000, 'en miljardte'],
 ]
 
 /**
