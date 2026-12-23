@@ -38,9 +38,9 @@ Scopes use BCP 47 language codes — one (`en-US`), comma-separated (`az-AZ,tr-T
 npm run lang:add -- <code>   # e.g., ko-KR, sr-Cyrl-RS, fr-BE
 ```
 
-This scaffolds the language file and test fixture, and regenerates LANGUAGES.md. A language can
-implement one, two, or all three **forms** — start with whichever you can do
-well and others can be added later:
+This scaffolds the language file and test fixture, and regenerates LANGUAGES.md and the language
+counts in README.md, package.json, the site pages and CLAUDE.md. A language can implement one,
+two, or all three **forms** — start with whichever you can do well and others can be added later:
 
 | Form     | Function       | Example              |
 | -------- | -------------- | -------------------- |
@@ -77,7 +77,7 @@ npm run build && npm run site:build && npm run site:serve  # preview the site
 
 - **JavaScript:** [ESLint](https://eslint.org/) — `npm run lint:fix`
 - **Markdown:** [markdownlint](https://github.com/DavidAnson/markdownlint) — `npm run lint:md -- --fix`
-- **LANGUAGES.md:** generated from `src/` — `npm run docs:languages`; `npm run lint` fails while it's stale
+- **LANGUAGES.md:** generated from `src/` — `npm run docs:languages`, which also writes the language counts in README.md, package.json, `site/` and CLAUDE.md; `npm run lint` fails while any of them is stale
 
 ## Testing
 
