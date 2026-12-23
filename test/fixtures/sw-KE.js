@@ -58,6 +58,18 @@ export const cardinal = [
   [12_345_678, 'milioni kumi na mbili elfu mia tatu arobaini na tano mia sita sabini na nane'],
   [1_000_000_000, 'bilioni moja'],
   [1_000_000_000_000n, 'trilioni moja'],
+
+  // A comma keeps the units out of the multiplier
+  [10001, 'elfu kumi, moja'],
+  [11000, 'elfu kumi na moja'],
+  [20005, 'elfu ishirini, tano'],
+  [25000, 'elfu ishirini na tano'],
+  [100001, 'elfu mia moja, moja'],
+  [101000, 'elfu mia moja na moja'],
+  [100021, 'elfu mia moja, ishirini na moja'],
+  [120001, 'elfu mia moja ishirini, moja'],
+  [121000, 'elfu mia moja ishirini na moja'],
+  [10000001, 'milioni kumi, moja'],
 ]
 
 /**

@@ -73,6 +73,15 @@ export const cardinal = [
   [10_000_000_000_000, 'tízbillió'],
   [100_000_000_000_000, 'százbillió'],
   [1_000_000_000_000_000_000n, 'egytrillió'],
+
+  // "két" only when the count is exactly two
+  [102, 'százkettő'],
+  [200, 'kétszáz'],
+  [202, 'kétszázkettő'],
+  [1002, 'ezerkettő'],
+  [2002, 'kétezer-kettő'],
+  [102000, 'százkettőezer'],
+  [1000002, 'egymillió-kettő'],
 ]
 
 /**
@@ -94,12 +103,12 @@ export const ordinal = [
 
   // Regular forms (cardinal + suffix)
   [11, 'tizenegyedik'],
-  [12, 'tizenkettődik'],
+  [12, 'tizenkettedik'],
   [19, 'tizenkilencedik'],
   [20, 'huszadik'],
   [21, 'huszonegyedik'],
   [30, 'harmincadik'],
-  [42, 'negyvenkettődik'],
+  [42, 'negyvenkettedik'],
   [99, 'kilencvenkilencedik'],
 
   // Hundreds
@@ -110,6 +119,18 @@ export const ordinal = [
   // Thousands
   [1000, 'ezredik'],
   [1001, 'ezeregyedik'],
+
+  // The last element is ordinal
+  [13, 'tizenharmadik'],
+  [14, 'tizennegyedik'],
+  [16, 'tizenhatodik'],
+  [17, 'tizenhetedik'],
+  [102, 'százkettedik'],
+  [110, 'száztizedik'],
+  [2000, 'kétezredik'],
+  [2003, 'kétezer-harmadik'],
+  [1000000, 'egymilliomodik'],
+  [1000001, 'egymillió-egyedik'],
 ]
 
 /**

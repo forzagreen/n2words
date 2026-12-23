@@ -2,11 +2,11 @@
 
 > **Auto-generated** — Do not edit manually. Run `npm run docs:languages` to update.
 
-n2words supports **51 languages** (74 regional/script variants total):
-74 variants with cardinal support, 74 variants with ordinal support, 74 variants
+n2words supports **52 languages** (75 regional/script variants total):
+75 variants with cardinal support, 75 variants with ordinal support, 75 variants
 with currency support.
 
-47 languages have a **bare-tag entry point** that resolves without a region
+48 languages have a **bare-tag entry point** that resolves without a region
 subtag (e.g. `n2words/de`) — this is the primary, recommended way to import
 them. The other 4 require picking a specific variant explicitly, because
 their variants genuinely diverge in script or core numbering grammar, not
@@ -45,6 +45,7 @@ Language codes follow [IETF BCP 47](https://tools.ietf.org/html/bcp47) standards
 |[`it`](#italian-italy-it-it)|Italian|[`it-IT`](#italian-italy-it-it)|
 |[`ja`](#japanese-japan-ja-jp)|Japanese|[`ja-JP`](#japanese-japan-ja-jp)|
 |[`kn`](#kannada-india-kn-in)|Kannada|[`kn-IN`](#kannada-india-kn-in)|
+|[`kk`](#kazakh-kazakhstan-kk-kz)|Kazakh|[`kk-KZ`](#kazakh-kazakhstan-kk-kz)|
 |[`ko`](#korean-south-korea-ko-kr)|Korean|[`ko-KR`](#korean-south-korea-ko-kr)|
 |[`lv`](#latvian-latvia-lv-lv)|Latvian|[`lv-LV`](#latvian-latvia-lv-lv)|
 |[`lt`](#lithuanian-lithuania-lt-lt)|Lithuanian|[`lt-LT`](#lithuanian-lithuania-lt-lt)|
@@ -145,8 +146,8 @@ reference.
 |`fr-FR`|French (France)|10^30 - 1 [*](#french-france-fr-fr)|10^30 - 1|10^30 - 1 [*](#french-france-fr-fr)|
 |`gu-IN`|Gujarati (India)|10^19 - 1|10^19 - 1|10^19 - 1 [*](#gujarati-india-gu-in)|
 |`ha-NG`|Hausa (Nigeria)|10^12 - 1|10^12 - 1|10^12 - 1 [*](#hausa-nigeria-ha-ng)|
-|`hbo-IL`|Biblical Hebrew (Israel)|10^21 - 1 [*](#biblical-hebrew-israel-hbo-il)|10^9 - 1|10^21 - 1 [*](#biblical-hebrew-israel-hbo-il)|
-|`he-IL`|Hebrew (Israel)|10^21 - 1 [*](#hebrew-israel-he-il)|10^9 - 1|10^21 - 1 [*](#hebrew-israel-he-il)|
+|`hbo-IL`|Biblical Hebrew (Israel)|10^21 - 1 [*](#biblical-hebrew-israel-hbo-il)|10^21 - 1|10^21 - 1 [*](#biblical-hebrew-israel-hbo-il)|
+|`he-IL`|Hebrew (Israel)|10^21 - 1 [*](#hebrew-israel-he-il)|10^21 - 1|10^21 - 1 [*](#hebrew-israel-he-il)|
 |`hi-IN`|Hindi (India)|10^19 - 1|10^19 - 1|10^19 - 1 [*](#hindi-india-hi-in)|
 |`hr-HR`|Croatian (Croatia)|10^30 - 1 [*](#croatian-croatia-hr-hr)|10^15 - 1|10^30 - 1 [*](#croatian-croatia-hr-hr)|
 |`hu-HU`|Hungarian (Hungary)|∞|∞|∞ [*](#hungarian-hungary-hu-hu)|
@@ -154,6 +155,7 @@ reference.
 |`it-IT`|Italian (Italy)|10^66 - 1|10^66 - 1|10^66 - 1 [*](#italian-italy-it-it)|
 |`ja-JP`|Japanese (Japan)|10^72 - 1|10^72 - 1|10^72 - 1 [*](#japanese-japan-ja-jp)|
 |`ka-GE`|Georgian (Georgia)|10^24 - 1|10^24 - 1|10^24 - 1 [*](#georgian-georgia-ka-ge)|
+|`kk-KZ`|Kazakh (Kazakhstan)|10^21 - 1|10^21 - 1|10^21 - 1 [*](#kazakh-kazakhstan-kk-kz)|
 |`kn-IN`|Kannada (India)|10^19 - 1|10^19 - 1|10^19 - 1 [*](#kannada-india-kn-in)|
 |`ko-KR`|Korean (South Korea)|10^32 - 1|10^32 - 1|10^32 - 1 [*](#korean-south-korea-ko-kr)|
 |`lt-LT`|Lithuanian (Lithuania)|10^30 - 1 [*](#lithuanian-lithuania-lt-lt)|10^15 - 1|10^30 - 1 [*](#lithuanian-lithuania-lt-lt)|
@@ -166,8 +168,8 @@ reference.
 |`pl-PL`|Polish (Poland)|10^33 - 1 [*](#polish-poland-pl-pl)|10^24 - 1|10^33 - 1 [*](#polish-poland-pl-pl)|
 |`pt-BR`|Brazilian Portuguese|10^27 - 1|10^24 - 1|10^27 - 1 [*](#brazilian-portuguese-pt-br)|
 |`pt-PT`|European Portuguese|10^30 - 1|10^21 - 1|10^30 - 1 [*](#european-portuguese-pt-pt)|
-|`ro-MD`|Romanian (Moldova)|10^30 - 1 [*](#romanian-moldova-ro-md)|10^9 - 1|10^30 - 1 [*](#romanian-moldova-ro-md)|
-|`ro-RO`|Romanian (Romania)|10^30 - 1 [*](#romanian-romania-ro-ro)|10^9 - 1|10^30 - 1 [*](#romanian-romania-ro-ro)|
+|`ro-MD`|Romanian (Moldova)|10^30 - 1 [*](#romanian-moldova-ro-md)|10^30 - 1|10^30 - 1 [*](#romanian-moldova-ro-md)|
+|`ro-RO`|Romanian (Romania)|10^30 - 1 [*](#romanian-romania-ro-ro)|10^30 - 1|10^30 - 1 [*](#romanian-romania-ro-ro)|
 |`ru-RU`|Russian (Russia)|10^33 - 1 [*](#russian-russia-ru-ru)|10^33 - 1|10^33 - 1 [*](#russian-russia-ru-ru)|
 |`sr-Cyrl-RS`|Serbian (Cyrillic, Serbia)|10^30 - 1 [*](#serbian-cyrillic-serbia-sr-cyrl-rs)|10^30 - 1|10^30 - 1 [*](#serbian-cyrillic-serbia-sr-cyrl-rs)|
 |`sr-Latn-RS`|Serbian (Latin, Serbia)|10^30 - 1 [*](#serbian-latin-serbia-sr-latn-rs)|10^30 - 1|10^30 - 1 [*](#serbian-latin-serbia-sr-latn-rs)|
@@ -190,8 +192,8 @@ Each form column shows the largest value it converts (`10^N - 1`), `∞` when un
 
 ## Currency Coverage
 
-Which languages can name which currency. 74 variants name 59 distinct
-ISO 4217 currencies, across 474 language/currency pairs.
+Which languages can name which currency. 75 variants name 60 distinct
+ISO 4217 currencies, across 475 language/currency pairs.
 
 A language always names its own default currency; anything in the third column
 is opt-in via the `currency` option:
@@ -254,6 +256,7 @@ also listed per language under [Language Options](#language-options).
 |`IDR`|`id-ID`|—|
 |`IRR`|`fa-IR`|—|
 |`KRW`|`ko-KR`|—|
+|`KZT`|`kk-KZ`|—|
 |`LBP`|—|`ar`|
 |`NOK`|`nb-NO`|—|
 |`PLN`|`pl-PL`|—|
@@ -277,7 +280,7 @@ in [`src/utils/currency-vocab.js`](src/utils/currency-vocab.js) — see
 
 ## Language Options
 
-74 variants support options via a second parameter. Options are passed as an object:
+75 variants support options via a second parameter. Options are passed as an object:
 
 ```js
 toCardinal(value, { optionName: value })
@@ -643,6 +646,12 @@ own defaults.
 |Option|Form|Type|Default|Description|
 |------|----|----|-------|-----------|
 |`currency`|currency|`'INR'`|`INR`|ISO 4217 currency code to name the amount in|
+
+### Kazakh (Kazakhstan) (`kk-KZ`)
+
+|Option|Form|Type|Default|Description|
+|------|----|----|-------|-----------|
+|`currency`|currency|`'KZT'`|`KZT`|ISO 4217 currency code to name the amount in|
 
 ### Korean (South Korea) (`ko-KR`)
 
