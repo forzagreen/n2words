@@ -32,7 +32,7 @@ export const cardinal = [
   [9, 'nouă'],
   [10, 'zece'],
   [11, 'unsprezece'],
-  [12, 'douăsprezece'],
+  [12, 'doisprezece'],
   [13, 'treisprezece'],
   [14, 'paisprezece'],
   [15, 'cincisprezece'],
@@ -97,7 +97,7 @@ export const cardinal = [
   [21_000, 'douăzeci și una de mii'],
   [25_000, 'douăzeci și cinci de mii'],
   [100_000, 'o sută de mii'],
-  [101_000, 'o sută una de mii'],
+  [101_000, 'o sută una mii'],
   [150_000, 'o sută cincizeci de mii'],
   [200_000, 'două sute de mii'],
   [999_000, 'nouă sute nouăzeci și nouă de mii'],
@@ -151,6 +151,12 @@ export const cardinal = [
   [1_000_001, 'un milion una', { gender: 'feminine' }],
   [1_000_002, 'un milion două', { gender: 'feminine' }],
   [2_000_001, 'două milioane una', { gender: 'feminine' }],
+
+  // "de" only when the last two digits are 00 or 20-99
+  [112, 'o sută doisprezece'],
+  [12000, 'douăsprezece mii'],
+  [119000, 'o sută nouăsprezece mii'],
+  [120000, 'o sută douăzeci de mii'],
 ]
 
 /**
@@ -178,25 +184,33 @@ export const ordinal = [
 
   // Tens
   [20, 'al douăzecilea'],
-  [21, 'douăzeci și primul'],
+  [21, 'al douăzeci și unulea'],
   [30, 'al treizecilea'],
-  [42, 'patruzeci și al doilea'],
-  [99, 'nouăzeci și al nouălea'],
+  [42, 'al patruzeci și doilea'],
+  [99, 'al nouăzeci și nouălea'],
 
   // Hundreds
   [100, 'al sutălea'],
-  [101, 'o sută primul'],
-  [200, 'al sutălea'],
-  [121, 'o sută douăzeci și primul'],
+  [101, 'al o sută unulea'],
+  [200, 'al două sutelea'],
+  [121, 'al o sută douăzeci și unulea'],
 
   // Thousands
   [1000, 'al miilea'],
-  [1001, 'o mie primul'],
-  [2000, 'două mii al miilea'],
+  [1001, 'al o mie unulea'],
+  [2000, 'al două miilea'],
 
   // Millions
   [1000000, 'al milionulea'],
-  [2000000, 'două milioane al milionulea'],
+  [2000000, 'al două milioanelea'],
+
+  // Only the last word takes the article
+  [28, 'al douăzeci și optulea'],
+  [110, 'al o sută zecelea'],
+  [300, 'al trei sutelea'],
+  [1100, 'al o mie o sutălea'],
+  [20000, 'al douăzeci de miilea'],
+  [1000001, 'al un milion unulea'],
 ]
 
 /**
@@ -240,4 +254,7 @@ export const currency = [
 
   // Edge cases
   ['5.00', 'cinci lei'],
+
+  // Masculine twelve
+  [12, 'doisprezece lei'],
 ]

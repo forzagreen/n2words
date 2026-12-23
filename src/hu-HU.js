@@ -85,31 +85,37 @@ const DECIMAL_SEP = 'egész'
 // Ordinal Vocabulary
 // ============================================================================
 
-// Hungarian ordinals: special forms 1-10, then cardinal + -dik/-ik suffix
-// Vowel harmony determines -dik vs -ik
-/** @type {Record<number, string>} */
-const ORDINAL_SPECIAL = {
-  1: 'első',
-  2: 'második',
-  3: 'harmadik',
-  4: 'negyedik',
-  5: 'ötödik',
-  6: 'hatodik',
-  7: 'hetedik',
-  8: 'nyolcadik',
-  9: 'kilencedik',
-  10: 'tizedik',
-  20: 'huszadik',
-  30: 'harmincadik',
-  40: 'negyvenedik',
-  50: 'ötvenedik',
-  60: 'hatvanadik',
-  70: 'hetvenedik',
-  80: 'nyolcvanadik',
-  90: 'kilencvenedik',
-  100: 'századik',
-  1000: 'ezredik',
-}
+// Only the last element of a number is ordinal: "huszonkettő" → "huszonkettedik"
+const ORDINALS = new Map([
+  [1n, 'egyedik'],
+  [2n, 'kettedik'],
+  [3n, 'harmadik'],
+  [4n, 'negyedik'],
+  [5n, 'ötödik'],
+  [6n, 'hatodik'],
+  [7n, 'hetedik'],
+  [8n, 'nyolcadik'],
+  [9n, 'kilencedik'],
+  [10n, 'tizedik'],
+  [20n, 'huszadik'],
+  [30n, 'harmincadik'],
+  [40n, 'negyvenedik'],
+  [50n, 'ötvenedik'],
+  [60n, 'hatvanadik'],
+  [70n, 'hetvenedik'],
+  [80n, 'nyolcvanadik'],
+  [90n, 'kilencvenedik'],
+  [100n, 'századik'],
+  [1000n, 'ezredik'],
+  [1_000_000n, 'milliomodik'],
+  [1_000_000_000n, 'milliárdodik'],
+  [1_000_000_000_000n, 'billiomodik'],
+  [1_000_000_000_000_000n, 'billiárdodik'],
+  [1_000_000_000_000_000_000n, 'trilliomodik'],
+  [1_000_000_000_000_000_000_000n, 'trilliárdodik'],
+  [1_000_000_000_000_000_000_000_000n, 'quadrilliomodik'],
+  [1_000_000_000_000_000_000_000_000_000n, 'quadrilliárdodik'],
+])
 
 // ============================================================================
 // Conversion Functions
@@ -137,6 +143,16 @@ function tensToCardinal(n) {
 }
 
 /**
+ * Spells what follows a scale word. "két" is only for a count of exactly two
+ * ("kétszáz", "kétezer"), so here two is "kettő": "százkettő", "ezerkettő".
+ * @param {bigint} n The integer to convert
+ * @returns {string} The number in Hungarian words, or an empty string for zero
+ */
+function lastGroupToWords(n) {
+  return n === 0n ? '' : integerToWords(n)
+}
+
+/**
  * @param {bigint} n The integer (under 1000) to convert
  * @returns {string} The number in Hungarian words
  */
@@ -146,7 +162,7 @@ function hundredsToCardinal(n) {
   if (hundreds !== 1n) {
     prefix = integerToWordsInner(hundreds, '') + prefix
   }
-  const postfix = integerToWordsInner(n % 100n, '')
+  const postfix = lastGroupToWords(n % 100n)
   return prefix + postfix
 }
 
@@ -160,7 +176,7 @@ function thousandsToCardinal(n) {
   if (thousands !== 1n) {
     prefix = integerToWordsInner(thousands, '') + prefix
   }
-  const postfix = integerToWordsInner(n % 1000n, '')
+  const postfix = lastGroupToWords(n % 1000n)
   const middle = (n <= 2000n || postfix === '') ? '' : '-'
   return prefix + middle + postfix
 }
@@ -192,7 +208,7 @@ function bigNumberToCardinal(n) {
   }
 
   const prefix = integerToWordsInner(n / exp, '')
-  const rest = integerToWordsInner(n % exp, '')
+  const rest = lastGroupToWords(n % exp)
   const postfix = (rest === '') ? '' : ('-' + rest)
   return prefix + wordForScale(exp) + postfix
 }
@@ -286,56 +302,35 @@ function toCardinal(value) {
 // ============================================================================
 
 /**
- * Converts a non-negative integer to Hungarian ordinal words.
+ * Finds the value of the last element of a number: 2 in 22, 20 in 120, 1000 in 5000.
+ * @param {bigint} n - Positive integer
+ * @returns {bigint} A key of ORDINALS
+ */
+function lastElement(n) {
+  if (n % 10n !== 0n) return n % 10n
+  if (n % 100n !== 0n) return n % 100n
+
+  for (const scale of SCALES) {
+    if (n % scale === 0n) return scale
+  }
+  return n % 1000n === 0n ? 1000n : 100n
+}
+
+/**
+ * Converts a positive integer to Hungarian ordinal words.
  *
- * Hungarian ordinals: első (1st), második (2nd), harmadik (3rd), etc.
- * 1-10 have special forms, others use cardinal + -dik/-edik/-adik/-ödik suffix.
+ * első (1st) and második (2nd) are only used on their own; every other number
+ * is its cardinal with the last element made ordinal.
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Hungarian ordinal words
  */
 function integerToOrdinal(n) {
-  const num = Number(n)
+  if (n === 1n) return 'első'
+  if (n === 2n) return 'második'
 
-  // Exact special forms
-  if (ORDINAL_SPECIAL[num]) {
-    return ORDINAL_SPECIAL[num]
-  }
-
-  // For compound numbers, get cardinal and add suffix
-  const cardinal = integerToWords(n)
-
-  // Determine suffix based on last vowel (vowel harmony)
-  // Back vowels (a,á,o,ó,u,ú) -> -adik
-  // Front unrounded (e,é,i,í) -> -edik
-  // Front rounded (ö,ő,ü,ű) -> -ödik
-  // If ends in consonant, add linking vowel + dik
-
-  const lastChar = cardinal[cardinal.length - 1]
-
-  // If ends in vowel, just add -dik
-  if ('aáoóuúeéiíöőüű'.includes(lastChar)) {
-    return cardinal + 'dik'
-  }
-
-  // If ends in consonant, find last vowel for harmony
-  const backVowels = 'aáoóuú'
-  const frontRoundedVowels = 'öőüű'
-
-  for (let i = cardinal.length - 1; i >= 0; i--) {
-    const char = cardinal[i]
-    if (backVowels.includes(char)) {
-      return cardinal + 'adik'
-    }
-    if (frontRoundedVowels.includes(char)) {
-      return cardinal + 'ödik'
-    }
-    if ('eéií'.includes(char)) {
-      return cardinal + 'edik'
-    }
-  }
-
-  // Default to -edik
-  return cardinal + 'edik'
+  const last = lastElement(n)
+  const lastWord = /** @type {string} */ (WORDS.get(last))
+  return integerToWords(n).slice(0, -lastWord.length) + ORDINALS.get(last)
 }
 
 /**
