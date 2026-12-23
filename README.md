@@ -12,9 +12,10 @@
 **[Try it live →](https://forzagreen.github.io/n2words/)** — an interactive demo
 running this library in your browser.
 
-**Using Rust?** [n2words-rs](https://github.com/forzagreen/n2words-rs) is the Rust port —
-same languages, same words ([crates.io](https://crates.io/crates/n2words) ·
-[docs.rs](https://docs.rs/n2words)). See [Rust](#rust).
+**Using Python or Rust?** The same languages and the same words come as
+[n2words-py](https://github.com/forzagreen/n2words-py) ([PyPI](https://pypi.org/project/n2words/)) and
+[n2words-rs](https://github.com/forzagreen/n2words-rs) ([crates.io](https://crates.io/crates/n2words) ·
+[docs.rs](https://docs.rs/n2words)). See [Python](#python) and [Rust](#rust).
 
 ## Why n2words?
 
@@ -251,6 +252,24 @@ Highlights: Arabic, Chinese (Simplified/Traditional), English, French, German, H
 - **Runtimes**: Deno, Bun, Cloudflare Workers
 
 Requires BigInt support (cannot be polyfilled).
+
+## Python
+
+[n2words-py](https://github.com/forzagreen/n2words-py) brings all of these languages and the same
+words to Python, fully typed and with keyword arguments for the options:
+
+```bash
+pip install n2words
+```
+
+```python
+from n2words import to_cardinal
+
+to_cardinal(42)        # 'forty-two'
+to_cardinal(42, "es")  # 'cuarenta y dos'
+```
+
+It ships a CLI too: `uvx n2words 42 --lang es`.
 
 ## Rust
 
