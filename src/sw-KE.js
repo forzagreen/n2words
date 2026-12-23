@@ -127,6 +127,13 @@ function integerToWords(n) {
   const segments = extractSegments(n)
   const parts = []
 
+  // The multiplier follows its scale word, so units that could belong to it are
+  // set off by a comma, as CLDR does: "elfu kumi, moja" (10,001) is not
+  // "elfu kumi na moja" (11,000).
+  const units = segments[0]
+  const multiplier = segments.slice(1).find(segment => segment > 0) ?? 0
+  const separateUnits = units > 0 && multiplier > 0 && ((multiplier % 100 === 0 && units < 100) || (multiplier % 10 === 0 && units < 10))
+
   // Iterate from highest scale to lowest
   for (let scaleIndex = segments.length - 1; scaleIndex >= 0; scaleIndex--) {
     const val = segments[scaleIndex]
@@ -134,7 +141,11 @@ function integerToWords(n) {
 
     if (scaleIndex === 0) {
       // Units segment
-      if (val < 10 && parts.length > 0) {
+      if (separateUnits) {
+        parts[parts.length - 1] += ','
+        parts.push(wordsUnder100(val))
+      }
+      else if (val < 10 && parts.length > 0) {
         parts.push('na ' + ONES[val])
       }
       else if (val === 100 && parts.length > 0) {

@@ -44,7 +44,7 @@ const PLURAL_FORMS = {
   6: ['trylion', 'tryliony', 'trylionów'],
   7: ['tryliard', 'tryliardy', 'tryliardów'],
   8: ['kwadrylion', 'kwadryliony', 'kwadrylionów'],
-  9: ['kwaryliard', 'kwadryliardy', 'kwadryliardów'],
+  9: ['kwadryliard', 'kwadryliardy', 'kwadryliardów'],
   10: ['kwintylion', 'kwintyliony', 'kwintylionów'],
 }
 

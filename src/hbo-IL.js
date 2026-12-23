@@ -15,7 +15,7 @@ import { parseCardinalValue } from './utils/parse-cardinal.js'
 import { parseCurrencyValue } from './utils/parse-currency.js'
 import { parseOrdinalValue } from './utils/parse-ordinal.js'
 import { checkMax } from './utils/check-max.js'
-import { bounded, western } from './utils/scale.js'
+import { western } from './utils/scale.js'
 import { resolveOptions } from './utils/resolve-options.js'
 import { hbo as CURRENCY_VOCAB, assertCurrencyExponent } from './utils/currency-vocab.js'
 
@@ -44,22 +44,18 @@ const SCALE_PLURAL = ['', 'אלפים', 'מיליונים', 'מיליארדים'
 
 // Supported magnitude ceilings (checked at the public entry points). Cardinal
 // SCALE reaches index SCALE.length-1 (10^18), so cardinals/currency must stay
-// below 10^(SCALE.length * 3) = 10^21. Ordinals are bounded lower: past 10^6
-// the millions multiplier is built with buildScaleSegment (0-999), so n must
-// stay below 10^9. Decimals are read digit-by-digit (no ceiling).
+// below 10^(SCALE.length * 3) = 10^21, and so must ordinals, which past ten are
+// cardinals. Decimals are read digit-by-digit (no ceiling).
 export const cardinalMax = western(SCALE.length - 1)
-export const ordinalMax = bounded(9)
+export const ordinalMax = western(SCALE.length - 1)
 export const currencyMax = western(SCALE.length - 1)
 
 const ZERO = 'אפס'
 const NEGATIVE = 'מינוס'
 const DECIMAL_SEP = 'נקודה'
 
-// Ordinal forms (masculine) - used in Biblical Hebrew
-const ORDINAL_ONES = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'שמיני', 'תשיעי']
-const ORDINAL_TEENS = ['עשירי', 'אחד עשר', 'שנים עשר', 'שלשה עשר', 'ארבעה עשר', 'חמשה עשר', 'ששה עשר', 'שבעה עשר', 'שמונה עשר', 'תשעה עשר']
-const ORDINAL_TENS = ['', '', 'עשרים', 'שלשים', 'ארבעים', 'חמישים', 'ששים', 'שבעים', 'שמונים', 'תשעים']
-const ORDINAL_HUNDRED = 'מאה'
+// Ordinals have a form of their own only up to ten (masculine)
+const ORDINAL_ONES = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'שמיני', 'תשיעי', 'עשירי']
 
 // ============================================================================
 // Segment Building
@@ -332,106 +328,14 @@ function toCardinal(value, options) {
 // ============================================================================
 
 /**
- * Builds ordinal for tens and ones (0-99).
- * @param {number} n - Number 0-99
- * @returns {string} Ordinal word
- */
-function buildOrdinalTensOnes(n) {
-  if (n === 0) return ''
-  if (n < 10) return ORDINAL_ONES[n]
-  if (n < 20) return ORDINAL_TEENS[n - 10]
-
-  const ones = n % 10
-  const tens = Math.trunc(n / 10)
-
-  if (ones === 0) {
-    // Round tens: add "וראשון"
-    return ORDINAL_TENS[tens] + ' ו' + ORDINAL_ONES[1]
-  }
-  // Compound: cardinal tens + ordinal ones
-  return ORDINAL_TENS[tens] + ' ו' + ORDINAL_ONES[ones]
-}
-
-/**
- * Converts a non-negative integer to Biblical Hebrew ordinal words.
- * @param {bigint} n - Non-negative integer to convert
+ * Converts a positive integer to Biblical Hebrew ordinal words.
+ * Above ten, Hebrew uses the cardinal as the ordinal: "שבעה עשר" is both
+ * seventeen and seventeenth (Genesis 7:11).
+ * @param {bigint} n - Positive integer to convert
  * @returns {string} Biblical Hebrew ordinal words
  */
 function integerToOrdinal(n) {
-  if (n === 0n) return ''
-  if (n === 1n) return ORDINAL_ONES[1]
-
-  // Numbers < 100
-  if (n < 100n) {
-    return buildOrdinalTensOnes(Number(n))
-  }
-
-  // Numbers < 1000
-  if (n < 1000n) {
-    const hundreds = Number(n / 100n)
-    const remainder = Number(n % 100n)
-
-    if (remainder === 0) {
-      return ORDINAL_HUNDRED
-    }
-    return HUNDREDS[hundreds] + ' ' + buildOrdinalTensOnes(remainder)
-  }
-
-  // Numbers < 1,000,000
-  if (n < 1_000_000n) {
-    const thousands = Number(n / 1000n)
-    const remainder = Number(n % 1000n)
-
-    if (remainder === 0) {
-      if (thousands <= 9) {
-        return THOUSANDS_MASC[thousands]
-      }
-      return buildScaleSegment(thousands, 'ו', ONES_MASC, TEENS_MASC, HUNDREDS) + ' ' + SCALE[1]
-    }
-
-    // Cardinal thousands + ordinal remainder
-    let result
-    if (thousands <= 9) {
-      result = THOUSANDS_MASC[thousands]
-    }
-    else {
-      result = buildScaleSegment(thousands, 'ו', ONES_MASC, TEENS_MASC, HUNDREDS) + ' ' + SCALE[1]
-    }
-
-    if (remainder < 100) {
-      return result + ' ' + buildOrdinalTensOnes(remainder)
-    }
-
-    const remHundreds = Math.trunc(remainder / 100)
-    const remTensOnes = remainder % 100
-
-    if (remTensOnes === 0) {
-      return result + ' ' + HUNDREDS[remHundreds]
-    }
-    return result + ' ' + HUNDREDS[remHundreds] + ' ' + buildOrdinalTensOnes(remTensOnes)
-  }
-
-  // Numbers >= 1,000,000
-  const millions = Number(n / 1_000_000n)
-  const remainder = n % 1_000_000n
-
-  if (remainder === 0n) {
-    if (millions === 1) {
-      return SCALE[2]
-    }
-    return buildScaleSegment(millions, 'ו', ONES_MASC, TEENS_MASC, HUNDREDS) + ' ' + SCALE_PLURAL[2]
-  }
-
-  // Cardinal millions + ordinal remainder
-  let result
-  if (millions === 1) {
-    result = SCALE[2]
-  }
-  else {
-    result = buildScaleSegment(millions, 'ו', ONES_MASC, TEENS_MASC, HUNDREDS) + ' ' + SCALE_PLURAL[2]
-  }
-
-  return result + ' ' + integerToOrdinal(remainder)
+  return n <= 10n ? ORDINAL_ONES[Number(n)] : integerToWords(n, 'masculine', 'ו')
 }
 
 /**
@@ -442,7 +346,7 @@ function integerToOrdinal(n) {
  * @throws {Error} If value is not a positive integer
  * @example
  * toOrdinal(1)   // 'ראשון'
- * toOrdinal(21)  // 'עשרים וראשון'
+ * toOrdinal(21)  // 'עשרים ואחד'
  */
 function toOrdinal(value) {
   const n = parseOrdinalValue(value)
