@@ -80,7 +80,7 @@ export const cardinal = [
   [23_000_000, 'ventitré milioni'],
   [1003, 'milletré'],
   [2003, 'duemilatré'],
-  [1_002_003, 'un milione duemila e tre'],
+  [1_002_003, 'un milione e duemilatré'],
   [1_000_000, 'un milione'],
   [1_000_000_000, 'un miliardo'],
   [1_000_001, 'un milione e uno'],
@@ -88,6 +88,11 @@ export const cardinal = [
   [10_000_000_000_000, 'dieci bilioni'],
   [100_000_000_000_000, 'cento bilioni'],
   [1_000_000_000_000_000_000n, 'un trilione'],
+
+  // Below a million a number is one word, also after millions
+  [1001001, 'un milione e milleuno'],
+  [1234567, 'un milione e duecentotrentaquattromilacinquecentosessantasette'],
+  [1001000, 'un milione e mille'],
 ]
 
 /**
@@ -187,6 +192,9 @@ export const ordinal = [
   // BigInt support
   [1_000_000_000_000_000_000n, 'trilionesimo'],
 
+  // After millions
+  [1001001, 'un milione e milleunesimo'],
+  [1000003, 'un milione e treesimo'],
 ]
 
 /**

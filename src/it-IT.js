@@ -218,6 +218,20 @@ function getScaleWordPlural(scaleIndex) {
 // ============================================================================
 
 /**
+ * Converts 1-999,999 to Italian words. Below a million a number is one word.
+ * @param {number} n - Number 1-999,999
+ * @returns {string} Italian words
+ */
+function buildUnderMillion(n) {
+  const thousands = Math.trunc(n / 1000)
+  const remainder = n % 1000
+
+  // A final "tre" joined to the thousands takes the accent like any compound:
+  // "milletré", "duemilatré"
+  return buildThousands(thousands) + (remainder === 3 && thousands > 0 ? 'tré' : buildSegment(remainder))
+}
+
+/**
  * Converts a non-negative integer to Italian words.
  * @param {bigint} n - Non-negative integer to convert
  * @returns {string} Italian words
@@ -225,23 +239,9 @@ function getScaleWordPlural(scaleIndex) {
 function integerToWords(n) {
   if (n === 0n) return ZERO
 
-  // Fast path: numbers < 1000
-  if (n < 1000n) {
-    return buildSegment(Number(n))
-  }
-
-  // Fast path: numbers < 1,000,000 (thousands)
+  // Fast path: numbers < 1,000,000
   if (n < 1_000_000n) {
-    const thousands = Number(n / 1000n)
-    const remainder = Number(n % 1000n)
-
-    if (remainder === 0) {
-      return buildThousands(thousands)
-    }
-
-    // Concatenate thousands + remainder; a final "tre" joined to them takes
-    // the accent like any compound: "milletré", "duemilatré"
-    return buildThousands(thousands) + (remainder === 3 ? 'tré' : buildSegment(remainder))
+    return buildUnderMillion(Number(n))
   }
 
   // For numbers >= 1,000,000, use scale decomposition
@@ -266,7 +266,7 @@ function buildLargeNumberWords(n) {
   }
 
   // Process from highest scale down
-  for (let scaleIndex = maxScale; scaleIndex >= 0; scaleIndex--) {
+  for (let scaleIndex = maxScale; scaleIndex >= 2; scaleIndex--) {
     const divisor = 1000n ** BigInt(scaleIndex)
     const segment = remaining / divisor
     remaining = remaining % divisor
@@ -275,23 +275,16 @@ function buildLargeNumberWords(n) {
 
     const segNum = Number(segment)
 
-    if (scaleIndex >= 2) {
-      // Millions and above: "segment scaleWord"
-      const segmentWords = buildSegmentForScale(segNum)
-      const scaleWord = segment === 1n
-        ? getScaleWordSingular(scaleIndex)
-        : getScaleWordPlural(scaleIndex)
-      parts.push(segmentWords + ' ' + scaleWord)
-    }
-    else if (scaleIndex === 1) {
-      // Thousands
-      parts.push(buildThousands(segNum))
-    }
-    else {
-      // Units (scaleIndex === 0): just the segment
-      parts.push(buildSegment(segNum))
-    }
+    // Millions and above: "segment scaleWord"
+    const segmentWords = buildSegmentForScale(segNum)
+    const scaleWord = segment === 1n
+      ? getScaleWordSingular(scaleIndex)
+      : getScaleWordPlural(scaleIndex)
+    parts.push(segmentWords + ' ' + scaleWord)
   }
+
+  // What is left below a million is one word: "un milione e milleuno"
+  if (remaining > 0n) parts.push(buildUnderMillion(Number(remaining)))
 
   return joinPartsWithConnector(parts)
 }
@@ -399,8 +392,9 @@ function toCardinal(value) {
  * @returns {string} Ordinal form
  */
 function cardinalToOrdinal(cardinalWord) {
-  // Handle accented 'é' at end (tré → tre + esimo = treesimo)
-  if (cardinalWord.endsWith('é')) {
+  // "tre" keeps its final vowel too, without the accent: ventitré →
+  // ventitreesimo, un milione e tre → un milione e treesimo
+  if (/tr[eé]$/.test(cardinalWord)) {
     return cardinalWord.slice(0, -1) + 'e' + ORDINAL_SUFFIX
   }
 
