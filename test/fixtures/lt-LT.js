@@ -119,16 +119,22 @@ export const ordinal = [
   // Hundreds
   [100, 'šimtasis'],
   [101, 'vienas šimtas pirmas'],
-  [200, 'dviejų šimtasis'],
+  [200, 'du šimtasis'],
 
   // Thousands
   [1000, 'tūkstantasis'],
   [1001, 'vienas tūkstantis pirmas'],
-  [2000, 'du tūkstančiai tūkstantasis'],
+  [2000, 'du tūkstantasis'],
 
   // Millions
   [1000000, 'milijonasis'],
-  [2000000, 'du milijonai milijonasis'],
+  [2000000, 'du milijonasis'],
+
+  // Only the last word is ordinal
+  [500, 'penki šimtasis'],
+  [5000, 'penki tūkstantasis'],
+  [21000, 'dvidešimt vienas tūkstantasis'],
+  [1002000, 'vienas milijonas du tūkstantasis'],
 ]
 
 /**

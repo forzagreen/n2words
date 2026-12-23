@@ -13,7 +13,8 @@ import { readdirSync } from 'node:fs'
  *
  * - **well-formed + injective** across the valid range — distinct magnitudes
  *   must spell differently, so a gap / drop / clamp (which collapses magnitude)
- *   is caught generically;
+ *   is caught generically — and so must the numbers around a round one, where a
+ *   dropped or misplaced word makes two of them read alike;
  * - **boundary** (finite max only) — `max` throws RangeError and `max - 1`
  *   is well-formed, pinning the exact ceiling.
  */
@@ -23,6 +24,15 @@ const FORMS = [
   ['ordinal', 'toOrdinal'],
   ['currency', 'toCurrency'],
 ]
+
+/** 1-1000, then thousands and millions whose count and rest are easy to confuse. */
+const NEIGHBOURS = new Set(Array.from({ length: 1000 }, (_, i) => BigInt(i + 1)))
+const CONFUSABLE = [1n, 2n, 10n, 11n, 12n, 20n, 21n, 100n, 101n, 110n, 120n, 121n, 200n, 300n]
+for (const scale of [1000n, 1_000_000n]) {
+  for (const count of CONFUSABLE) {
+    for (const rest of [0n, ...CONFUSABLE]) NEIGHBOURS.add(count * scale + rest)
+  }
+}
 
 function isWellFormed(value) {
   return typeof value === 'string'
@@ -53,6 +63,16 @@ function checkForm(fn, max) {
     if (!isWellFormed(out)) throw new Error(`10^${e} malformed: ${render(out)}`)
     if (seen.has(out)) throw new Error(`magnitude collapse — 10^${e} spells the same as 10^${seen.get(out)}: ${render(out)}`)
     seen.set(out, e)
+  }
+
+  // Magnitudes say nothing about how a number combines with its neighbours, so
+  // sweep those too: 20 against 21, and 11,000 against 10,001.
+  const numbers = new Map()
+  for (const n of NEIGHBOURS) {
+    if (max !== null && n >= max) continue
+    const out = fn(n)
+    if (numbers.has(out)) throw new Error(`${n} spells the same as ${numbers.get(out)}: ${render(out)}`)
+    numbers.set(out, n)
   }
 
   if (max === null) return // unbounded: no boundary to pin
