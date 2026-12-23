@@ -54,6 +54,12 @@ const ORDINAL_HUNDREDS = ['', 'сотий', 'двохсотий', 'трьохс�
 // Scale ordinals
 const ORDINAL_SCALES = ['тисячний', 'мільйонний', 'мільярдний', 'трильйонний']
 
+// The count of an ordinal scale word is joined to it: "двохтисячний", "двадцятиоднотисячний" (Правопис 2019, § 38)
+const PREFIX_ONES = ['', 'одно', 'двох', 'трьох', 'чотирьох', 'п\'яти', 'шести', 'семи', 'восьми', 'дев\'яти']
+const PREFIX_TEENS = ['десяти', 'одинадцяти', 'дванадцяти', 'тринадцяти', 'чотирнадцяти', 'п\'ятнадцяти', 'шістнадцяти', 'сімнадцяти', 'вісімнадцяти', 'дев\'ятнадцяти']
+const PREFIX_TENS = ['', '', 'двадцяти', 'тридцяти', 'сорока', 'п\'ятдесяти', 'шістдесяти', 'сімдесяти', 'вісімдесяти', 'дев\'яносто']
+const PREFIX_HUNDREDS = ['', 'сто', 'двохсот', 'трьохсот', 'чотирьохсот', 'п\'ятсот', 'шістсот', 'сімсот', 'вісімсот', 'дев\'ятсот']
+
 // ============================================================================
 // Currency Vocabulary (Ukrainian Hryvnia)
 // ============================================================================
@@ -334,6 +340,23 @@ function buildOrdinalTensOnes(n) {
 }
 
 /**
+ * Builds the one-word ordinal of a scale word and its count: "двохтисячний", "двадцятиоднотисячний".
+ * @param {number} count - How many thousands, millions... (1-999)
+ * @param {number} scaleIndex - Scale position (1 = thousands, 2 = millions, ...)
+ * @returns {string} Ordinal word
+ */
+function buildScaleOrdinal(count, scaleIndex) {
+  const scale = ORDINAL_SCALES[scaleIndex - 1]
+  if (count === 1) return scale
+
+  const tensOnes = count % 100
+  const prefix = tensOnes >= 10 && tensOnes < 20
+    ? PREFIX_TEENS[tensOnes - 10]
+    : PREFIX_TENS[Math.trunc(tensOnes / 10)] + PREFIX_ONES[tensOnes % 10]
+  return PREFIX_HUNDREDS[Math.trunc(count / 100)] + prefix + scale
+}
+
+/**
  * Converts a positive integer to Ukrainian ordinal words (masculine nominative).
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Ordinal Ukrainian words
@@ -360,10 +383,7 @@ function integerToOrdinal(n) {
     const remainder = Number(n % 1000n)
 
     if (remainder === 0) {
-      if (thousands === 1) {
-        return ORDINAL_SCALES[0]
-      }
-      return buildSegmentFem(thousands) + ' ' + ORDINAL_SCALES[0]
+      return buildScaleOrdinal(thousands, 1)
     }
 
     const scaleWord = pluralize(thousands, SCALE_FORMS[0])
@@ -421,14 +441,7 @@ function buildLargeOrdinal(n) {
       }
       else {
         if (isLastNonZero) {
-          if (segment === 1) {
-            parts.push(ORDINAL_SCALES[scaleIndex - 1])
-          }
-          else {
-            const isFeminine = scaleIndex === 1
-            const segmentWord = isFeminine ? buildSegmentFem(segment) : buildSegmentMasc(segment)
-            parts.push(segmentWord + ' ' + ORDINAL_SCALES[scaleIndex - 1])
-          }
+          parts.push(buildScaleOrdinal(segment, scaleIndex))
         }
         else {
           const scaleForms = SCALE_FORMS[scaleIndex - 1]

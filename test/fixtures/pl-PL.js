@@ -84,6 +84,10 @@ export const cardinal = [
   [102, 'sto dwie', { gender: 'feminine' }],
   [1001, 'tysiąc jeden', { gender: 'feminine' }],
   [1002, 'tysiąc dwa', { gender: 'feminine' }],
+
+  // Kwadryliard
+  [1000000000000000000000000000n, 'kwadryliard'],
+  [2000000000000000000000000000n, 'dwa kwadryliardy'],
 ]
 
 /**
