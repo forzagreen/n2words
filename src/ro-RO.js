@@ -14,7 +14,7 @@ import { parseCardinalValue } from './utils/parse-cardinal.js'
 import { parseCurrencyValue } from './utils/parse-currency.js'
 import { parseOrdinalValue } from './utils/parse-ordinal.js'
 import { checkMax } from './utils/check-max.js'
-import { bounded, western } from './utils/scale.js'
+import { western } from './utils/scale.js'
 import { resolveOptions } from './utils/resolve-options.js'
 import { ro as CURRENCY_VOCAB, assertCurrencyExponent } from './utils/currency-vocab.js'
 
@@ -25,7 +25,7 @@ import { ro as CURRENCY_VOCAB, assertCurrencyExponent } from './utils/currency-v
 const ONES_MASC = ['', 'unu', 'doi', 'trei', 'patru', 'cinci', 'șase', 'șapte', 'opt', 'nouă']
 const ONES_FEM = ['', 'una', 'două', 'trei', 'patru', 'cinci', 'șase', 'șapte', 'opt', 'nouă']
 
-const TEENS = ['zece', 'unsprezece', 'douăsprezece', 'treisprezece', 'paisprezece', 'cincisprezece', 'șaisprezece', 'șaptesprezece', 'optsprezece', 'nouăsprezece']
+const TEENS_FEM = ['zece', 'unsprezece', 'douăsprezece', 'treisprezece', 'paisprezece', 'cincisprezece', 'șaisprezece', 'șaptesprezece', 'optsprezece', 'nouăsprezece']
 const TEENS_MASC = ['zece', 'unsprezece', 'doisprezece', 'treisprezece', 'paisprezece', 'cincisprezece', 'șaisprezece', 'șaptesprezece', 'optsprezece', 'nouăsprezece']
 
 const TWENTIES = ['', '', 'douăzeci', 'treizeci', 'patruzeci', 'cincizeci', 'șaizeci', 'șaptezeci', 'optzeci', 'nouăzeci']
@@ -35,14 +35,6 @@ const HUNDREDS = ['', 'o sută', 'două sute', 'trei sute', 'patru sute', 'cinci
 const ZERO = 'zero'
 const NEGATIVE = 'minus'
 const DECIMAL_SEP = 'virgulă'
-
-// Ordinal vocabulary (masculine forms)
-const ORDINAL_ONES = ['', 'primul', 'al doilea', 'al treilea', 'al patrulea', 'al cincilea', 'al șaselea', 'al șaptelea', 'al optulea', 'al nouălea']
-const ORDINAL_TEENS = ['al zecelea', 'al unsprezecelea', 'al doisprezecelea', 'al treisprezecelea', 'al paisprezecelea', 'al cincisprezecelea', 'al șaisprezecelea', 'al șaptesprezecelea', 'al optsprezecelea', 'al nouăsprezecelea']
-const ORDINAL_TENS = ['', '', 'al douăzecilea', 'al treizecilea', 'al patruzecilea', 'al cincizecilea', 'al șaizecilea', 'al șaptezecilea', 'al optzecilea', 'al nouăzecilea']
-const ORDINAL_HUNDRED = 'al sutălea'
-const ORDINAL_THOUSAND = 'al miilea'
-const ORDINAL_MILLION = 'al milionulea'
 
 // Scale metadata: [singular, plural, article, feminine, needsDe]
 // - singular: form for 1
@@ -63,10 +55,9 @@ const SCALE_META = [
 ]
 
 // Cardinal scale words run thousand..octilion; past SCALE_META the builder drops
-// the scale word. The ordinal spells its millions multiplier via spellUnder1000
-// (0-999), so it overflows once that multiplier reaches 1000 — n must stay below 10^9.
+// the scale word. The ordinal is derived from the cardinal, so it shares its ceiling.
 export const cardinalMax = western(SCALE_META.length)
-export const ordinalMax = bounded(9)
+export const ordinalMax = western(SCALE_META.length)
 export const currencyMax = western(SCALE_META.length)
 
 // ============================================================================
@@ -77,16 +68,15 @@ export const currencyMax = western(SCALE_META.length)
  * Spells number under 100.
  * @param {number} n - Number 0-99
  * @param {boolean} [feminine] - Use feminine forms
- * @param {boolean} [masculineTeens] - Use masculine teen forms
  * @returns {string} The number 0-99 in words
  */
-function spellUnder100(n, feminine = false, masculineTeens = false) {
+function spellUnder100(n, feminine = false) {
   if (n === 0) return ''
   if (n < 10) {
     return feminine ? ONES_FEM[n] : ONES_MASC[n]
   }
   if (n < 20) {
-    return masculineTeens ? TEENS_MASC[n - 10] : TEENS[n - 10]
+    return feminine ? TEENS_FEM[n - 10] : TEENS_MASC[n - 10]
   }
   const t = Math.trunc(n / 10)
   const u = n % 10
@@ -101,19 +91,18 @@ function spellUnder100(n, feminine = false, masculineTeens = false) {
  * Spells number under 1000.
  * @param {number} n - Number 0-999
  * @param {boolean} [feminine] - Use feminine forms
- * @param {boolean} [masculineTeens] - Use masculine teen forms
  * @returns {string} The number 0-999 in words
  */
-function spellUnder1000(n, feminine = false, masculineTeens = false) {
+function spellUnder1000(n, feminine = false) {
   if (n === 0) return ''
-  if (n < 100) return spellUnder100(n, feminine, masculineTeens)
+  if (n < 100) return spellUnder100(n, feminine)
 
   const h = Math.trunc(n / 100)
   const r = n % 100
   const hundredWord = HUNDREDS[h]
 
   if (r === 0) return hundredWord
-  return hundredWord + ' ' + spellUnder100(r, feminine, masculineTeens)
+  return hundredWord + ' ' + spellUnder100(r, feminine)
 }
 
 /**
@@ -139,8 +128,10 @@ function buildScalePhrase(segment, scaleIndex) {
   // Romanian always uses feminine when counting scale words (două milioane, not doi milioane)
   const words = spellUnder1000(segment, true)
 
-  // "de" after >= 20
-  const needsDe = meta.needsDe && segment >= 20
+  // "de" when the last two digits are 00 or 20-99: "o sută de mii", but
+  // "o sută una mii" (CLDR plural category `other`, as before a currency)
+  const lastTwo = segment % 100
+  const needsDe = meta.needsDe && segment >= 20 && (lastTwo === 0 || lastTwo >= 20)
   const separator = needsDe ? ' de ' : ' '
 
   return words + separator + meta.plural
@@ -231,13 +222,13 @@ function decimalPartToWords(decimalPart) {
     i++
   }
 
-  // Convert remainder as a single number (masculine, with masculine teens)
+  // Convert remainder as a single number (masculine)
   const remainder = decimalPart.slice(i)
   if (remainder) {
     if (result) result += ' '
     const n = BigInt(remainder)
     if (n < 1000n) {
-      result += spellUnder1000(Number(n), false, true)
+      result += spellUnder1000(Number(n))
     }
     else {
       result += integerToWords(n, { gender: 'masculine' })
@@ -299,105 +290,20 @@ function toCardinal(value, options) {
 // ============================================================================
 
 /**
- * Builds ordinal for tens and ones (0-99).
- * @param {number} n - Number 0-99
- * @returns {string} Ordinal word
- */
-function buildOrdinalTensOnes(n) {
-  if (n === 0) return ''
-  if (n < 10) return ORDINAL_ONES[n]
-  if (n < 20) return ORDINAL_TEENS[n - 10]
-
-  const ones = n % 10
-  const tens = Math.trunc(n / 10)
-
-  if (ones === 0) {
-    return ORDINAL_TENS[tens]
-  }
-  // Compound: cardinal tens + ordinal ones (only last is ordinal)
-  return TWENTIES[tens] + ' și ' + ORDINAL_ONES[ones]
-}
-
-/**
- * Converts a non-negative integer to Romanian ordinal words.
- * @param {bigint} n - Non-negative integer to convert
+ * Converts a positive integer to Romanian ordinal words.
+ * Everything but the first is "al" + the cardinal, whose last word takes the
+ * article "-lea": "al douăzeci și unulea", "al două sutelea", "al două miilea".
+ * @param {bigint} n - Positive integer to convert
  * @returns {string} Romanian ordinal words
  */
 function integerToOrdinal(n) {
-  if (n === 0n) return ''
-  if (n === 1n) return ORDINAL_ONES[1]
+  if (n === 1n) return 'primul'
 
-  // Numbers < 100
-  if (n < 100n) {
-    return buildOrdinalTensOnes(Number(n))
-  }
-
-  // Numbers < 1000
-  if (n < 1000n) {
-    const hundreds = Number(n / 100n)
-    const remainder = Number(n % 100n)
-
-    if (remainder === 0) {
-      return ORDINAL_HUNDRED
-    }
-    return HUNDREDS[hundreds] + ' ' + buildOrdinalTensOnes(remainder)
-  }
-
-  // Numbers < 1,000,000
-  if (n < 1_000_000n) {
-    const thousands = Number(n / 1000n)
-    const remainder = Number(n % 1000n)
-
-    if (remainder === 0) {
-      if (thousands === 1) {
-        return ORDINAL_THOUSAND
-      }
-      return buildScalePhrase(thousands, 1) + ' ' + ORDINAL_THOUSAND
-    }
-
-    // Cardinal thousands + ordinal remainder
-    let result
-    if (thousands === 1) {
-      result = 'o mie'
-    }
-    else {
-      result = buildScalePhrase(thousands, 1)
-    }
-
-    if (remainder < 100) {
-      return result + ' ' + buildOrdinalTensOnes(remainder)
-    }
-
-    const remHundreds = Math.trunc(remainder / 100)
-    const remTensOnes = remainder % 100
-
-    if (remTensOnes === 0) {
-      return result + ' ' + ORDINAL_HUNDRED
-    }
-    return result + ' ' + HUNDREDS[remHundreds] + ' ' + buildOrdinalTensOnes(remTensOnes)
-  }
-
-  // Numbers >= 1,000,000
-  const millions = Number(n / 1_000_000n)
-  const remainder = n % 1_000_000n
-
-  if (remainder === 0n) {
-    if (millions === 1) {
-      return ORDINAL_MILLION
-    }
-    return buildScalePhrase(millions, 2) + ' ' + ORDINAL_MILLION
-  }
-
-  // Cardinal millions + ordinal remainder
-  let result
-  if (millions === 1) {
-    result = 'un milion'
-  }
-  else {
-    result = buildScalePhrase(millions, 2)
-  }
-
-  return result + ' ' + integerToOrdinal(remainder)
+  // A lone 100, 1000, 10^6... drops its article: "al sutălea", "al milionulea"
+  const words = integerToWords(n, 'masculine')
+    .replace(/^(?:o|un) (\S+)$/, '$1')
+    .replace(/mie$/, 'mii')
+  return 'al ' + words + (/[aeiouăâî]$/.test(words) ? 'lea' : 'ulea')
 }
 
 /**

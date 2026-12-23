@@ -392,9 +392,9 @@ function buildLargeOrdinal(n) {
 
     const isLowestSegment = (i === lowestNonZeroIdx)
 
-    // "and" before a final segment below 100, as in the cardinal:
-    // "one million and first"
-    if (result) result += isLowestSegment && segment < 100 ? ' and ' : ' '
+    // "and" before a final segment below 100 with no scale word, as in the
+    // cardinal: "one million and first", but "one million five thousandth"
+    if (result) result += i === 0 && segment < 100 ? ' and ' : ' '
 
     if (isLowestSegment) {
       // Final non-zero segment gets ordinal treatment
