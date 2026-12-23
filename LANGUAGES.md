@@ -145,8 +145,8 @@ reference.
 |`fr-FR`|French (France)|10^30 - 1 [*](#french-france-fr-fr)|10^30 - 1|10^30 - 1 [*](#french-france-fr-fr)|
 |`gu-IN`|Gujarati (India)|10^19 - 1|10^19 - 1|10^19 - 1 [*](#gujarati-india-gu-in)|
 |`ha-NG`|Hausa (Nigeria)|10^12 - 1|10^12 - 1|10^12 - 1 [*](#hausa-nigeria-ha-ng)|
-|`hbo-IL`|Biblical Hebrew (Israel)|10^21 - 1 [*](#biblical-hebrew-israel-hbo-il)|10^9 - 1|10^21 - 1 [*](#biblical-hebrew-israel-hbo-il)|
-|`he-IL`|Hebrew (Israel)|10^21 - 1 [*](#hebrew-israel-he-il)|10^9 - 1|10^21 - 1 [*](#hebrew-israel-he-il)|
+|`hbo-IL`|Biblical Hebrew (Israel)|10^21 - 1 [*](#biblical-hebrew-israel-hbo-il)|10^21 - 1|10^21 - 1 [*](#biblical-hebrew-israel-hbo-il)|
+|`he-IL`|Hebrew (Israel)|10^21 - 1 [*](#hebrew-israel-he-il)|10^21 - 1|10^21 - 1 [*](#hebrew-israel-he-il)|
 |`hi-IN`|Hindi (India)|10^19 - 1|10^19 - 1|10^19 - 1 [*](#hindi-india-hi-in)|
 |`hr-HR`|Croatian (Croatia)|10^30 - 1 [*](#croatian-croatia-hr-hr)|10^15 - 1|10^30 - 1 [*](#croatian-croatia-hr-hr)|
 |`hu-HU`|Hungarian (Hungary)|∞|∞|∞ [*](#hungarian-hungary-hu-hu)|
