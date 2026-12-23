@@ -199,6 +199,11 @@ export const ordinal = [
   // BigInt support
   [1_000_000_000_000_000_000n, 'one quintillionth'],
   [1_000_000_000_000_000_000_000n, 'one sextillionth'],
+
+  // No "and" before a final thousand or million
+  [1005000, 'one million five thousandth'],
+  [1005000000, 'one billion five millionth'],
+  [1000005, 'one million and fifth'],
 ]
 
 /**
