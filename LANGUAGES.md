@@ -145,8 +145,8 @@ reference.
 |`fr-FR`|French (France)|10^30 - 1 [*](#french-france-fr-fr)|10^30 - 1|10^30 - 1 [*](#french-france-fr-fr)|
 |`gu-IN`|Gujarati (India)|10^19 - 1|10^19 - 1|10^19 - 1 [*](#gujarati-india-gu-in)|
 |`ha-NG`|Hausa (Nigeria)|10^12 - 1|10^12 - 1|10^12 - 1 [*](#hausa-nigeria-ha-ng)|
-|`hbo-IL`|Biblical Hebrew (Israel)|10^21 - 1 [*](#biblical-hebrew-israel-hbo-il)|10^9 - 1|10^21 - 1 [*](#biblical-hebrew-israel-hbo-il)|
-|`he-IL`|Hebrew (Israel)|10^21 - 1 [*](#hebrew-israel-he-il)|10^9 - 1|10^21 - 1 [*](#hebrew-israel-he-il)|
+|`hbo-IL`|Biblical Hebrew (Israel)|10^21 - 1 [*](#biblical-hebrew-israel-hbo-il)|10^21 - 1|10^21 - 1 [*](#biblical-hebrew-israel-hbo-il)|
+|`he-IL`|Hebrew (Israel)|10^21 - 1 [*](#hebrew-israel-he-il)|10^21 - 1|10^21 - 1 [*](#hebrew-israel-he-il)|
 |`hi-IN`|Hindi (India)|10^19 - 1|10^19 - 1|10^19 - 1 [*](#hindi-india-hi-in)|
 |`hr-HR`|Croatian (Croatia)|10^30 - 1 [*](#croatian-croatia-hr-hr)|10^15 - 1|10^30 - 1 [*](#croatian-croatia-hr-hr)|
 |`hu-HU`|Hungarian (Hungary)|∞|∞|∞ [*](#hungarian-hungary-hu-hu)|
@@ -166,8 +166,8 @@ reference.
 |`pl-PL`|Polish (Poland)|10^33 - 1 [*](#polish-poland-pl-pl)|10^24 - 1|10^33 - 1 [*](#polish-poland-pl-pl)|
 |`pt-BR`|Brazilian Portuguese|10^27 - 1|10^24 - 1|10^27 - 1 [*](#brazilian-portuguese-pt-br)|
 |`pt-PT`|European Portuguese|10^30 - 1|10^21 - 1|10^30 - 1 [*](#european-portuguese-pt-pt)|
-|`ro-MD`|Romanian (Moldova)|10^30 - 1 [*](#romanian-moldova-ro-md)|10^9 - 1|10^30 - 1 [*](#romanian-moldova-ro-md)|
-|`ro-RO`|Romanian (Romania)|10^30 - 1 [*](#romanian-romania-ro-ro)|10^9 - 1|10^30 - 1 [*](#romanian-romania-ro-ro)|
+|`ro-MD`|Romanian (Moldova)|10^30 - 1 [*](#romanian-moldova-ro-md)|10^30 - 1|10^30 - 1 [*](#romanian-moldova-ro-md)|
+|`ro-RO`|Romanian (Romania)|10^30 - 1 [*](#romanian-romania-ro-ro)|10^30 - 1|10^30 - 1 [*](#romanian-romania-ro-ro)|
 |`ru-RU`|Russian (Russia)|10^33 - 1 [*](#russian-russia-ru-ru)|10^33 - 1|10^33 - 1 [*](#russian-russia-ru-ru)|
 |`sr-Cyrl-RS`|Serbian (Cyrillic, Serbia)|10^30 - 1 [*](#serbian-cyrillic-serbia-sr-cyrl-rs)|10^30 - 1|10^30 - 1 [*](#serbian-cyrillic-serbia-sr-cyrl-rs)|
 |`sr-Latn-RS`|Serbian (Latin, Serbia)|10^30 - 1 [*](#serbian-latin-serbia-sr-latn-rs)|10^30 - 1|10^30 - 1 [*](#serbian-latin-serbia-sr-latn-rs)|
