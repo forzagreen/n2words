@@ -5,7 +5,8 @@
  *
  * Key features:
  * - Space-separated number composition
- * - Implicit "one" (ένα) omission before scale words
+ * - Implicit "one" (ένα) omission before χίλια
+ * - Feminine count before χιλιάδες: "τρεις χιλιάδες"
  * - Irregular hundreds (διακόσια, τριακόσια, etc.)
  * - Per-digit decimal reading
  */
@@ -31,7 +32,16 @@ const TENS = ['', '', 'είκοσι', 'τριάντα', 'σαράντα', 'πε�
 // Greek has irregular hundreds
 const HUNDREDS = ['', 'εκατό', 'διακόσια', 'τριακόσια', 'τετρακόσια', 'πεντακόσια', 'εξακόσια', 'επτακόσια', 'οκτακόσια', 'εννιακόσια']
 
+// "εκατό" takes a final ν before another number
+const HUNDRED_JOINED = 'εκατόν'
+
+// Thousands are counted in the feminine: "διακόσιες είκοσι μία χιλιάδες"
+const ONES_FEM = ['', 'μία', 'δύο', 'τρεις', 'τέσσερις', 'πέντε', 'έξι', 'επτά', 'οκτώ', 'εννέα']
+const TEENS_FEM = ['δέκα', 'έντεκα', 'δώδεκα', 'δεκατρείς', 'δεκατέσσερις', 'δεκαπέντε', 'δεκαέξι', 'δεκαεπτά', 'δεκαοκτώ', 'δεκαεννέα']
+const HUNDREDS_FEM = ['', 'εκατό', 'διακόσιες', 'τριακόσιες', 'τετρακόσιες', 'πεντακόσιες', 'εξακόσιες', 'επτακόσιες', 'οκτακόσιες', 'εννιακόσιες']
+
 const THOUSAND = 'χίλια'
+const THOUSANDS = 'χιλιάδες'
 
 const ZERO = 'μηδέν'
 const NEGATIVE = 'μείον'
@@ -39,6 +49,7 @@ const DECIMAL_SEP = 'κόμμα'
 
 // Short scale
 const SCALES = ['εκατομμύριο', 'δισεκατομμύριο', 'τρισεκατομμύριο']
+const SCALES_PLURAL = ['εκατομμύρια', 'δισεκατομμύρια', 'τρισεκατομμύρια']
 
 // Supported magnitude ceiling (checked at the public entry points), derived from the scale table.
 export const cardinalMax = western(SCALES.length + 1)
@@ -64,42 +75,49 @@ const ORDINAL_MILLION = 'εκατομμυριοστός'
 /**
  * Builds segment word for 0-999.
  * @param {number} n - Number 0-999
+ * @param {boolean} [feminine] - Use feminine forms, as before "χιλιάδες"
  * @returns {string} Greek words for the segment
  */
-function buildSegment(n) {
-  if (n === 0) return ''
-
+function buildSegment(n, feminine = false) {
   const ones = n % 10
   const tens = Math.trunc(n / 10) % 10
   const hundreds = Math.trunc(n / 100)
+  const onesWords = feminine ? ONES_FEM : ONES
 
   const parts = []
 
-  // Hundreds (irregular forms)
   if (hundreds > 0) {
-    parts.push(HUNDREDS[hundreds])
+    parts.push(n > 100 && n < 200 ? HUNDRED_JOINED : (feminine ? HUNDREDS_FEM : HUNDREDS)[hundreds])
   }
 
-  // Tens and ones
-  const tensOnes = n % 100
-
-  if (tensOnes === 0) {
-    // Just hundreds
-  }
-  else if (tensOnes < 10) {
-    parts.push(ONES[ones])
-  }
-  else if (tensOnes < 20) {
-    parts.push(TEENS[ones])
-  }
-  else if (ones === 0) {
-    parts.push(TENS[tens])
+  if (tens === 1) {
+    parts.push((feminine ? TEENS_FEM : TEENS)[ones])
   }
   else {
-    parts.push(TENS[tens] + ' ' + ONES[ones])
+    if (tens > 1) parts.push(TENS[tens])
+    if (ones > 0) parts.push(onesWords[ones])
   }
 
   return parts.join(' ')
+}
+
+/**
+ * Builds a count of thousands: "χίλια", "δύο χιλιάδες".
+ * @param {number} n - Number of thousands (1-999)
+ * @returns {string} Greek words
+ */
+function buildThousands(n) {
+  return n === 1 ? THOUSAND : buildSegment(n, true) + ' ' + THOUSANDS
+}
+
+/**
+ * Builds a count of millions or above: "ένα εκατομμύριο", "δύο εκατομμύρια".
+ * @param {number} n - Number of millions, billions... (1-999)
+ * @param {number} scaleIndex - Scale position (2 = millions, 3 = billions, ...)
+ * @returns {string} Greek words
+ */
+function buildScale(n, scaleIndex) {
+  return buildSegment(n) + ' ' + (n === 1 ? SCALES : SCALES_PLURAL)[scaleIndex - 2]
 }
 
 // ============================================================================
@@ -124,14 +142,7 @@ function integerToWords(n) {
     const thousands = Number(n / 1000n)
     const remainder = Number(n % 1000n)
 
-    // Omit "ένα" before χίλια
-    let result
-    if (thousands === 1) {
-      result = THOUSAND
-    }
-    else {
-      result = buildSegment(thousands) + ' ' + THOUSAND
-    }
+    let result = buildThousands(thousands)
 
     if (remainder > 0) {
       result += ' ' + buildSegment(remainder)
@@ -176,30 +187,14 @@ function buildLargeNumberWords(n) {
     const segment = segments[i]
 
     if (segment !== 0) {
-      const segmentWord = buildSegment(segment)
-
       if (scaleIndex === 0) {
-        // Units segment
-        parts.push(segmentWord)
+        parts.push(buildSegment(segment))
       }
       else if (scaleIndex === 1) {
-        // Thousands - omit "ένα" before χίλια
-        if (segment === 1) {
-          parts.push(THOUSAND)
-        }
-        else {
-          parts.push(segmentWord + ' ' + THOUSAND)
-        }
+        parts.push(buildThousands(segment))
       }
       else {
-        // Millions+ - omit "ένα" before scale words
-        const scaleWord = SCALES[scaleIndex - 2]
-        if (segment === 1) {
-          parts.push(scaleWord)
-        }
-        else {
-          parts.push(segmentWord + ' ' + scaleWord)
-        }
+        parts.push(buildScale(segment, scaleIndex))
       }
     }
 
@@ -305,7 +300,7 @@ function integerToOrdinal(n) {
     if (remainder === 0) {
       return ORDINAL_HUNDREDS[hundreds]
     }
-    return HUNDREDS[hundreds] + ' ' + buildOrdinalTensOnes(remainder)
+    return (hundreds === 1 ? HUNDRED_JOINED : HUNDREDS[hundreds]) + ' ' + buildOrdinalTensOnes(remainder)
   }
 
   // Numbers < 1,000,000
@@ -321,25 +316,7 @@ function integerToOrdinal(n) {
     }
 
     // Cardinal thousands + ordinal remainder
-    let result
-    if (thousands === 1) {
-      result = THOUSAND
-    }
-    else {
-      result = buildSegment(thousands) + ' ' + THOUSAND
-    }
-
-    if (remainder < 100) {
-      return result + ' ' + buildOrdinalTensOnes(remainder)
-    }
-
-    const remHundreds = Math.trunc(remainder / 100)
-    const remTensOnes = remainder % 100
-
-    if (remTensOnes === 0) {
-      return result + ' ' + ORDINAL_HUNDREDS[remHundreds]
-    }
-    return result + ' ' + HUNDREDS[remHundreds] + ' ' + buildOrdinalTensOnes(remTensOnes)
+    return buildThousands(thousands) + ' ' + integerToOrdinal(BigInt(remainder))
   }
 
   // Numbers >= 1,000,000
@@ -354,15 +331,7 @@ function integerToOrdinal(n) {
   }
 
   // Cardinal millions + ordinal remainder
-  let result
-  if (millions === 1) {
-    result = SCALES[0]
-  }
-  else {
-    result = buildSegment(millions) + ' ' + SCALES[0]
-  }
-
-  return result + ' ' + integerToOrdinal(remainder)
+  return buildScale(millions, 2) + ' ' + integerToOrdinal(remainder)
 }
 
 /**
