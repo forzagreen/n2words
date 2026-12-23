@@ -39,26 +39,26 @@ export const cardinal = [
 
   // Hundreds - "yksi" omitted before sata
   [100, 'sata'],
-  [101, 'sata yksi'],
-  [110, 'sata kymmenen'],
-  [111, 'sata yksitoista'],
-  [123, 'sata kaksikymmentäkolme'],
-  [200, 'kaksi sata'],
-  [500, 'viisi sata'],
-  [999, 'yhdeksän sata yhdeksänkymmentäyhdeksän'],
+  [101, 'satayksi'],
+  [110, 'satakymmenen'],
+  [111, 'satayksitoista'],
+  [123, 'satakaksikymmentäkolme'],
+  [200, 'kaksisataa'],
+  [500, 'viisisataa'],
+  [999, 'yhdeksänsataayhdeksänkymmentäyhdeksän'],
 
   // Thousands - "yksi" omitted before tuhat
   [1000, 'tuhat'],
-  [1001, 'tuhat yksi'],
-  [1100, 'tuhat sata'],
-  [1234, 'tuhat kaksi sata kolmekymmentäneljä'],
-  [2000, 'kaksi tuhat'],
-  [10000, 'kymmenen tuhat'],
-  [100000, 'sata tuhat'],
+  [1001, 'tuhatyksi'],
+  [1100, 'tuhatsata'],
+  [1234, 'tuhatkaksisataakolmekymmentäneljä'],
+  [2000, 'kaksituhatta'],
+  [10000, 'kymmenentuhatta'],
+  [100000, 'satatuhatta'],
 
   // Millions - "yksi" kept before miljoona
   [1000000, 'yksi miljoona'],
-  [2000000, 'kaksi miljoona'],
+  [2000000, 'kaksi miljoonaa'],
   [1000001, 'yksi miljoona yksi'],
 
   // Billions (miljardi)
@@ -73,6 +73,13 @@ export const cardinal = [
   ['0.5', 'nolla pilkku viisi'],
 
   // BigInt
+
+  // Partitive after a count above one
+  [2345, 'kaksituhattakolmesataaneljäkymmentäviisi'],
+  [21000, 'kaksikymmentäyksituhatta'],
+  [2000003, 'kaksi miljoonaa kolme'],
+  [2000000000, 'kaksi miljardia'],
+  [1000000000000000, 'tuhat biljoonaa'],
 ]
 
 /**
@@ -103,14 +110,23 @@ export const ordinal = [
 
   // Tens
   [20, 'kahdeskymmenes'],
-  [21, 'kaksikymmentäensimmäinen'],
+  [21, 'kahdeskymmenesensimmäinen'],
   [30, 'kolmaskymmenes'],
-  [42, 'neljäkymmentätoinen'],
-  [99, 'yhdeksänkymmentäyhdeksäs'],
+  [42, 'neljäskymmenestoinen'],
+  [99, 'yhdeksäskymmenesyhdeksäs'],
 
   // Hundreds (simplified form)
-  [100, 'satas'],
-  [1000, 'tuhats'],
+  [100, 'sadas'],
+  [1000, 'tuhannes'],
+
+  // Every part is ordinal
+  [101, 'sadasensimmäinen'],
+  [200, 'kahdessadas'],
+  [2000, 'kahdestuhannes'],
+  [2003, 'kahdestuhanneskolmas'],
+  [12000, 'kahdestoistatuhannes'],
+  [1000000, 'miljoonas'],
+  [2000000, 'kahdes miljoonas'],
 ]
 
 /**
@@ -151,4 +167,7 @@ export const currency = [
 
   // Edge cases
   ['5.00', 'viisi euroa'],
+
+  // Partitive thousands
+  [2000, 'kaksituhatta euroa'],
 ]

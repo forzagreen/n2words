@@ -4,7 +4,7 @@
  * CLDR: fi-FI | Finnish as used in Finland
  *
  * Key features:
- * - Compound tens+ones without spaces: "kaksikymmentäyksi" (21)
+ * - One word below a million: "kaksituhattakolmesataa" (2300)
  * - Teens with "-toista" suffix
  * - Omit "yksi" before sata/tuhat but keep before miljoona+
  * - Long scale: miljoona, miljardi, biljoona
@@ -30,89 +30,80 @@ const TEENS = ['kymmenen', 'yksitoista', 'kaksitoista', 'kolmetoista', 'neljäto
 // Tens use "kymmentä" suffix
 const TENS = ['', '', 'kaksikymmentä', 'kolmekymmentä', 'neljäkymmentä', 'viisikymmentä', 'kuusikymmentä', 'seitsemänkymmentä', 'kahdeksankymmentä', 'yhdeksänkymmentä']
 
-const HUNDRED = 'sata'
-const THOUSAND = 'tuhat'
+// [alone, counted]: a count above one takes the partitive, "kaksisataa"
+const HUNDRED = ['sata', 'sataa']
+const THOUSAND = ['tuhat', 'tuhatta']
 
 const ZERO = 'nolla'
 const NEGATIVE = 'miinus'
 const DECIMAL_SEP = 'pilkku'
 
-// Long scale
-const SCALES = ['miljoona', 'miljardi', 'biljoona', 'triljoona']
+// Long scale: 10^15 has no word of its own, it is "tuhat biljoonaa"
+const SCALES = [
+  { value: 1_000_000_000_000n, words: ['biljoona', 'biljoonaa'], ordinal: 'biljoonas' },
+  { value: 1_000_000_000n, words: ['miljardi', 'miljardia'], ordinal: 'miljardis' },
+  { value: 1_000_000n, words: ['miljoona', 'miljoonaa'], ordinal: 'miljoonas' },
+]
 
-// Supported magnitude ceiling (checked at the public entry points). SCALES is
-// indexed [scaleIndex - 2] (units and thousands separate), so the ceiling is
-// 10^((SCALES.length + 2) * 3) = 10^18. Ordinal (cardinal + suffix) and currency
-// build on the cardinal, so they share it. Decimals are read digit-by-digit
-// (no ceiling).
-export const cardinalMax = western(SCALES.length + 1)
-export const ordinalMax = western(SCALES.length + 1)
-export const currencyMax = western(SCALES.length + 1)
+// Supported magnitude ceiling (checked at the public entry points). Up to 999,999
+// biljoonaa, so 10^18: thousand plus one ceiling step per scale, and one more for
+// the thousands of biljoona. Ordinals and currency share it. Decimals are read
+// digit-by-digit (no ceiling).
+export const cardinalMax = western(SCALES.length + 2)
+export const ordinalMax = western(SCALES.length + 2)
+export const currencyMax = western(SCALES.length + 2)
 
 // ============================================================================
 // Ordinal Vocabulary
 // ============================================================================
 
-// Finnish ordinals: special forms for 1st-2nd, then -s suffix
-const ORDINAL_FIRST = 'ensimmäinen'
-const ORDINAL_SECOND = 'toinen'
-const ORDINAL_SUFFIX = 's' // e.g., kolmas, neljäs
-
 // Ordinal forms for basic numbers
 const ORDINAL_ONES = ['', 'ensimmäinen', 'toinen', 'kolmas', 'neljäs', 'viides', 'kuudes', 'seitsemäs', 'kahdeksas', 'yhdeksäs']
 const ORDINAL_TEENS = ['kymmenes', 'yhdestoista', 'kahdestoista', 'kolmastoista', 'neljästoista', 'viidestoista', 'kuudestoista', 'seitsemästoista', 'kahdeksastoista', 'yhdeksästoista']
 const ORDINAL_TENS = ['', '', 'kahdeskymmenes', 'kolmaskymmenes', 'neljäskymmenes', 'viideskymmenes', 'kuudeskymmenes', 'seitsemäskymmenes', 'kahdeksaskymmenes', 'yhdeksäskymmenes']
+const ORDINAL_HUNDRED = 'sadas'
+const ORDINAL_THOUSAND = 'tuhannes'
+
+// Before a power of ten, 2nd is "kahdes": "kahdessadas" (200th)
+const ORDINAL_TWO_PREFIX = 'kahdes'
 
 // ============================================================================
 // Segment Building
 // ============================================================================
 
 /**
- * Builds segment word for 0-999.
- * Omits "yksi" before "sata" (hundred).
+ * Builds the word for 1-999. A number below a million is written as one word:
+ * "kaksisataakolme".
  * @param {number} n - Integer 0-999 to convert
- * @returns {string} Finnish words for the segment
+ * @returns {string} Finnish word for the segment, empty for zero
  */
 function buildSegment(n) {
-  if (n === 0) return ''
-
   const ones = n % 10
   const tens = Math.trunc(n / 10) % 10
   const hundreds = Math.trunc(n / 100)
 
-  const parts = []
+  let result = ''
+  // Omit "yksi" before sata
+  if (hundreds === 1) result = HUNDRED[0]
+  else if (hundreds > 1) result = ONES[hundreds] + HUNDRED[1]
 
-  // Hundreds - omit "yksi" before sata
-  if (hundreds > 0) {
-    if (hundreds === 1) {
-      parts.push(HUNDRED)
-    }
-    else {
-      parts.push(ONES[hundreds] + ' ' + HUNDRED)
-    }
-  }
+  return result + (tens === 1 ? TEENS[ones] : TENS[tens] + ONES[ones])
+}
 
-  // Tens and ones
-  const tensOnes = n % 100
+/**
+ * Builds the word for 1-999,999: "kaksituhatta", "tuhatkaksisataa".
+ * @param {number} n - Integer 1-999,999 to convert
+ * @returns {string} Finnish word
+ */
+function buildUnderMillion(n) {
+  const thousands = Math.trunc(n / 1000)
 
-  if (tensOnes === 0) {
-    // Just hundreds
-  }
-  else if (tensOnes < 10) {
-    parts.push(ONES[ones])
-  }
-  else if (tensOnes < 20) {
-    parts.push(TEENS[ones])
-  }
-  else if (ones === 0) {
-    parts.push(TENS[tens])
-  }
-  else {
-    // Compound: "kaksikymmentäyksi" (no space)
-    parts.push(TENS[tens] + ONES[ones])
-  }
+  let result = ''
+  // Omit "yksi" before tuhat
+  if (thousands === 1) result = THOUSAND[0]
+  else if (thousands > 1) result = buildSegment(thousands) + THOUSAND[1]
 
-  return parts.join(' ')
+  return result + buildSegment(n % 1000)
 }
 
 // ============================================================================
@@ -121,98 +112,22 @@ function buildSegment(n) {
 
 /**
  * Converts a non-negative integer to Finnish words.
+ * Miljoona and up are separate words: "kaksi miljoonaa kolmesataa".
  * @param {bigint} n - Non-negative integer to convert
  * @returns {string} Finnish words
  */
 function integerToWords(n) {
   if (n === 0n) return ZERO
 
-  // Fast path: numbers < 1000 (direct lookup)
-  if (n < 1000n) {
-    return buildSegment(Number(n))
-  }
-
-  // Fast path: numbers < 1,000,000 (thousands)
-  if (n < 1_000_000n) {
-    const thousands = Number(n / 1000n)
-    const remainder = Number(n % 1000n)
-
-    // Omit "yksi" before tuhat
-    let result
-    if (thousands === 1) {
-      result = THOUSAND
-    }
-    else {
-      result = buildSegment(thousands) + ' ' + THOUSAND
-    }
-
-    if (remainder > 0) {
-      result += ' ' + buildSegment(remainder)
-    }
-
-    return result
-  }
-
-  // For numbers >= 1,000,000, use scale decomposition
-  return buildLargeNumberWords(n)
-}
-
-/**
- * Builds words for numbers >= 1,000,000.
- * @param {bigint} n - Number >= 1,000,000
- * @returns {string} Finnish words
- */
-function buildLargeNumberWords(n) {
-  const numStr = n.toString()
-  const len = numStr.length
-
-  // Build segments of 3 digits from right to left
-  const segments = []
-  const segmentSize = 3
-
-  const remainderLen = len % segmentSize
-  let pos = 0
-  if (remainderLen > 0) {
-    segments.push(Number(numStr.slice(0, remainderLen)))
-    pos = remainderLen
-  }
-  while (pos < len) {
-    segments.push(Number(numStr.slice(pos, pos + segmentSize)))
-    pos += segmentSize
-  }
-
-  // Convert segments to words
   const parts = []
-  let scaleIndex = segments.length - 1
-
-  for (let i = 0; i < segments.length; i++) {
-    const segment = segments[i]
-
-    if (segment !== 0) {
-      const segmentWord = buildSegment(segment)
-
-      if (scaleIndex === 0) {
-        // Units segment
-        parts.push(segmentWord)
-      }
-      else if (scaleIndex === 1) {
-        // Thousands - omit "yksi" before tuhat
-        if (segment === 1) {
-          parts.push(THOUSAND)
-        }
-        else {
-          parts.push(segmentWord + ' ' + THOUSAND)
-        }
-      }
-      else {
-        // Millions+ - keep "yksi" before scale words
-        const scaleWord = SCALES[scaleIndex - 2]
-        parts.push(segmentWord + ' ' + scaleWord)
-      }
-    }
-
-    scaleIndex--
+  let rest = n
+  for (const { value, words } of SCALES) {
+    const count = Number(rest / value)
+    rest = rest % value
+    // Keep "yksi" before scale words
+    if (count > 0) parts.push(buildUnderMillion(count) + ' ' + words[count === 1 ? 0 : 1])
   }
+  if (rest > 0n) parts.push(buildUnderMillion(Number(rest)))
 
   return parts.join(' ')
 }
@@ -273,51 +188,65 @@ function toCardinal(value) {
 // ============================================================================
 
 /**
- * Builds ordinal segment for 0-99.
- * Finnish ordinals have special forms.
- * @param {number} n - Integer 0-99 to convert
- * @returns {string} Finnish ordinal words for the segment
+ * Builds the ordinal of 1-999. Every part is ordinal: "sadaskahdeskymmenesviides".
+ * @param {number} n - Integer 0-999 to convert
+ * @returns {string} Finnish ordinal word, empty for zero
  */
 function buildOrdinalSegment(n) {
-  if (n === 0) return ''
-  if (n < 10) return ORDINAL_ONES[n]
-  if (n < 20) return ORDINAL_TEENS[n - 10]
-
   const ones = n % 10
-  const tens = Math.trunc(n / 10)
+  const tens = Math.trunc(n / 10) % 10
+  const hundreds = Math.trunc(n / 100)
 
-  if (ones === 0) {
-    return ORDINAL_TENS[tens]
-  }
+  let result = ''
+  if (hundreds === 1) result = ORDINAL_HUNDRED
+  else if (hundreds > 1) result = buildOrdinalCount(hundreds) + ORDINAL_HUNDRED
 
-  // Compound: kahdeskymmenes + first/second/third etc
-  // For compound ordinals, only the last part is ordinal form
-  return TENS[tens] + ORDINAL_ONES[ones]
+  return result + (tens === 1 ? ORDINAL_TEENS[ones] : ORDINAL_TENS[tens] + ORDINAL_ONES[ones])
 }
 
 /**
- * Converts a non-negative integer to Finnish ordinal words.
+ * Builds the ordinal of 1-999,999.
+ * @param {number} n - Integer 1-999,999 to convert
+ * @returns {string} Finnish ordinal word
+ */
+function buildOrdinalUnderMillion(n) {
+  const thousands = Math.trunc(n / 1000)
+
+  let result = ''
+  if (thousands === 1) result = ORDINAL_THOUSAND
+  else if (thousands > 1) result = buildOrdinalCount(thousands) + ORDINAL_THOUSAND
+
+  return result + buildOrdinalSegment(n % 1000)
+}
+
+/**
+ * Builds the ordinal that counts a power of ten: "kahdes" in "kahdessadas".
+ * @param {number} n - Integer 2-999,999 to convert
+ * @returns {string} Finnish ordinal word
+ */
+function buildOrdinalCount(n) {
+  return n === 2 ? ORDINAL_TWO_PREFIX : buildOrdinalUnderMillion(n)
+}
+
+/**
+ * Converts a positive integer to Finnish ordinal words.
  *
  * Finnish ordinals: ensimmäinen (1st), toinen (2nd), kolmas (3rd), etc.
- * For larger numbers, use cardinal + ordinal ending.
+ * In a larger number every part is ordinal: "kahdestuhanneskolmas" (2003rd).
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Finnish ordinal words
  */
 function integerToOrdinal(n) {
-  // Special cases
-  if (n === 1n) return ORDINAL_FIRST
-  if (n === 2n) return ORDINAL_SECOND
-
-  // For numbers < 100, use ordinal forms
-  if (n < 100n) {
-    return buildOrdinalSegment(Number(n))
+  const parts = []
+  let rest = n
+  for (const { value, ordinal } of SCALES) {
+    const count = Number(rest / value)
+    rest = rest % value
+    if (count > 0) parts.push(count === 1 ? ordinal : buildOrdinalCount(count) + ' ' + ordinal)
   }
+  if (rest > 0n) parts.push(buildOrdinalUnderMillion(Number(rest)))
 
-  // For larger numbers, use cardinal form with ordinal suffix on last part
-  // This is a simplification - full Finnish ordinal grammar is complex
-  const cardinal = integerToWords(n)
-  // Add ordinal suffix approximation
-  return cardinal + ORDINAL_SUFFIX
+  return parts.join(' ')
 }
 
 /**
