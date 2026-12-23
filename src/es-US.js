@@ -205,14 +205,16 @@ function integerToWords(n, feminine, beforeNoun = false) {
       result += buildSegment(Number(segment), feminine, beforeNoun)
     }
     else if (i === 1) {
-      // Thousands: "mil" not "un mil". Otherwise the multiplier treats "mil"
-      // as the masculine noun it is — masculine forms whatever gender was
-      // requested, and apocopated: "veintiún mil", "treinta y un mil".
+      // Thousands: "mil" not "un mil". Multipliers below 200 keep the
+      // apocopated masculine forms conventionally used before "mil"
+      // ("veintiún mil", "ciento un mil"). From 200 up, the hundreds agree
+      // with a feminine quantified noun across "mil" ("doscientas mil").
       if (segment === 1n) {
         result += SCALES[0]
       }
       else {
-        result += buildSegment(Number(segment), false, true) + ' ' + SCALES[0]
+        const feminineHundreds = feminine && segment >= 200n
+        result += buildSegment(Number(segment), feminineHundreds, !feminineHundreds) + ' ' + SCALES[0]
       }
     }
     else {
