@@ -9,7 +9,7 @@ env:
   # with the Node named here. npm ships inside Node, so this names npm too.
   # The attestation records the workflow and the commit, not which Node ran,
   # and a run's log expires, so this line is the record. Raised by hand.
-  NODE_VERSION: "26.13.1"
+  NODE_VERSION: "26.15.1"
 
 on:
   workflow_dispatch:
@@ -64,7 +64,7 @@ jobs:
         # package whose engines field contradicts the toolchain that built it.
         run: |
           if ! [[ "$NODE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::NODE_VERSION ($NODE_VERSION) is not an exact version such as 26.13.1."
+            echo "::error::NODE_VERSION ($NODE_VERSION) is not an exact version such as 26.15.1."
             exit 1
           fi
           ENGINES_MIN=$(node -p "require('./package.json').engines.node.match(/\d+/)[0]")
