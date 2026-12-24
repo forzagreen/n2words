@@ -8,6 +8,8 @@
  * - Telugu script
  * - 3-2-2 grouping pattern
  * - Complete word forms for 0-99
+ * - Hundreds and scale words are plural after a count above one: పది వేలు (10,000)
+ * - That plural links with -ల to a following number or noun: పది వేల ఐదు, పది వేల రూపాయలు
  * - Per-digit decimal reading
  */
 
@@ -58,6 +60,9 @@ const ONES = ['ఒకటి', 'రెండు', 'మూడు', 'నాలు�
 // Scale words: index 0 = units, 1 = thousand, 2 = lakh, etc.
 const SCALE_WORDS = ['', 'వెయ్యి', 'లక్ష', 'కోటి', 'అరబ్', 'ఖరబ్', 'నిల్', 'పడ్మ', 'శంకు']
 
+// Plural of the scale words, by the same index. The larger ones do not change.
+const SCALE_PLURALS = ['', 'వేలు', 'లక్షలు', 'కోట్లు', ...SCALE_WORDS.slice(4)]
+
 // 3-2-2 Indian grouping: a 3-digit base segment, then 2 digits per scale word
 // (SCALE_WORDS[0] = '' is the units slot). Past the table the scale word is
 // dropped, which collapses the magnitude — so cap there.
@@ -68,6 +73,16 @@ export const currencyMax = indian(SCALE_WORDS.length)
 // ============================================================================
 // Segment Building
 // ============================================================================
+
+/**
+ * Puts a plural hundred or scale word in the form that links to a following
+ * number or noun: వందలు → వందల. Any other word is returned unchanged.
+ * @param {string} words - Number words
+ * @returns {string} The words, ready for something to follow
+ */
+function link(words) {
+  return words.endsWith('లు') ? words.slice(0, -1) : words
+}
 
 /**
  * Builds words for a 0-999 segment.
@@ -84,7 +99,7 @@ function buildSegment(n) {
   if (remainder === 0) {
     return HUNDREDS[hundreds]
   }
-  return HUNDREDS[hundreds] + ' ' + BELOW_HUNDRED[remainder]
+  return link(HUNDREDS[hundreds]) + ' ' + BELOW_HUNDRED[remainder]
 }
 
 // ============================================================================
@@ -118,10 +133,15 @@ function integerToWords(n) {
   }
 
   // Build result string (process from most-significant to least)
+  /** @type {string[]} */
   const words = []
   for (let i = segments.length - 1; i >= 0; i--) {
     const segment = segments[i]
     if (segment === 0) continue
+
+    if (words.length > 0) {
+      words.push(link(/** @type {string} */ (words.pop())))
+    }
 
     if (i === 0) {
       words.push(buildSegment(segment))
@@ -133,7 +153,7 @@ function integerToWords(n) {
     }
 
     if (i > 0 && SCALE_WORDS[i]) {
-      words.push(SCALE_WORDS[i])
+      words.push(segment === 1 ? SCALE_WORDS[i] : SCALE_PLURALS[i])
     }
   }
 
@@ -260,7 +280,7 @@ function toCurrency(value, options) {
 
   // Rupees part - show if non-zero, or if no paise
   if (rupees > 0n || paise === 0n) {
-    result += integerToWords(rupees)
+    result += link(integerToWords(rupees))
     // Singular for 1 rupee, plural otherwise
     result += ' ' + (rupees === 1n ? major[0] : major[1])
   }
