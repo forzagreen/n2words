@@ -55,8 +55,9 @@ export const cardinal = [
   [894, 'tám trăm chín mươi bốn'],
   [999, 'chín trăm chín mươi chín'],
   [1000, 'một nghìn'],
-  [1001, 'một nghìn lẻ một'],
-  [1097, 'một nghìn lẻ chín mươi bảy'],
+  [1001, 'một nghìn không trăm lẻ một'],
+  [1045, 'một nghìn không trăm bốn mươi lăm'],
+  [1097, 'một nghìn không trăm chín mươi bảy'],
   [1104, 'một nghìn một trăm lẻ bốn'],
   [1243, 'một nghìn hai trăm bốn mươi ba'],
   [2385, 'hai nghìn ba trăm tám mươi lăm'],
@@ -68,7 +69,10 @@ export const cardinal = [
   [8569, 'tám nghìn năm trăm sáu mươi chín'],
   [9539, 'chín nghìn năm trăm ba mươi chín'],
   [1_000_000, 'một triệu'],
+  [10_010, 'mười nghìn không trăm mười'],
   [1_000_001, 'một triệu lẻ một'],
+  [2_075_005, 'hai triệu bảy mươi lăm nghìn không trăm lẻ năm'],
+  [5_011_012, 'năm triệu mười một nghìn không trăm mười hai'],
   [4_000_000, 'bốn triệu'],
   [10_000_000_000_000, 'mười nghìn tỷ'],
   [100_000_000_000_000, 'một trăm nghìn tỷ'],
@@ -81,13 +85,13 @@ export const cardinal = [
  * Format: [input, expected_output, options?]
  */
 export const ordinal = [
-  // Special case: 1st uses "nhất"
+  // Special cases: 1st uses "nhất" and 4th uses "tư"
   [1, 'thứ nhất'],
+  [4, 'thứ tư'],
 
   // Regular ordinals use cardinal
   [2, 'thứ hai'],
   [3, 'thứ ba'],
-  [4, 'thứ bốn'],
   [5, 'thứ năm'],
   [6, 'thứ sáu'],
   [7, 'thứ bảy'],
@@ -117,7 +121,7 @@ export const ordinal = [
 
   // Thousands
   [1000, 'thứ một nghìn'],
-  [1001, 'thứ một nghìn lẻ một'],
+  [1001, 'thứ một nghìn không trăm lẻ một'],
 
   // Millions
   [1000000, 'thứ một triệu'],
@@ -141,7 +145,7 @@ export const currency = [
   [100, 'một trăm đồng'],
   [101, 'một trăm lẻ một đồng'],
   [1000, 'một nghìn đồng'],
-  [1001, 'một nghìn lẻ một đồng'],
+  [1001, 'một nghìn không trăm lẻ một đồng'],
   [10000, 'mười nghìn đồng'],
   [100000, 'một trăm nghìn đồng'],
   [1000000, 'một triệu đồng'],
