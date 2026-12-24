@@ -30,6 +30,12 @@ const TENS = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 's
 // Irregular hundreds
 const HUNDREDS = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos']
 
+// Feminine forms, for a count of a feminine noun ("uma libra", "duas libras",
+// "duzentas libras"). Only 1, 2 and the hundreds from 200 inflect; "cem",
+// "cento", the teens and the tens do not.
+const ONES_FEMININE = ['', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove']
+const HUNDREDS_FEMININE = ['', 'cento', 'duzentas', 'trezentas', 'quatrocentas', 'quinhentas', 'seiscentas', 'setecentas', 'oitocentas', 'novecentas']
+
 const THOUSAND = 'mil'
 const ZERO = 'zero'
 const NEGATIVE = 'menos'
@@ -49,9 +55,10 @@ const ORDINAL_HUNDREDS = ['', 'centésimo', 'ducentésimo', 'tricentésimo', 'qu
  * Builds segment word for 0-999 with Portuguese "e" rules.
  * Returns the word and whether it's an exact hundred (for "cem" handling).
  * @param {number} n - Number 0-999
+ * @param {boolean} [feminine] - Use the feminine forms (uma, duas, duzentas...)
  * @returns {{word: string, isExactHundred: boolean, startsWithHundreds?: boolean}} The segment word and hundred-related flags
  */
-function buildSegment(n) {
+function buildSegment(n, feminine = false) {
   if (n === 0) return { word: '', isExactHundred: false }
 
   // Special case: exact 100 is "cem"
@@ -60,12 +67,14 @@ function buildSegment(n) {
   const ones = n % 10
   const tens = Math.trunc(n / 10) % 10
   const hundreds = Math.trunc(n / 100)
+  const onesWords = feminine ? ONES_FEMININE : ONES
+  const hundredsWords = feminine ? HUNDREDS_FEMININE : HUNDREDS
 
   const parts = []
 
   // Hundreds
   if (hundreds > 0) {
-    parts.push(HUNDREDS[hundreds])
+    parts.push(hundredsWords[hundreds])
   }
 
   // Tens and ones
@@ -76,14 +85,14 @@ function buildSegment(n) {
   else if (tens >= 2) {
     if (ones > 0) {
       // Tens + ones with "e": "vinte e um"
-      parts.push(TENS[tens] + ' e ' + ONES[ones])
+      parts.push(TENS[tens] + ' e ' + onesWords[ones])
     }
     else {
       parts.push(TENS[tens])
     }
   }
   else if (ones > 0) {
-    parts.push(ONES[ones])
+    parts.push(onesWords[ones])
   }
 
   // Join hundreds with "e": "cento e um", "duzentos e trinta e um"
@@ -142,14 +151,17 @@ export const currencyMax = western(SCALE_WORDS_SINGULAR.length - 1)
 /**
  * Converts a non-negative integer to Portuguese words.
  * @param {bigint} n - Non-negative integer to convert
+ * @param {boolean} [feminine] - Count a feminine noun: the units and thousands
+ *   groups take the feminine forms ("duzentas e duas mil libras"); milhão and
+ *   the scale words above it are masculine nouns, so their counts don't
  * @returns {string} Portuguese words
  */
-function integerToWords(n) {
+function integerToWords(n, feminine = false) {
   if (n === 0n) return ZERO
 
   // Fast path: numbers < 1000
   if (n < 1000n) {
-    return buildSegment(Number(n)).word
+    return buildSegment(Number(n), feminine).word
   }
 
   // Fast path: numbers < 1,000,000 (thousands)
@@ -163,11 +175,11 @@ function integerToWords(n) {
       result = THOUSAND
     }
     else {
-      result = buildSegment(thousands).word + ' ' + THOUSAND
+      result = buildSegment(thousands, feminine).word + ' ' + THOUSAND
     }
 
     if (remainder > 0) {
-      const remainderResult = buildSegment(remainder)
+      const remainderResult = buildSegment(remainder, feminine)
       // REGRA DO "E": Menor que 100 OU Centena Exata (ex: 500)
       if (!remainderResult.startsWithHundreds || remainderResult.isExactHundred) {
         result += ' e ' + remainderResult.word
@@ -181,16 +193,17 @@ function integerToWords(n) {
   }
 
   // For numbers >= 1,000,000, use scale decomposition
-  return buildLargeNumberWords(n)
+  return buildLargeNumberWords(n, feminine)
 }
 
 /**
  * Builds words for numbers >= 1,000,000.
  * Uses BigInt division for faster segment extraction.
  * @param {bigint} n - Number >= 1,000,000
+ * @param {boolean} [feminine] - Use the feminine forms in the units and thousands groups
  * @returns {string} Portuguese words
  */
-function buildLargeNumberWords(n) {
+function buildLargeNumberWords(n, feminine = false) {
   // Extract segments using BigInt division
   const segments = []
   let temp = n
@@ -215,7 +228,9 @@ function buildLargeNumberWords(n) {
     const segment = segments[i]
     if (segment === 0) continue
 
-    const segmentResult = buildSegment(segment)
+    // Only the units and thousands groups count the noun itself; a count of
+    // milhões stays masculine ("dois milhões de libras").
+    const segmentResult = buildSegment(segment, feminine && i <= 1)
     const isLastSegment = (i === firstNonZeroIdx)
 
     // REGRA DO "E": Se for o último segmento e for < 100 OU centena exata (ex: 500)
@@ -484,7 +499,7 @@ function toCurrency(value, options) {
 
   // Parte inteira (Reais, Dólares...)
   if (hasMajor) {
-    const majorText = integerToWords(majorUnits)
+    const majorText = integerToWords(majorUnits, currencyWords.majorGender === 'feminine')
     const majorUnit = majorUnits === 1n ? currencyWords.major[0] : currencyWords.major[1]
     // Milhão and the scale words above it are nouns: a round number of them
     // takes "de" before what it counts ("um milhão de reais"), unlike

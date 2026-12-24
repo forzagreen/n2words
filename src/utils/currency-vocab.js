@@ -21,7 +21,7 @@
  *
  * `majorGender`/`minorGender` are present only for a language whose cardinal
  * builder takes a grammatical-gender argument (Arabic, Spanish, Slavic,
- * Baltic, Romanian) — see "Grammatical gender" below.
+ * Baltic, Romanian, Brazilian Portuguese) — see "Grammatical gender" below.
  *
  * Populated incrementally: a language ships with just its own current
  * default currency (a pure extraction, no new translation work); naming an
@@ -129,13 +129,18 @@ export const eu = {
 // wording conflict, not just an unpopulated union — and pt-BR/pt-PT are
 // already separate numeral systems (see docs/bare-tag-aliases.md), so
 // splitting the vocab the same way costs nothing extra.
+//
+// Grammatical gender: pt-BR reads majorGender only. "libra" is feminine
+// ("uma libra", "duas libras", "duzentas libras"); the other major units and
+// every minor unit (centavo, pêni) are masculine, so pt-BR.js spells minor
+// amounts with the masculine numerals and needs no minorGender.
 /** @satisfies {Record<string, CurrencyWordForms>} */
 export const ptBR = {
-  BRL: { major: ['real', 'reais'], minor: ['centavo', 'centavos'] },
-  USD: { major: ['dólar', 'dólares'], minor: ['centavo', 'centavos'] },
-  EUR: { major: ['euro', 'euros'], minor: ['centavo', 'centavos'] },
-  GBP: { major: ['libra', 'libras'], minor: ['pêni', 'pence'] },
-  JPY: { major: ['iene', 'ienes'], minor: null },
+  BRL: { major: ['real', 'reais'], minor: ['centavo', 'centavos'], majorGender: 'masculine' },
+  USD: { major: ['dólar', 'dólares'], minor: ['centavo', 'centavos'], majorGender: 'masculine' },
+  EUR: { major: ['euro', 'euros'], minor: ['centavo', 'centavos'], majorGender: 'masculine' },
+  GBP: { major: ['libra', 'libras'], minor: ['pêni', 'pence'], majorGender: 'feminine' },
+  JPY: { major: ['iene', 'ienes'], minor: null, majorGender: 'masculine' },
 }
 
 /** @satisfies {Record<string, CurrencyWordForms>} */

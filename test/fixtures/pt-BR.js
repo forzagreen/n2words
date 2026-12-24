@@ -231,6 +231,20 @@ export const currency = [
   [42.50, 'quarenta e dois dólares e cinquenta centavos', { currency: 'USD' }],
   [42.50, 'quarenta e dois euros e cinquenta centavos', { currency: 'EUR' }],
   [5, 'cinco libras', { currency: 'GBP' }],
+
+  // "libra" is feminine: 1, 2 and the hundreds agree with it in the units and
+  // thousands groups; a count of milhões stays masculine, and so does the
+  // masculine minor unit (pêni)
+  [1, 'uma libra', { currency: 'GBP' }],
+  [2, 'duas libras', { currency: 'GBP' }],
+  [21, 'vinte e uma libras', { currency: 'GBP' }],
+  [202, 'duzentas e duas libras', { currency: 'GBP' }],
+  [2000, 'duas mil libras', { currency: 'GBP' }],
+  [1.01, 'uma libra e um pêni', { currency: 'GBP' }],
+  [200000, 'duzentas mil libras', { currency: 'GBP' }],
+  [2000000, 'dois milhões de libras', { currency: 'GBP' }],
+  [1000001, 'um milhão e uma libras', { currency: 'GBP' }],
+  [-2.02, 'menos duas libras e dois pence', { currency: 'GBP' }],
   [100, 'cem ienes', { currency: 'JPY' }],
 
   // An out-of-set currency code throws RangeError — covered generically for
