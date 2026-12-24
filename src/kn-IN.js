@@ -8,6 +8,8 @@
  * - Kannada script
  * - 3-2-2 grouping pattern (last 3 digits, then groups of 2)
  * - Complete word forms for 0-99
+ * - Fused hundreds: ಇನ್ನೂರು (200), ಮುನ್ನೂರು (300), ನಾನೂರು (400)
+ * - A hundred or thousand takes the genitive before a smaller number: ಸಾವಿರದ ಐನೂರ ಒಂದು
  * - Per-digit decimal reading
  */
 
@@ -26,7 +28,6 @@ import { kn as CURRENCY_VOCAB, assertCurrencyExponent } from './utils/currency-v
 const ZERO = 'ಸೊನ್ನೆ'
 const NEGATIVE = 'ಋಣಾತ್ಮಕ'
 const DECIMAL_SEP = 'ದಶಮಾಂಶ'
-const HUNDRED = 'ನೂರು'
 
 // ============================================================================
 // Ordinal Vocabulary
@@ -51,6 +52,10 @@ const BELOW_HUNDRED = [
   ['ತೊಂಬತ್ತು', 'ತೊಂಬತ್ತೊಂದು', 'ತೊಂಬತ್ತೆರಡು', 'ತೊಂಬತ್ತಮೂರು', 'ತೊಂಬತ್ತನಾಲ್ಕು', 'ತೊಂಬತ್ತೈದು', 'ತೊಂಬತ್ತಾರು', 'ತೊಂಬತ್ತೇಳು', 'ತೊಂಬತ್ತೆಂಟು', 'ತೊಂಬತ್ತೊಂಬತ್ತು'],
 ].flat()
 
+const HUNDREDS = ['', 'ಒಂದು ನೂರು', 'ಇನ್ನೂರು', 'ಮುನ್ನೂರು', 'ನಾನೂರು', 'ಐನೂರು', 'ಆರುನೂರು', 'ಏಳುನೂರು', 'ಎಂಟುನೂರು', 'ಒಂಬೈನೂರು']
+
+const THOUSAND_GENITIVE = 'ಸಾವಿರದ'
+
 // Scale words: index 0 = units (empty), 1 = thousand, 2 = lakh, 3 = crore, etc.
 const SCALE_WORDS = ['', 'ಸಾವಿರ', 'ಲಕ್ಷ', 'ಕೋಟಿ', 'ಅಬ್ಜ', 'ಖರ್ವ', 'ನೀಲ', 'ಪದ್ಮ', 'ಶಂಖ']
 
@@ -74,13 +79,12 @@ function buildSegment(n) {
   if (n === 0) return ''
   if (n < 100) return BELOW_HUNDRED[n]
 
-  const hundreds = Math.trunc(n / 100)
+  const hundredWord = HUNDREDS[Math.trunc(n / 100)]
   const remainder = n % 100
 
-  if (remainder === 0) {
-    return BELOW_HUNDRED[hundreds] + ' ' + HUNDRED
-  }
-  return BELOW_HUNDRED[hundreds] + ' ' + HUNDRED + ' ' + BELOW_HUNDRED[remainder]
+  if (remainder === 0) return hundredWord
+  // Genitive: ನೂರು → ನೂರ (drop the final vowel sign)
+  return hundredWord.slice(0, -1) + ' ' + BELOW_HUNDRED[remainder]
 }
 
 // ============================================================================
@@ -127,7 +131,7 @@ function integerToWords(n) {
     }
 
     if (i > 0 && SCALE_WORDS[i]) {
-      words.push(SCALE_WORDS[i])
+      words.push(i === 1 && segments[0] > 0 ? THOUSAND_GENITIVE : SCALE_WORDS[i])
     }
   }
 
