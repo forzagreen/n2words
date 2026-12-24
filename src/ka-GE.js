@@ -9,6 +9,8 @@
  * - 30/50/70/90 use "და" + "ათი": ოცდაათი (20+10), ორმოცდაათი (40+10)
  * - Compound numbers use "და" (da = "and") connector
  * - Hundreds: unit prefix + ას (ორასი = 200)
+ * - The number before a scale word keeps its ending: ორი ათასი (2000)
+ * - A hundred or scale word drops its final ი when more follows: ორი ათას ათი (2010)
  * - Short scale for large numbers (მილიონი, მილიარდი, ტრილიონი)
  */
 
@@ -92,19 +94,12 @@ function buildTens(n) {
 
 /**
  * Builds segment word for 0-999.
- * Returns object with full form and stem form (without final vowel).
  * @param {number} n - Number 0-999
- * @returns {{full: string, stem: string}} Georgian words
+ * @returns {string} Georgian words
  */
 function buildSegment(n) {
-  if (n === 0) return { full: '', stem: '' }
-  if (n < 100) {
-    const word = buildTens(n)
-    // Remove final vowel for stem
-    const lastChar = word.slice(-1)
-    const stem = (lastChar === 'ი' || lastChar === 'ა') ? word.slice(0, -1) : word
-    return { full: word, stem }
-  }
+  if (n === 0) return ''
+  if (n < 100) return buildTens(n)
 
   const hundreds = Math.trunc(n / 100)
   const remainder = n % 100
@@ -118,17 +113,7 @@ function buildSegment(n) {
     hundredWord = HUNDRED_PREFIXES[hundreds] + (remainder > 0 ? HUNDRED_STEM : HUNDRED)
   }
 
-  if (remainder > 0) {
-    const remainderWord = buildTens(remainder)
-    const full = hundredWord + ' ' + remainderWord
-    // Stem removes final vowel from remainder
-    const lastChar = remainderWord.slice(-1)
-    const remainderStem = (lastChar === 'ი' || lastChar === 'ა') ? remainderWord.slice(0, -1) : remainderWord
-    return { full, stem: hundredWord + ' ' + remainderStem }
-  }
-
-  // Hundreds only - stem removes final ი
-  return { full: hundredWord, stem: hundredWord.slice(0, -1) }
+  return remainder > 0 ? hundredWord + ' ' + buildTens(remainder) : hundredWord
 }
 
 // ============================================================================
@@ -145,8 +130,7 @@ function integerToWords(n) {
 
   // Fast path: numbers < 1000
   if (n < 1000n) {
-    const { full } = buildSegment(Number(n))
-    return full
+    return buildSegment(Number(n))
   }
 
   // Fast path: numbers < 1,000,000 (thousands)
@@ -160,14 +144,11 @@ function integerToWords(n) {
       result = remainder > 0 ? THOUSAND_STEM : THOUSAND
     }
     else {
-      // Use stem form before ათასი
-      const { stem: thousandsPart } = buildSegment(thousands)
-      result = thousandsPart + ' ' + (remainder > 0 ? THOUSAND_STEM : THOUSAND)
+      result = buildSegment(thousands) + ' ' + (remainder > 0 ? THOUSAND_STEM : THOUSAND)
     }
 
     if (remainder > 0) {
-      const { full: remainderWord } = buildSegment(remainder)
-      result += ' ' + remainderWord
+      result += ' ' + buildSegment(remainder)
     }
 
     return result
@@ -209,34 +190,28 @@ function buildLargeNumberWords(n) {
     const segment = segments[i]
 
     if (segment !== 0) {
+      // A scale word drops its final ი when more of the number follows
+      const hasRemainder = segments.slice(i + 1).some(s => s !== 0)
+
       if (scaleIndex === 0) {
         // Units (no scale)
-        const { full } = buildSegment(segment)
-        parts.push(full)
+        parts.push(buildSegment(segment))
       }
       else if (scaleIndex === 1) {
-        // Thousands - check if there's a remainder
-        const hasRemainder = segments.slice(i + 1).some(s => s !== 0)
+        // Thousands
         const thousandWord = hasRemainder ? THOUSAND_STEM : THOUSAND
 
         if (segment === 1) {
           parts.push(thousandWord)
         }
         else {
-          const { stem } = buildSegment(segment)
-          parts.push(stem + ' ' + thousandWord)
+          parts.push(buildSegment(segment) + ' ' + thousandWord)
         }
       }
       else {
         // Million and above
         const scaleWord = SCALES[scaleIndex] || SCALES[SCALES.length - 1]
-        if (segment === 1) {
-          parts.push('ერთი ' + scaleWord)
-        }
-        else {
-          const { full } = buildSegment(segment)
-          parts.push(full + ' ' + scaleWord)
-        }
+        parts.push(buildSegment(segment) + ' ' + (hasRemainder ? scaleWord.slice(0, -1) : scaleWord))
       }
     }
 
