@@ -1,5 +1,57 @@
 # Changelog
 
+## [6.5.0](https://github.com/forzagreen/n2words/compare/v6.4.0...v6.5.0) (2026-12-24)
+
+
+### Features
+
+* **kk-KZ:** add Kazakh ([#583](https://github.com/forzagreen/n2words/issues/583)) ([4a0d2d9](https://github.com/forzagreen/n2words/commit/4a0d2d9d905ce6ac2022e41f8803b45e8bb42db6))
+* **eu-ES:** add currency ([#528](https://github.com/forzagreen/n2words/issues/528)) ([37048c7](https://github.com/forzagreen/n2words/commit/37048c7044214555eb5c5795675271538829379c))
+* **eu-ES:** add Basque ([#518](https://github.com/forzagreen/n2words/issues/518)) ([61b0084](https://github.com/forzagreen/n2words/commit/61b008422178ccb282582a8bc3a1481cb16abaa5))
+
+### Bug Fixes
+
+* **sv-SE:** say "en" before miljon in a longer count too: "tjugo-en miljoner" ([#587](https://github.com/forzagreen/n2words/issues/587)) ([bfd64ee](https://github.com/forzagreen/n2words/commit/bfd64eee68dd170ae35870f760e385c26a119b52))
+* **pt-BR:** spell GBP amounts with feminine numerals: 2 is "duas libras" ([#569](https://github.com/forzagreen/n2words/issues/569)) ([dd11e7a](https://github.com/forzagreen/n2words/commit/dd11e7a9910df9a05d4f35b33f6c06af648f39bd))
+* **sv-SE:** use correct ordinal endings ([#564](https://github.com/forzagreen/n2words/issues/564)) ([02a9df4](https://github.com/forzagreen/n2words/commit/02a9df44b5f790031d6bd4e201c29f1438145328))
+* **fi-FI:** inflect sata, tuhat and miljoona, and every part of an ordinal ([#580](https://github.com/forzagreen/n2words/issues/580)) ([bcdae4b](https://github.com/forzagreen/n2words/commit/bcdae4b6a5614432d578cd7ce611db7cf9c7c70f))
+* **hu-HU:** say "kettő" at the end of a number and correct the ordinals from 12th up ([#579](https://github.com/forzagreen/n2words/issues/579)) ([9cc4bdb](https://github.com/forzagreen/n2words/commit/9cc4bdb6356ae9172d8da94ee3167e8fa75612a4))
+* **el-GR:** inflect thousands and millions: "δύο χιλιάδες", "δύο εκατομμύρια" ([#578](https://github.com/forzagreen/n2words/issues/578)) ([0db4af9](https://github.com/forzagreen/n2words/commit/0db4af94c914e2e2b1a33c1ac928868e0e94c395))
+* **it-IT:** write the part below a million as one word: "un milione e milleuno" ([#577](https://github.com/forzagreen/n2words/issues/577)) ([d84828b](https://github.com/forzagreen/n2words/commit/d84828bea0846d920293368ccd319874102d88aa))
+* **lt-LT:** name the scale once in ordinals: 2000th is "du tūkstantasis" ([#576](https://github.com/forzagreen/n2words/issues/576)) ([16c6386](https://github.com/forzagreen/n2words/commit/16c6386cf2bce9d4582438fbac344abaf66f1c46))
+* **uk-UA,ru-RU:** join the count to an ordinal scale word: 2000th is "двохтисячний" ([#575](https://github.com/forzagreen/n2words/issues/575)) ([387453d](https://github.com/forzagreen/n2words/commit/387453d52acd138923f07b5d901cf1039e174aa3))
+* **en-GB:** drop "and" before a final scale word in ordinals: "one million five thousandth" ([#574](https://github.com/forzagreen/n2words/issues/574)) ([ffeb2a5](https://github.com/forzagreen/n2words/commit/ffeb2a540bdf147c6130810909b87b007f1fd3b3))
+* **pl-PL:** spell 10^27 "kwadryliard" ([#573](https://github.com/forzagreen/n2words/issues/573)) ([fdcbd8c](https://github.com/forzagreen/n2words/commit/fdcbd8c4e24212c13b4fdfde6202f01b8f16bb40))
+* **sw-KE:** tell 10,001 from 11,000: "elfu kumi, moja" ([#572](https://github.com/forzagreen/n2words/issues/572)) ([921a379](https://github.com/forzagreen/n2words/commit/921a379677c32b3f40d251c1e26a30e174384cc3))
+* **ro-RO:** build ordinals as "al … -lea": 200th is "al două sutelea" ([#571](https://github.com/forzagreen/n2words/issues/571)) ([c908575](https://github.com/forzagreen/n2words/commit/c908575bd7b349e0e2b342cd5ba621e7169c9eb1))
+* **he-IL,hbo-IL:** use the cardinal as the ordinal above ten: 20th is "עשרים" ([#570](https://github.com/forzagreen/n2words/issues/570)) ([d0b32a3](https://github.com/forzagreen/n2words/commit/d0b32a3959ef61aa1fa19efe3394a152758bf870))
+* **ko-KR:** say 일 before 억 and 조: 100000000 is "일억", not "억" ([#563](https://github.com/forzagreen/n2words/issues/563)) ([082b3ce](https://github.com/forzagreen/n2words/commit/082b3ceb6b1867bfd6fc19e606c354c7451b8a8d))
+* **scripts:** reject unknown lang:add arguments instead of dropping them ([#562](https://github.com/forzagreen/n2words/issues/562)) ([ac465e1](https://github.com/forzagreen/n2words/commit/ac465e1b85eff991af59459f979245ad454b9d6a))
+* **scripts:** serve the site preview on loopback only ([#561](https://github.com/forzagreen/n2words/issues/561)) ([92eb73d](https://github.com/forzagreen/n2words/commit/92eb73d42fec116949d1f0a0277a332712e953d5))
+* **scripts:** keep a fresh lang:add scaffold lint-clean ([#560](https://github.com/forzagreen/n2words/issues/560)) ([24d4b0d](https://github.com/forzagreen/n2words/commit/24d4b0d73df88ecf83e5fc1c6220d74c05cfd561))
+* **scripts:** ask lang:add for a name CLDR doesn't know ([#557](https://github.com/forzagreen/n2words/issues/557)) ([bb78c2e](https://github.com/forzagreen/n2words/commit/bb78c2e1efa04ff6e80608f9e9cc2ad0fb10fab0))
+* **scripts:** stop lang:add breaking files it adds a form to ([#556](https://github.com/forzagreen/n2words/issues/556)) ([63684dc](https://github.com/forzagreen/n2words/commit/63684dce8688cc4633552a56db13a1a82ce85466))
+* **scripts:** let LANGUAGES.md list a variant with no cardinal form ([#555](https://github.com/forzagreen/n2words/issues/555)) ([10336b9](https://github.com/forzagreen/n2words/commit/10336b9d099d4b8eb98e6036ec5b403552d572bc))
+* **scripts:** point lang:add's currency TODO at the shared vocab ([#553](https://github.com/forzagreen/n2words/issues/553)) ([45e56e2](https://github.com/forzagreen/n2words/commit/45e56e2f42db5c42393d1ecad272cd64fb8d7874))
+* **scripts:** state the real fixture minimum in lang:add's next steps ([#552](https://github.com/forzagreen/n2words/issues/552)) ([f3b3479](https://github.com/forzagreen/n2words/commit/f3b3479772f6bd37ac22dfc7d8a4fb9c65a07012))
+* **sv-SE:** use the plural scale word after a count above one: "två miljoner" ([#548](https://github.com/forzagreen/n2words/issues/548)) ([dcad390](https://github.com/forzagreen/n2words/commit/dcad390033730b1f00e19050eb5fccc7c0b3a51a))
+* **site:** offer only the currencies the selected variant can name ([#550](https://github.com/forzagreen/n2words/issues/550)) ([ececbf8](https://github.com/forzagreen/n2words/commit/ececbf84b9380fdcaa8f94f9fd57add2d9b2d8e2))
+* **scripts:** make the LANGUAGES.md usage example run ([#549](https://github.com/forzagreen/n2words/issues/549)) ([e8e5907](https://github.com/forzagreen/n2words/commit/e8e5907531955c5476571bcf31322b13d462ab63))
+* **scripts:** list the options a locale profile inherits from its base ([#547](https://github.com/forzagreen/n2words/issues/547)) ([e778a5b](https://github.com/forzagreen/n2words/commit/e778a5b29d5fb24924ec9b157753b031045fcfae))
+* **scripts:** close file-system races flagged by CodeQL ([#542](https://github.com/forzagreen/n2words/issues/542)) ([30fb2d3](https://github.com/forzagreen/n2words/commit/30fb2d3ce668a71991024740700f838e1563ac9f))
+* **scripts:** sort the same way on every machine, whatever its language ([#543](https://github.com/forzagreen/n2words/issues/543)) ([3c1c1d0](https://github.com/forzagreen/n2words/commit/3c1c1d029d98043fc39775ad8bad8e0554536714))
+* **cs-CZ:** end ordinals past a million in an ordinal word, for every scale word ([#541](https://github.com/forzagreen/n2words/issues/541)) ([1d5ac2b](https://github.com/forzagreen/n2words/commit/1d5ac2bd0652b8cbb2222127e5e1f0fa76812ec2))
+* **cs-CZ:** a count ending in two takes "dvě" before miliarda and the other -arda scale words ([#540](https://github.com/forzagreen/n2words/issues/540)) ([97c479a](https://github.com/forzagreen/n2words/commit/97c479ae2ae90818becdced51e5fb1265b87cc1d))
+* **nb-NO:** write 21-99 as one word, and correct the scale words and their plurals ([#538](https://github.com/forzagreen/n2words/issues/538)) ([4045909](https://github.com/forzagreen/n2words/commit/40459091c1a503c342420aade9a458b3400fc3c3))
+* **cs-CZ:** currency amounts take the noun's gender: 2 is "dvě koruny", 1 is "jeden haléř" ([#527](https://github.com/forzagreen/n2words/issues/527)) ([9afd8aa](https://github.com/forzagreen/n2words/commit/9afd8aa57d7c66cce73872e02548b275df9f0441))
+* **nb-NO:** build ordinals from the last element, not cardinal + "de" ([#534](https://github.com/forzagreen/n2words/issues/534)) ([9db0c65](https://github.com/forzagreen/n2words/commit/9db0c652ebe39b73f3d355e6a8625b7229602f28))
+* **fa-IR:** add the missing "و" after thousands and correct 300, 400, 23rd and 30th ([#535](https://github.com/forzagreen/n2words/issues/535)) ([5fc95c2](https://github.com/forzagreen/n2words/commit/5fc95c2026286bc8e976b63de688b19889676b20))
+* **cli:** six argument-parsing bugs, three of them silent ([#523](https://github.com/forzagreen/n2words/issues/523)) ([0adf1fb](https://github.com/forzagreen/n2words/commit/0adf1fb3844fa588f1155de974584d41b4d4a1c5))
+* **en:** put `and` before a final number, not before a later scale group ([#522](https://github.com/forzagreen/n2words/issues/522)) ([afc4a31](https://github.com/forzagreen/n2words/commit/afc4a3192b61a010ccedbdb2fb19f500e600377d))
+* **da-DK:** build ordinals from the last element, not cardinal + "de" ([#514](https://github.com/forzagreen/n2words/issues/514)) ([cadc78c](https://github.com/forzagreen/n2words/commit/cadc78cdb016425829dbdde7aafa89b55a1c5598))
+* **da-DK:** say "en million", not "en millioner", and spell "milliard" and "billiard" right ([#512](https://github.com/forzagreen/n2words/issues/512)) ([872e1cf](https://github.com/forzagreen/n2words/commit/872e1cfa5a6cace06a1a96105b87834ddedf0761))
+* **core:** reject the strings Infinity and -Infinity with a RangeError ([#510](https://github.com/forzagreen/n2words/issues/510)) ([43cce9a](https://github.com/forzagreen/n2words/commit/43cce9a5e444f3f95384a80dce6b59a5e4014b8a))
+
 ## [6.4.0](https://github.com/forzagreen/n2words/compare/v6.3.1...v6.4.0) (2026-12-02)
 
 
