@@ -251,9 +251,9 @@ below.
 ## Grammatical gender
 
 A currency's major/minor noun has a grammatical gender in Arabic, Spanish,
-and every Slavic/Baltic/Romanian language this project names, and a
-gender-sensitive language's cardinal builder needs to know it to pick the
-right form of "one"/"two"/... (`два рубля` vs `две гривны`). Optional
+Brazilian Portuguese, and every Slavic/Baltic/Romanian language this project
+names, and a gender-sensitive language's cardinal builder needs to know it to
+pick the right form of "one"/"two"/... (`два рубля` vs `две гривны`). Optional
 `majorGender`/`minorGender` fields on `CurrencyWordForms` carry it:
 
 ```js
