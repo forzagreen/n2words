@@ -329,7 +329,10 @@ jobs:
       # nothing, so the trade is made here first, and a refusal stops the run
       # with npm's own reason printed. The log lines are npm's, read at the
       # npm NODE_VERSION ships: if npm rewords them this step fails before
-      # anything is published.
+      # anything is published. Whether npm refuses a publisher that lacks
+      # "npm publish" among its allowed actions here, at the trade, or only
+      # at the upload has not been seen, so a 404 after this step passes
+      # points there first.
       - name: Check npm accepts this workflow as the trusted publisher
         run: |
           LOG="$RUNNER_TEMP/npm-trust.log"
@@ -340,7 +343,7 @@ jobs:
           fi
           if ! grep -q '^npm verbose oidc Successfully retrieved and set token' "$LOG"; then
             grep '^npm verbose oidc ' "$LOG" || echo "npm logged nothing about the trade, so it did not attempt one."
-            echo "::error::npm did not accept this run as the trusted publisher of the package, so the publish would fail with a 404. npm's reason is in this step's log. The package's trusted publisher, in its settings on npmjs.com, has to name ${GH_REPO}, the workflow release.yml and the environment npm. Nothing was published."
+            echo "::error::npm did not accept this run as the trusted publisher of the package, so the publish would fail with a 404. npm's reason is in this step's log. The package's trusted publisher, in its settings on npmjs.com, has to name ${GH_REPO}, the workflow release.yml and the environment npm, and has to allow npm publish under \"Allowed actions\": one created after 3 September 2026 allows only npm stage publish until that is chosen. Nothing was published."
             exit 1
           fi
           echo "npm accepted this run as the package's trusted publisher."
