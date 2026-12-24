@@ -11,10 +11,13 @@
  *
  * Output:
  *   LANGUAGES.md - Complete language reference table
+ *   The language and variant counts written into README.md, package.json,
+ *   site/ and CLAUDE.md (see lib/hand-counts.js)
  *
  * --check writes nothing. It exits 1 when the committed LANGUAGES.md differs
- * from what src/ generates, and names the first line that differs. `npm run
- * lint` runs it, so CI and the pre-push hook catch a stale file.
+ * from what src/ generates, naming the first line that differs, or when a
+ * hand-written count is stale, naming each one. `npm run lint` runs it, so CI
+ * and the pre-push hook catch a stale file.
  */
 
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
@@ -22,6 +25,7 @@ import { parseArgs } from 'node:util'
 import { getExportedForms } from '../test/helpers/language-helpers.js'
 import { getLanguageName } from '../test/helpers/language-naming.js'
 import { buildOptionsIndex } from './lib/options-index.js'
+import { HAND_COUNTS, syncHandCounts } from './lib/hand-counts.js'
 
 // Every sort compares in English. localeCompare with no locale uses the
 // machine's own language, and Czech or Lithuanian collation puts some names in
@@ -611,14 +615,50 @@ async function main({ check }) {
   optionsIndex = buildOptionsIndex(codes, mods)
   const markdown = generateMarkdown(codes, forms, mods, aliases)
 
+  const profiles = codes.filter(code => mods.get(code).variantOf !== undefined).length
+  const counts = {
+    languages: groupByFamily(codes).size,
+    variants: codes.length,
+    implementations: codes.length - profiles,
+    profiles,
+    aliases: aliases.size,
+  }
+
   if (check) {
     checkCommitted(markdown)
+    reportHandCounts(syncHandCounts(counts, { write: false }))
     return
   }
 
   writeFileSync('./LANGUAGES.md', markdown)
-  const familyCount = new Set(codes.map(code => code.split('-')[0])).size
-  console.log(`✓ Generated LANGUAGES.md (${familyCount} languages, ${codes.length} variants, ${aliases.size} bare-tag entry points)`)
+  console.log(`✓ Generated LANGUAGES.md (${counts.languages} languages, ${counts.variants} variants, ${counts.aliases} bare-tag entry points)`)
+  reportHandCounts(syncHandCounts(counts, { write: true }))
+}
+
+/**
+ * Report the hand-written counts: in --check, every stale one; after a
+ * write, the files it rewrote. Either way, an entry that no longer matches
+ * its sentence fails, since its count can't be checked until it does.
+ *
+ * @param {{ stale: string[], unmatched: string[], updated: string[] }} result From syncHandCounts
+ */
+function reportHandCounts({ stale, unmatched, updated }) {
+  if (updated.length > 0) {
+    console.log(`✓ Updated the counts in ${updated.join(', ')}`)
+  }
+  else if (stale.length > 0) {
+    console.error('✗ Hand-written counts are out of date with src/. Run `npm run docs:languages` and commit the result.')
+    for (const line of stale) console.error(`    ${line}`)
+    process.exitCode = 1
+  }
+  if (unmatched.length > 0) {
+    console.error('✗ Each entry in scripts/lib/hand-counts.js must match its sentence exactly once. Update these to the current wording:')
+    for (const line of unmatched) console.error(`    ${line}`)
+    process.exitCode = 1
+  }
+  if (stale.length === 0 && unmatched.length === 0) {
+    console.log(`✓ The ${HAND_COUNTS.length} sentences with hand-written counts match src/`)
+  }
 }
 
 /**

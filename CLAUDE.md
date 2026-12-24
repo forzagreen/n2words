@@ -205,7 +205,7 @@ default". Boolean/free-string forms omit the `<form>Values` argument.
 ## Adding a Language
 
 ```bash
-npm run lang:add -- <code>  # Creates stub + fixture, regenerates LANGUAGES.md
+npm run lang:add -- <code>  # Creates stub + fixture, regenerates LANGUAGES.md and the language counts
 ```
 
 `<code>` must carry a region/script subtag (`ko-KR`, not `ko`) — bare codes are reserved for
@@ -247,8 +247,9 @@ A new language must clear these enforced gates (in `test/`):
 
 ```bash
 npm test                         # Unit tests + build types
-npm run lint:fix                 # Fix linting issues, regenerate LANGUAGES.md
-npm run docs:languages           # Regenerate LANGUAGES.md from src/ (lint fails while it's stale)
+npm run lint:fix                 # Fix linting issues, regenerate LANGUAGES.md and the language counts
+npm run docs:languages           # Regenerate LANGUAGES.md, and the language counts in README, package.json,
+                                 #   site/ and here, from src/ (lint fails while any is stale)
 npm run bench                    # All languages
 npm run bench -- en-US           # Single language
 npm run bench -- en-US,fr-FR,de-DE  # Multiple languages

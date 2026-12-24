@@ -901,8 +901,8 @@ async function main() {
     console.log(chalk.green('✓ Updated test fixture'))
   }
 
-  // Regenerate LANGUAGES.md
-  console.log(chalk.gray('Regenerating LANGUAGES.md...'))
+  // Regenerate LANGUAGES.md and the language counts (see scripts/lib/hand-counts.js)
+  console.log(chalk.gray('Regenerating LANGUAGES.md and the language counts...'))
   execSync('node scripts/generate-languages-md.js', { stdio: 'inherit' })
 
   // Success message
