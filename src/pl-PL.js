@@ -72,6 +72,12 @@ const ORDINAL_HUNDREDS = ['', 'setny', 'dwusetny', 'trzechsetny', 'czterechsetny
 // Scale ordinals (1000, million, etc.)
 const ORDINAL_SCALES = ['tysięczny', 'milionowy', 'miliardowy', 'bilionowy', 'biliardowy', 'trylionowy', 'tryliardowy']
 
+// Multipliers joined to an ordinal scale word: dwu + tysięczny, dwudziesto + pięcio + tysięczny
+const MULTIPLIER_ONES = ['', 'jeden', 'dwu', 'trzy', 'cztero', 'pięcio', 'sześcio', 'siedmio', 'ośmio', 'dziewięcio']
+const MULTIPLIER_TEENS = ['dziesięcio', 'jedenasto', 'dwunasto', 'trzynasto', 'czternasto', 'piętnasto', 'szesnasto', 'siedemnasto', 'osiemnasto', 'dziewiętnasto']
+const MULTIPLIER_TENS = ['', '', 'dwudziesto', 'trzydziesto', 'czterdziesto', 'pięćdziesięcio', 'sześćdziesięcio', 'siedemdziesięcio', 'osiemdziesięcio', 'dziewięćdziesięcio']
+const MULTIPLIER_HUNDREDS = ['', 'stu', 'dwustu', 'trzystu', 'czterystu', 'pięćset', 'sześćset', 'siedemset', 'osiemset', 'dziewięćset']
+
 // ============================================================================
 // Segment Building
 // ============================================================================
@@ -397,6 +403,31 @@ function buildOrdinalTensOnes(n) {
 }
 
 /**
+ * Builds the ordinal of a round multiple of a scale word: "tysięczny",
+ * "dwutysięczny", "dwudziestopięciotysięczny", "stumilionowy".
+ * @param {number} multiplier - Multiplier 1-999
+ * @param {string} scaleOrdinal - Ordinal scale word
+ * @returns {string} Ordinal words
+ */
+function buildScaleOrdinal(multiplier, scaleOrdinal) {
+  if (multiplier === 1) return scaleOrdinal
+
+  const tensOnes = multiplier % 100
+  if (tensOnes === 0) {
+    return MULTIPLIER_HUNDREDS[multiplier / 100] + scaleOrdinal
+  }
+  if (multiplier > 100) {
+    // 101-999 with tens or ones: PWN's advice column gives more than one form
+    return buildSegment(multiplier) + ' ' + scaleOrdinal
+  }
+
+  const ones = multiplier % 10
+  const tens = Math.trunc(multiplier / 10)
+  const prefix = tens === 1 ? MULTIPLIER_TEENS[ones] : MULTIPLIER_TENS[tens] + MULTIPLIER_ONES[ones]
+  return prefix + scaleOrdinal
+}
+
+/**
  * Converts a positive integer to Polish ordinal words (masculine nominative).
  *
  * In Polish ordinals, only the LAST component becomes ordinal.
@@ -431,12 +462,8 @@ function integerToOrdinal(n) {
     const remainder = Number(n % 1000n)
 
     if (remainder === 0) {
-      // Exact thousands: tysięczny, etc.
-      if (thousands === 1) {
-        return ORDINAL_SCALES[0]
-      }
-      // For larger thousands, use cardinal + tysięczny
-      return buildSegment(thousands) + ' ' + ORDINAL_SCALES[0]
+      // Exact thousands: tysięczny, dwutysięczny, etc.
+      return buildScaleOrdinal(thousands, ORDINAL_SCALES[0])
     }
 
     // Has remainder: cardinal thousands + ordinal remainder
@@ -502,13 +529,7 @@ function buildLargeOrdinal(n) {
         // Has scale word
         if (isLastNonZero) {
           // This scale position is the final ordinal
-          if (segment === 1) {
-            parts.push(ORDINAL_SCALES[scaleIndex - 1])
-          }
-          else {
-            // Use cardinal segment + ordinal scale
-            parts.push(buildSegment(segment) + ' ' + ORDINAL_SCALES[scaleIndex - 1])
-          }
+          parts.push(buildScaleOrdinal(segment, ORDINAL_SCALES[scaleIndex - 1]))
         }
         else {
           // Not the final segment: use cardinal

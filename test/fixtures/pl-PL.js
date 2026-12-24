@@ -135,10 +135,28 @@ export const ordinal = [
   // Thousands
   [1000, 'tysięczny'],
   [1001, 'tysiąc pierwszy'],
-  [2000, 'dwa tysięczny'],
+  [2000, 'dwutysięczny'],
 
   // Large numbers
   [1000000, 'milionowy'],
+
+  // Round multiples join the multiplier to the scale word
+  [3000, 'trzytysięczny'],
+  [4000, 'czterotysięczny'],
+  [5000, 'pięciotysięczny'],
+  [10_000, 'dziesięciotysięczny'],
+  [19_000, 'dziewiętnastotysięczny'],
+  [21_000, 'dwudziestojedentysięczny'],
+  [22_000, 'dwudziestodwutysięczny'],
+  [25_000, 'dwudziestopięciotysięczny'],
+  [100_000, 'stutysięczny'],
+  [200_000, 'dwustutysięczny'],
+  [400_000, 'czterystutysięczny'],
+  [500_000, 'pięćsettysięczny'],
+  [2_000_000, 'dwumilionowy'],
+  [4_000_000, 'czteromilionowy'],
+  [2_500_000, 'dwa miliony pięćsettysięczny'],
+  [1_002_000, 'milion dwutysięczny'],
 ]
 
 /**
