@@ -158,6 +158,34 @@ n2words, checks npm's registry signature and its provenance attestation, which
 the same release run makes. n2words is counted among the packages with "a
 verified attestation".
 
+### Check it is the file that was released
+
+From v6.5.0 on, releases are immutable: once one is published, GitHub refuses
+any change to its tag or its attached files, and keeps a signed record of
+both. This checks a tarball, from npm or from the release, against that
+record:
+
+```sh
+gh release verify-asset vX.Y.Z n2words-X.Y.Z.tgz --repo forzagreen/n2words
+```
+
+A pass exits zero and ends, in a terminal or a script:
+
+```text
+✓ Verification succeeded! n2words-X.Y.Z.tgz is present in release vX.Y.Z
+```
+
+This checks the release itself, with nothing downloaded, and lists its files
+with their digests:
+
+```sh
+gh release verify vX.Y.Z --repo forzagreen/n2words
+```
+
+Neither command says where the tarball was built, which is what the check
+above is for. Releases before v6.5.0 have no such record, and on those both
+commands fail with a message that begins `no attestations`.
+
 ### Rebuild it
 
 The tag holds everything the tarball is built from, and `NODE_VERSION` in the
@@ -219,4 +247,4 @@ For questions about this policy or n2words security:
 
 ---
 
-**Last Updated**: 2026-12-08
+**Last Updated**: 2026-12-24
