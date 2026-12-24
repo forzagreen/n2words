@@ -104,13 +104,15 @@ export const cardinal = [
   [111_000_111, 'yüz on bir milyon yüz on bir'],
   [111_001_111, 'yüz on bir milyon min yüz on bir'],
   [111_111_111, 'yüz on bir milyon yüz on bir min yüz on bir'],
-  [1_101_011_010, 'bir milyar yüz bir milyon on bir min on'],
-  [1_234_567_890, 'bir milyar iki yüz otuz dörd milyon beş yüz altmış yeddi min səkkiz yüz doxsan'],
-  [101_101_011_010, 'yüz bir milyar yüz bir milyon on bir min on'],
+  [1_000_000_000, 'bir milyard'],
+  [1_101_011_010, 'bir milyard yüz bir milyon on bir min on'],
+  [1_234_567_890, 'bir milyard iki yüz otuz dörd milyon beş yüz altmış yeddi min səkkiz yüz doxsan'],
+  [101_101_011_010, 'yüz bir milyard yüz bir milyon on bir min on'],
   [1_000_000_000_001, 'bir trilyon bir'],
   [10_000_000_000_000, 'on trilyon'],
   [100_000_000_000_000, 'yüz trilyon'],
-  [1_000_000_000_000_000_000n, 'bir kentilyon'],
+  [1_000_000_000_000_000n, 'bir kvadrilyon'],
+  [1_000_000_000_000_000_000n, 'bir kvintilyon'],
 ]
 
 /**
@@ -159,6 +161,10 @@ export const ordinal = [
   [1000, 'mininci'],
   [1001, 'minbirinci'],
   [1002, 'minikinci'],
+
+  // Scale words
+  [1_000_000, 'birmilyonuncu'],
+  [1_000_000_000, 'birmilyardıncı'],
 ]
 
 /**
@@ -178,6 +184,7 @@ export const currency = [
   [42, 'qırx iki manat'],
   [100, 'yüz manat'],
   [1000, 'min manat'],
+  [2_000_000_000, 'iki milyard manat'],
 
   // Qəpik only
   [0.01, 'bir qəpik'],
