@@ -12,10 +12,11 @@
 **[Try it live →](https://forzagreen.github.io/n2words/)** — an interactive demo
 running this library in your browser.
 
-**Using Python or Rust?** Most of these languages, with the same words, come as
+**Using Python or Rust?** This library is ported as
 [n2words-py](https://github.com/forzagreen/n2words-py) ([PyPI](https://pypi.org/project/n2words/)) and
 [n2words-rs](https://github.com/forzagreen/n2words-rs) ([crates.io](https://crates.io/crates/n2words) ·
-[docs.rs](https://docs.rs/n2words)). See [Python](#python) and [Rust](#rust).
+[docs.rs](https://docs.rs/n2words)). The ports aim for the same languages and words, but new languages
+and corrections land here first, so a port can be behind. See [Python](#python) and [Rust](#rust).
 
 ## Why n2words?
 
@@ -255,8 +256,8 @@ Requires BigInt support (cannot be polyfilled).
 
 ## Python
 
-[n2words-py](https://github.com/forzagreen/n2words-py) brings 51 of these languages and the same
-words to Python, fully typed and with keyword arguments for the options:
+[n2words-py](https://github.com/forzagreen/n2words-py) brings n2words to Python, fully typed and
+with keyword arguments for the options:
 
 ```bash
 pip install n2words
@@ -269,13 +270,13 @@ to_cardinal(42)        # 'forty-two'
 to_cardinal(42, "es")  # 'cuarenta y dos'
 ```
 
-It ships a CLI too: `uvx n2words 42 --lang es`.
+It ships a CLI too: `uvx n2words 42 --lang es`. See the
+[languages it supports](https://github.com/forzagreen/n2words-py/blob/main/LANGUAGES.md).
 
 ## Rust
 
-[n2words-rs](https://github.com/forzagreen/n2words-rs) brings 50 of these languages, the same
-words and the same contracts to Rust, with typed per-language option structs and `Result`
-instead of exceptions:
+[n2words-rs](https://github.com/forzagreen/n2words-rs) brings n2words and its contracts to Rust,
+with typed per-language option structs and `Result` instead of exceptions:
 
 ```bash
 cargo add n2words
@@ -288,7 +289,8 @@ assert_eq!(en::to_cardinal(42)?, "forty-two");
 assert_eq!(es::to_cardinal(42)?, "cuarenta y dos");
 ```
 
-It ships a CLI too: `cargo install n2words`.
+It ships a CLI too: `cargo install n2words`. See the
+[languages it supports](https://github.com/forzagreen/n2words-rs/blob/main/LANGUAGES.md).
 
 ## Performance
 
