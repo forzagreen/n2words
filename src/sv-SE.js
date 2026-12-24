@@ -53,8 +53,9 @@ export const currencyMax = western(SCALES.length)
 // Ordinal Vocabulary
 // ============================================================================
 
-// Swedish ordinals: 1st-2nd use -a (första, andra), then -de suffix
-// Numbers ending in 1, 2 (except 11, 12) use special forms
+// The ordinals 1-12 have their own forms. A longer number ends in one of
+// them when its last digit is not zero ("tjugo-första"); the other endings
+// (-de, -nde, -te) are added in integerToOrdinal.
 /** @type {Record<number, string>} */
 const ORDINAL_ONES = {
   1: 'första',
@@ -220,7 +221,7 @@ function buildLargeNumberWords(n, plural) {
       }
       else {
         // Segment with scale word. An ordinal keeps the singular stem only when
-        // the scale word ends the number ("två miljonde"); before more words it
+        // the scale word ends the number ("två miljonte"); before more words it
         // is still a cardinal count ("två miljoner fem hundra tusende").
         const isLastWord = segments.slice(i + 1).every(s => s === 0)
         const scaleWord = segment > 1 && (plural || !isLastWord) ? SCALES_PLURAL[scaleIndex - 1] : SCALES[scaleIndex - 1]
