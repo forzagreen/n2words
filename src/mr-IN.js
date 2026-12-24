@@ -8,6 +8,7 @@
  * - Devanagari script
  * - 3-2-2 grouping pattern (last 3 digits, then groups of 2)
  * - Complete word forms for 0-99
+ * - 100 is शंभर; other hundreds add -शे to the digit: एकशे एक (101), दोनशे (200)
  * - Per-digit decimal reading
  */
 
@@ -26,7 +27,8 @@ import { mr as CURRENCY_VOCAB, assertCurrencyExponent } from './utils/currency-v
 const ZERO = 'शून्य'
 const NEGATIVE = 'उणे'
 const DECIMAL_SEP = 'दशांश'
-const HUNDRED = 'शंभर'
+const HUNDRED = 'शंभर' // exactly 100; every other hundred takes the suffix
+const HUNDRED_SUFFIX = 'शे'
 
 // ============================================================================
 // Ordinal Vocabulary
@@ -73,14 +75,12 @@ export const currencyMax = indian(SCALE_WORDS.length)
 function buildSegment(n) {
   if (n === 0) return ''
   if (n < 100) return BELOW_HUNDRED[n]
+  if (n === 100) return HUNDRED
 
-  const hundreds = Math.trunc(n / 100)
+  const hundredWord = BELOW_HUNDRED[Math.trunc(n / 100)] + HUNDRED_SUFFIX
   const remainder = n % 100
 
-  if (remainder === 0) {
-    return BELOW_HUNDRED[hundreds] + ' ' + HUNDRED
-  }
-  return BELOW_HUNDRED[hundreds] + ' ' + HUNDRED + ' ' + BELOW_HUNDRED[remainder]
+  return remainder === 0 ? hundredWord : hundredWord + ' ' + BELOW_HUNDRED[remainder]
 }
 
 // ============================================================================
