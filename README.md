@@ -7,15 +7,16 @@
 [![npm downloads](https://img.shields.io/npm/dw/n2words)](https://npmjs.com/package/n2words)
 [![jsDelivr](https://img.shields.io/jsdelivr/npm/hm/n2words)](https://www.jsdelivr.com/package/npm/n2words)
 
-**Numbers to words. 51 languages, 74 regional variants. Zero dependencies.**
+**Numbers to words. 52 languages, 75 regional variants. Zero dependencies.**
 
 **[Try it live →](https://forzagreen.github.io/n2words/)** — an interactive demo
 running this library in your browser.
 
-**Using Python or Rust?** The same languages and the same words come as
+**Using Python or Rust?** This library is ported as
 [n2words-py](https://github.com/forzagreen/n2words-py) ([PyPI](https://pypi.org/project/n2words/)) and
 [n2words-rs](https://github.com/forzagreen/n2words-rs) ([crates.io](https://crates.io/crates/n2words) ·
-[docs.rs](https://docs.rs/n2words)). See [Python](#python) and [Rust](#rust).
+[docs.rs](https://docs.rs/n2words)). The ports aim for the same languages and words, but new languages
+and corrections land here first, so a port can be behind. See [Python](#python) and [Rust](#rust).
 
 ## Why n2words?
 
@@ -23,7 +24,7 @@ running this library in your browser.
 - **Tree-Shakeable** — Import only what you need. Unused exports are eliminated by modern bundlers.
 - **Tiny Bundles** — ~2.5-3.5 KB gzipped per language with all three forms, less per form. No bloat.
 - **Multiple Forms** — Cardinal ("forty-two"), ordinal ("forty-second"), and currency ("forty-two dollars")
-- **51 Languages, 74 Regional Variants** — European, Asian, Middle Eastern, African, and more — most importable via a single bare-tag code (`n2words/de`), no region required
+- **52 Languages, 75 Regional Variants** — European, Asian, Middle Eastern, African, and more — most importable via a single bare-tag code (`n2words/de`), no region required
 - **Zero Dependencies** — Works everywhere: Node.js, browsers, Deno, Bun
 - **BigInt Support** — Accepts `bigint` (and numeric-string) input, so large values keep full precision
 - **Type-Safe** — Full TypeScript support with generated `.d.ts` declarations
@@ -255,8 +256,8 @@ Requires BigInt support (cannot be polyfilled).
 
 ## Python
 
-[n2words-py](https://github.com/forzagreen/n2words-py) brings all of these languages and the same
-words to Python, fully typed and with keyword arguments for the options:
+[n2words-py](https://github.com/forzagreen/n2words-py) brings n2words to Python, fully typed and
+with keyword arguments for the options:
 
 ```bash
 pip install n2words
@@ -269,13 +270,13 @@ to_cardinal(42)        # 'forty-two'
 to_cardinal(42, "es")  # 'cuarenta y dos'
 ```
 
-It ships a CLI too: `uvx n2words 42 --lang es`.
+It ships a CLI too: `uvx n2words 42 --lang es`. See the
+[languages it supports](https://github.com/forzagreen/n2words-py/blob/main/LANGUAGES.md).
 
 ## Rust
 
-[n2words-rs](https://github.com/forzagreen/n2words-rs) brings 50 of these languages, the same
-words and the same contracts to Rust, with typed per-language option structs and `Result`
-instead of exceptions:
+[n2words-rs](https://github.com/forzagreen/n2words-rs) brings n2words and its contracts to Rust,
+with typed per-language option structs and `Result` instead of exceptions:
 
 ```bash
 cargo add n2words
@@ -288,7 +289,8 @@ assert_eq!(en::to_cardinal(42)?, "forty-two");
 assert_eq!(es::to_cardinal(42)?, "cuarenta y dos");
 ```
 
-It ships a CLI too: `cargo install n2words`.
+It ships a CLI too: `cargo install n2words`. See the
+[languages it supports](https://github.com/forzagreen/n2words-rs/blob/main/LANGUAGES.md).
 
 ## Performance
 

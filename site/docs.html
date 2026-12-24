@@ -56,13 +56,19 @@ catch { /* private mode, blocked storage: fall back to the system theme */ }
     <p>Zero dependencies. Node.js 22+, or any browser with BigInt support.</p>
     <p>
       For Python, <a href="https://github.com/forzagreen/n2words-py">n2words-py</a> is the
-      port of this library — same languages and words — installed with
+      port of this library, installed with
       <code>pip install n2words</code> (<a href="https://pypi.org/project/n2words/">PyPI</a>).
     </p>
     <p>
       For Rust, <a href="https://github.com/forzagreen/n2words-rs">n2words-rs</a> is the
-      port of this library — same languages and words — installed with
+      port of this library, installed with
       <code>cargo add n2words</code> (<a href="https://docs.rs/n2words">docs.rs</a>).
+    </p>
+    <p>
+      The ports aim for the same languages and words, but new languages and corrections
+      land in this library first, so a port can be behind. Each lists what it supports:
+      <a href="https://github.com/forzagreen/n2words-py/blob/main/LANGUAGES.md">Python</a>,
+      <a href="https://github.com/forzagreen/n2words-rs/blob/main/LANGUAGES.md">Rust</a>.
     </p>
 
     <h2 id="cli">Command line</h2>
@@ -147,7 +153,7 @@ toCurrency(42.50)    <span class="cm">// 'forty-two dollars and fifty cents'</sp
 
     <h2>When does the region matter?</h2>
     <p>
-      Less often than 74 variants suggests. A region changes two independent
+      Less often than 75 variants suggests. A region changes two independent
       things, and usually only the second: which <em>words</em> the numbers get,
       and which <em>currency</em> the amount defaults to. English has 16 regions
       but only four spellings —
