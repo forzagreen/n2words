@@ -411,6 +411,13 @@ export const az = {
   AZN: { major: ['manat'], minor: ['qəpik'] },
 }
 
+// Kazakhstani Tenge/Tiyn — both invariable (nouns stay singular after a
+// number in Kazakh).
+/** @satisfies {Record<string, CurrencyWordForms>} */
+export const kk = {
+  KZT: { major: ['теңге'], minor: ['тиын'] },
+}
+
 // Greek Euro/Λεπτό: euro is indeclinable (same singular/plural form used at
 // both indices); lepto uses [singular, plural] — el's own toCurrency
 // selects the index.
@@ -591,6 +598,7 @@ export function assertCurrencyExponent(cents, currencyCode) {
  * @typedef {keyof typeof it} ItCurrency
  * @typedef {keyof typeof ja} JaCurrency
  * @typedef {keyof typeof ka} KaCurrency
+ * @typedef {keyof typeof kk} KkCurrency
  * @typedef {keyof typeof kn} KnCurrency
  * @typedef {keyof typeof ko} KoCurrency
  * @typedef {keyof typeof lt} LtCurrency
