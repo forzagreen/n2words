@@ -50,7 +50,7 @@ const ORDINAL_TEENS = ['dešimtas', 'vienuoliktas', 'dvyliktas', 'tryliktas', 'k
 const ORDINAL_TENS = ['', '', 'dvidešimtas', 'trisdešimtas', 'keturiasdešimtas', 'penkiasdešimtas', 'šešiasdešimtas', 'septyniasdešimtas', 'aštuoniasdešimtas', 'devyniasdešimtas']
 
 // Ordinal hundreds
-const ORDINAL_HUNDREDS = ['', 'šimtasis', 'dviejų šimtasis', 'trijų šimtasis', 'keturių šimtasis', 'penkių šimtasis', 'šešių šimtasis', 'septynių šimtasis', 'aštuonių šimtasis', 'devynių šimtasis']
+const ORDINAL_HUNDREDS = ['', 'šimtasis', 'du šimtasis', 'trys šimtasis', 'keturi šimtasis', 'penki šimtasis', 'šeši šimtasis', 'septyni šimtasis', 'aštuoni šimtasis', 'devyni šimtasis']
 
 // Scale ordinals
 const ORDINAL_SCALES = ['tūkstantasis', 'milijonasis', 'milijardasis', 'trilijonasis']
@@ -408,9 +408,8 @@ function integerToOrdinal(n) {
       if (thousands === 1) {
         return ORDINAL_SCALES[0]
       }
-      // For 2000+, include cardinal scale word before ordinal
-      const scaleWord = pluralize(thousands, SCALE_FORMS[0])
-      return buildSegment(thousands) + ' ' + scaleWord + ' ' + ORDINAL_SCALES[0]
+      // Only the last word is ordinal, so it replaces "tūkstančiai"
+      return buildSegment(thousands) + ' ' + ORDINAL_SCALES[0]
     }
 
     const scaleWord = pluralize(thousands, SCALE_FORMS[0])
@@ -472,10 +471,8 @@ function buildLargeOrdinal(n) {
             parts.push(ORDINAL_SCALES[scaleIndex - 1])
           }
           else {
-            // For 2+, include cardinal scale word before ordinal
-            const scaleForms = SCALE_FORMS[scaleIndex - 1]
-            const cardinalScaleWord = pluralize(segment, scaleForms)
-            parts.push(buildSegment(segment) + ' ' + cardinalScaleWord + ' ' + ORDINAL_SCALES[scaleIndex - 1])
+            // Only the last word is ordinal, so it replaces "milijonai"
+            parts.push(buildSegment(segment) + ' ' + ORDINAL_SCALES[scaleIndex - 1])
           }
         }
         else {

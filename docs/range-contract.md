@@ -72,7 +72,9 @@ scale table:
 
 - **well-formed** across the range;
 - **injective** across the range — distinct magnitudes must spell distinctly, so a
-  gap / drop / clamp (which collapses magnitude) is caught generically;
+  gap / drop / clamp (which collapses magnitude) is caught generically; so must
+  1 to 1000, and thousands and millions whose count and rest are easy to confuse
+  (11,000 and 10,001);
 - **boundary** (finite max only) — `max` throws `RangeError`, `max - 1` is
   well-formed, pinning the exact ceiling in both directions.
 

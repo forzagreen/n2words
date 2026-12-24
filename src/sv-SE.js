@@ -53,8 +53,9 @@ export const currencyMax = western(SCALES.length)
 // Ordinal Vocabulary
 // ============================================================================
 
-// Swedish ordinals: 1st-2nd use -a (första, andra), then -de suffix
-// Numbers ending in 1, 2 (except 11, 12) use special forms
+// The ordinals 1-12 have their own forms. A longer number ends in one of
+// them when its last digit is not zero ("tjugo-första"); the other endings
+// (-de, -nde, -te) are added in integerToOrdinal.
 /** @type {Record<number, string>} */
 const ORDINAL_ONES = {
   1: 'första',
@@ -220,7 +221,7 @@ function buildLargeNumberWords(n, plural) {
       }
       else {
         // Segment with scale word. An ordinal keeps the singular stem only when
-        // the scale word ends the number ("två miljonde"); before more words it
+        // the scale word ends the number ("två miljonte"); before more words it
         // is still a cardinal count ("två miljoner fem hundra tusende").
         const isLastWord = segments.slice(i + 1).every(s => s === 0)
         const scaleWord = segment > 1 && (plural || !isLastWord) ? SCALES_PLURAL[scaleIndex - 1] : SCALES[scaleIndex - 1]
@@ -348,8 +349,10 @@ function toCardinal(value) {
 /**
  * Converts a non-negative integer to Swedish ordinal words.
  *
- * Swedish ordinals: första (1st), andra (2nd), tredje (3rd), etc.
- * Most use cardinal + de suffix, with special forms 1-12.
+ * Only the last element takes the ordinal form: 1-12 and compound ones use
+ * their own form ("tjugo-första"), teens and exact tens end in -de/-nde
+ * ("trettonde", "tjugonde"), hundreds and thousands add -de ("hundrade",
+ * "tusende"), and scale words end in -te ("en miljonte").
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Swedish ordinal words
  */
@@ -359,15 +362,36 @@ function integerToOrdinal(n) {
     return ORDINAL_ONES[Number(n)]
   }
 
-  // For numbers > 12, add -de suffix to cardinal
-  // But need to handle endings in 1, 2 specially
-  // The suffix goes on the singular stem ("två miljonde"), so the last scale
-  // word stays singular
+  // The suffix goes on the singular stem ("två miljonte"), so the last scale
+  // word stays singular.
   const cardinal = integerToWords(n, false)
+  const lastTwo = Number(n % 100n)
+  const ones = lastTwo % 10
 
-  // Numbers ending in ett -> första pattern not used for compound
-  // Swedish ordinals mostly add -de for >12
-  return cardinal + 'de'
+  if (lastTwo >= 13 && lastTwo <= 19) {
+    return cardinal + 'de'
+  }
+
+  if (lastTwo >= 20) {
+    if (ones === 0) {
+      return cardinal + 'nde'
+    }
+    // Compound numbers end in the ordinal of their last digit ("tjugo-första").
+    return cardinal.slice(0, -ONES[ones].length) + ORDINAL_ONES[ones]
+  }
+
+  if (lastTwo > 0) {
+    const tail = lastTwo < 10 ? ONES[lastTwo] : TEENS[lastTwo - 10]
+    return cardinal.slice(0, -tail.length) + ORDINAL_ONES[lastTwo]
+  }
+
+  // Exact hundreds and thousands end in -de ("två hundrade", "tusende").
+  if (n % 1_000_000n !== 0n) {
+    return cardinal + 'de'
+  }
+
+  // Millions and above end in -te ("en miljardte").
+  return cardinal + 'te'
 }
 
 /**
@@ -379,7 +403,7 @@ function integerToOrdinal(n) {
  * @example
  * toOrdinal(1)    // 'första'
  * toOrdinal(2)    // 'andra'
- * toOrdinal(21)   // 'tjugo-ettde'
+ * toOrdinal(21)   // 'tjugo-första'
  */
 function toOrdinal(value) {
   const integerPart = parseOrdinalValue(value)

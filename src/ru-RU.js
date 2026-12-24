@@ -80,8 +80,11 @@ const ORDINAL_SCALES = [
   'нониллионный',
 ]
 
-// Prefixes for compound ordinal thousands (двух-, трёх-, etc. + тысячный)
-const THOUSAND_PREFIXES = ['', '', 'двух', 'трёх', 'четырёх', 'пяти', 'шести', 'семи', 'восьми', 'девяти']
+// The count of an ordinal scale word is joined to it: "двухтысячный", "двадцатиоднотысячный" (CLDR)
+const PREFIX_ONES = ['', 'одно', 'двух', 'трёх', 'четырёх', 'пяти', 'шести', 'семи', 'восьми', 'девяти']
+const PREFIX_TEENS = ['десяти', 'одиннадцати', 'двенадцати', 'тринадцати', 'четырнадцати', 'пятнадцати', 'шестнадцати', 'семнадцати', 'восемнадцати', 'девятнадцати']
+const PREFIX_TENS = ['', '', 'двадцати', 'тридцати', 'сорока', 'пятидесяти', 'шестидесяти', 'семидесяти', 'восьмидесяти', 'девяносто']
+const PREFIX_HUNDREDS = ['', 'сто', 'двухсот', 'трёхсот', 'четырёхсот', 'пятисот', 'шестисот', 'семисот', 'восьмисот', 'девятисот']
 
 // ============================================================================
 // Segment Building
@@ -371,6 +374,23 @@ function buildOrdinalTensOnes(n) {
 }
 
 /**
+ * Builds the one-word ordinal of a scale word and its count: "двухтысячный", "двадцатиоднотысячный".
+ * @param {number} count - How many thousands, millions... (1-999)
+ * @param {number} scaleIndex - Scale position (1 = thousands, 2 = millions, ...)
+ * @returns {string} Ordinal word
+ */
+function buildScaleOrdinal(count, scaleIndex) {
+  const scale = ORDINAL_SCALES[scaleIndex - 1]
+  if (count === 1) return scale
+
+  const tensOnes = count % 100
+  const prefix = tensOnes >= 10 && tensOnes < 20
+    ? PREFIX_TEENS[tensOnes - 10]
+    : PREFIX_TENS[Math.trunc(tensOnes / 10)] + PREFIX_ONES[tensOnes % 10]
+  return PREFIX_HUNDREDS[Math.trunc(count / 100)] + prefix + scale
+}
+
+/**
  * Converts a positive integer to Russian ordinal words (masculine nominative).
  *
  * In Russian ordinals, only the LAST component becomes ordinal.
@@ -405,15 +425,7 @@ function integerToOrdinal(n) {
     const remainder = Number(n % 1000n)
 
     if (remainder === 0) {
-      // Exact thousands: тысячный, двухтысячный, etc.
-      if (thousands === 1) {
-        return ORDINAL_SCALES[0] // тысячный
-      }
-      if (thousands < 10) {
-        return THOUSAND_PREFIXES[thousands] + ORDINAL_SCALES[0]
-      }
-      // For larger thousands, use cardinal + тысячный
-      return buildSegmentFem(thousands) + ' ' + ORDINAL_SCALES[0]
+      return buildScaleOrdinal(thousands, 1)
     }
 
     // Has remainder: cardinal thousands + ordinal remainder
@@ -479,15 +491,7 @@ function buildLargeOrdinal(n) {
         // Has scale word
         if (isLastNonZero) {
           // This scale position is the final ordinal
-          if (segment === 1) {
-            parts.push(ORDINAL_SCALES[scaleIndex - 1])
-          }
-          else {
-            // Use cardinal segment + ordinal scale
-            const isFeminine = scaleIndex === 1 // thousands are feminine
-            const segmentWord = isFeminine ? buildSegmentFem(segment) : buildSegmentMasc(segment)
-            parts.push(segmentWord + ' ' + ORDINAL_SCALES[scaleIndex - 1])
-          }
+          parts.push(buildScaleOrdinal(segment, scaleIndex))
         }
         else {
           // Not the final segment: use cardinal
