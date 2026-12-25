@@ -6,7 +6,8 @@
  * Key features:
  * - Inverted tens-ones order: "einundzwanzig" (one-and-twenty) for 21-99
  * - Compound words without spaces below million level
- * - Three forms of 1: "eins" (standalone), "ein" (before hundert/tausend), "eine" (before Million+)
+ * - Three forms of 1: "eins" (standalone), "ein" (before hundert/tausend),
+ *   "eine" (before a Million+ scale noun, whenever the multiplier ends in 1)
  * - Scale pluralization: Million → Millionen, Milliarde → Milliarden
  * - Spaces only around million+ scale words
  * - BigInt modulo for efficient segment extraction
@@ -161,6 +162,19 @@ function buildSegmentForThousand(n) {
   return result
 }
 
+/**
+ * Builds the multiplier that precedes a Million+ scale noun. Million,
+ * Milliarde, Billion ... are feminine nouns, so a multiplier ending in "eins"
+ * takes the inflected "eine" whether or not it is 1 itself: "eine Million",
+ * "zweihunderteine Millionen", "einhunderteine Milliarden".
+ * @param {number} n - Number 1-999
+ * @returns {string} German words for the multiplier
+ */
+function buildScaleMultiplier(n) {
+  const words = buildSegment(n)
+  return words.endsWith('eins') ? words.slice(0, -1) + 'e' : words
+}
+
 // ============================================================================
 // Conversion Functions
 // ============================================================================
@@ -240,13 +254,7 @@ function buildLargeNumberWords(n) {
       }
       else {
         // Million+ : space around scale word
-        let segWords
-        if (segment === 1) {
-          segWords = 'eine' // "eine Million"
-        }
-        else {
-          segWords = buildSegment(segment)
-        }
+        const segWords = buildScaleMultiplier(segment)
         const scaleWord = segment === 1 ? SCALES[scaleIndex - 1] : SCALES_PLURAL[scaleIndex - 1]
         parts.push({ words: segWords, isScale: false, scaleLevel: scaleIndex })
         parts.push({ words: scaleWord, isScale: true, scaleLevel: scaleIndex })
@@ -519,13 +527,7 @@ function buildLargeOrdinal(n) {
       }
       else {
         // Million+
-        let segWords
-        if (segment === 1) {
-          segWords = 'eine'
-        }
-        else {
-          segWords = buildSegment(segment)
-        }
+        const segWords = buildScaleMultiplier(segment)
         const scaleWord = segment === 1 ? SCALES[scaleIndex - 1] : SCALES_PLURAL[scaleIndex - 1]
         parts.push({ words: segWords, isScale: false, scaleLevel: scaleIndex })
         parts.push({ words: scaleWord, isScale: true, scaleLevel: scaleIndex })
