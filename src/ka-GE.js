@@ -12,6 +12,7 @@
  * - The number before a scale word keeps its ending: ორი ათასი (2000)
  * - A hundred or scale word drops its final ი when more follows: ორი ათას ათი (2010)
  * - Short scale for large numbers (მილიონი, მილიარდი, ტრილიონი)
+ * - An ordinal puts მე-…-ე on its last part only: ათას ორას ოცდამეხუთე (1225th)
  */
 
 import { parseCardinalValue } from './utils/parse-cardinal.js'
@@ -58,11 +59,11 @@ const ZERO = 'ნული'
 const NEGATIVE = 'მინუს'
 const DECIMAL_SEP = 'მთელი'
 
-// Ordinal suffix (Georgian adds -ე to form ordinals)
+// Ordinals wrap a stem in მე-…-ე. Only 1 on its own has a word apart; inside a
+// larger number it is regular: ოცდამეერთე (21st).
+const ORDINAL_PREFIX = 'მე'
 const ORDINAL_SUFFIX = 'ე'
-
-// Ordinal forms for 1-9 (these are special)
-const ORDINAL_ONES = ['', 'პირველი', 'მეორე', 'მესამე', 'მეოთხე', 'მეხუთე', 'მეექვსე', 'მეშვიდე', 'მერვე', 'მეცხრე']
+const ORDINAL_FIRST = 'პირველი'
 
 // ============================================================================
 // Segment Building
@@ -287,31 +288,76 @@ function toCardinal(value) {
 // ============================================================================
 
 /**
+ * Wraps one number word in the ordinal affixes, dropping its final vowel.
+ * @param {string} word - Cardinal word
+ * @returns {string} Georgian ordinal word
+ */
+function wrapOrdinal(word) {
+  return ORDINAL_PREFIX + word.slice(0, -1) + ORDINAL_SUFFIX
+}
+
+/**
+ * Builds the ordinal for the units group, 1-999. The affixes go on the last
+ * part, after any hundred and after და: ას ოცდამეხუთე (125th).
+ * @param {number} n - Number 1-999
+ * @returns {string} Georgian ordinal words
+ */
+function buildSegmentOrdinal(n) {
+  const tens = n % 100
+  if (tens === 0) return wrapOrdinal(buildSegment(n))
+
+  const hundreds = n > 100 ? buildSegment(n - tens).slice(0, -1) + ' ' : ''
+  const units = tens % 20
+
+  if (tens < 20 || units === 0) return hundreds + wrapOrdinal(buildTens(tens))
+  return hundreds + VIGESIMAL_DA[Math.trunc(tens / 20)] + wrapOrdinal(buildTens(units))
+}
+
+/**
+ * Builds the ordinal for a round thousand, million and so on. The multiplier
+ * and the scale word make one word, with the affixes around both. Before ათასი
+ * the multiplier keeps its ending, მეორიათასე (2000th); before მილიონი and up
+ * it is a bare stem, მეექვსმილიონე (6,000,000th).
+ * @param {number} multiplier - Number 1-999
+ * @param {number} scaleIndex - Index in SCALES, where 1 is thousand
+ * @returns {string} Georgian ordinal word
+ */
+function buildScaleOrdinal(multiplier, scaleIndex) {
+  const scaleWord = scaleIndex === 1 ? THOUSAND : SCALES[scaleIndex]
+  if (multiplier === 1) return wrapOrdinal(scaleWord)
+
+  let joined = buildSegment(multiplier).replaceAll(' ', '')
+  if (scaleIndex > 1 && joined.endsWith('ი')) joined = joined.slice(0, -1)
+
+  return wrapOrdinal(joined + scaleWord)
+}
+
+/**
  * Converts a non-negative integer to Georgian ordinal words.
- * Georgian ordinals are formed by:
- * - 1-9: special forms (პირველი, მეორე, მესამე, etc.)
- * - 10+: მე- prefix + cardinal + -ე suffix
+ *
+ * The lowest group of three digits that isn't zero takes the ordinal form, and
+ * everything above it stays cardinal.
  * @param {bigint} n - Non-negative integer to convert
  * @returns {string} Georgian ordinal words
  */
 function integerToOrdinal(n) {
   if (n === 0n) return ''
-  if (n <= 9n) return ORDINAL_ONES[Number(n)]
+  if (n === 1n) return ORDINAL_FIRST
 
-  // For 10+, use მე- + cardinal stem + -ე
-  const cardinal = integerToWords(n)
-
-  // Remove final vowel and add -ე suffix
-  const lastChar = cardinal.slice(-1)
-  let stem
-  if (lastChar === 'ი' || lastChar === 'ა') {
-    stem = cardinal.slice(0, -1)
-  }
-  else {
-    stem = cardinal
+  let scaleIndex = 0
+  let groups = n
+  while (groups % 1000n === 0n) {
+    groups /= 1000n
+    scaleIndex++
   }
 
-  return 'მე' + stem + ORDINAL_SUFFIX
+  const last = Number(groups % 1000n)
+  const ordinal = scaleIndex === 0 ? buildSegmentOrdinal(last) : buildScaleOrdinal(last, scaleIndex)
+  if (groups < 1000n) return ordinal
+
+  // What comes before ends in a scale word, which drops its final ი here
+  const before = (groups - BigInt(last)) * 1000n ** BigInt(scaleIndex)
+  return integerToWords(before).slice(0, -1) + ' ' + ordinal
 }
 
 /**
@@ -323,7 +369,7 @@ function integerToOrdinal(n) {
  * @example
  * toOrdinal(1)   // 'პირველი'
  * toOrdinal(10)  // 'მეათე'
- * toOrdinal(21)  // 'მეოცდაერთე'
+ * toOrdinal(21)  // 'ოცდამეერთე'
  */
 function toOrdinal(value) {
   const n = parseOrdinalValue(value)
