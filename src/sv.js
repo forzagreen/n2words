@@ -54,7 +54,7 @@ export const currencyDefaults = baseDefaultsWithoutCurrency
  * @returns {string} The amount in Swedish currency words
  * @throws {TypeError} If `currency` is omitted, or options are malformed
  * @example
- * toCurrency(42.50, { currency: 'SEK' }) // 'fyrtio-två kronor och femtio öre'
+ * toCurrency(42.50, { currency: 'SEK' }) // 'fyrtiotvå kronor och femtio öre'
  */
 function toCurrency(value, options) {
   // Run sv-SE's own options contract first so a malformed argument reports
