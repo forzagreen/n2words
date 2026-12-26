@@ -270,8 +270,8 @@ function integerToOrdinal(n) {
     return ORDINAL_SPECIAL[Number(n)]
   }
 
-  // For numbers > 10, get cardinal without spaces and add appropriate suffix
-  const cardinal = integerToWords(n).replace(/ /g, '')
+  // For numbers > 10, add the suffix to the last word of the cardinal
+  const cardinal = integerToWords(n)
   const suffix = getOrdinalSuffix(cardinal)
   // The suffix is -(I)ncI: its first vowel drops after a vowel-final word
   // (iki → ikinci, iyirmi → iyirminci), as in ORDINAL_SPECIAL's 2, 6 and 7
@@ -287,13 +287,13 @@ function integerToOrdinal(n) {
  * @example
  * toOrdinal(1)    // 'birinci'
  * toOrdinal(2)    // 'ikinci'
- * toOrdinal(21)   // 'iyirmibirinci'
+ * toOrdinal(21)   // 'iyirmi birinci'
  */
 function toOrdinal(value) {
   const integerPart = parseOrdinalValue(value)
   // Ordinal builds on the cardinal (integerToWords + suffix), so it shares the
-  // ceiling — past it the cardinal's trailing-space artifact would be hidden by
-  // the space-stripping and emit a silently-wrong ordinal.
+  // ceiling — past it the cardinal has a trailing-space artifact, and the suffix
+  // would be appended after it.
   checkMax(integerPart, ordinalMax)
   return integerToOrdinal(integerPart)
 }
