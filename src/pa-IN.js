@@ -37,8 +37,9 @@ const ORDINAL_SUFFIX = 'ਵਾਂ'
 // Special ordinals for first few numbers (1-6 have irregular forms)
 const ORDINAL_SPECIAL = ['', 'ਪਹਿਲਾ', 'ਦੂਜਾ', 'ਤੀਜਾ', 'ਚੌਥਾ', 'ਪੰਜਵਾਂ', 'ਛੇਵਾਂ']
 
-// Spellings checked against NCERT's Punjabi counting cards (1-50) and Punjabi
-// University's number table (https://www.learnpunjabi.org/cardinals.asp)
+// Spellings checked against NCERT's Punjabi counting cards (1-50), Punjabi
+// University's number table (https://www.learnpunjabi.org/cardinals.asp) and
+// CLDR's spell-out rules, which 85 follows
 const BELOW_HUNDRED = [
   ['ਸਿਫ਼ਰ', 'ਇੱਕ', 'ਦੋ', 'ਤਿੰਨ', 'ਚਾਰ', 'ਪੰਜ', 'ਛੇ', 'ਸੱਤ', 'ਅੱਠ', 'ਨੌਂ'],
   ['ਦਸ', 'ਗਿਆਰਾਂ', 'ਬਾਰਾਂ', 'ਤੇਰਾਂ', 'ਚੌਦਾਂ', 'ਪੰਦਰਾਂ', 'ਸੋਲਾਂ', 'ਸਤਾਰਾਂ', 'ਅਠਾਰਾਂ', 'ਉੱਨੀ'],
@@ -48,7 +49,7 @@ const BELOW_HUNDRED = [
   ['ਪੰਜਾਹ', 'ਇਕਵੰਜਾ', 'ਬਵੰਜਾ', 'ਤਰਵੰਜਾ', 'ਚੁਰੰਜਾ', 'ਪਚਵੰਜਾ', 'ਛਪੰਜਾ', 'ਸਤਵੰਜਾ', 'ਅਠਵੰਜਾ', 'ਉਣਾਹਠ'],
   ['ਸੱਠ', 'ਇਕਾਹਠ', 'ਬਾਹਠ', 'ਤ੍ਰੇਹਠ', 'ਚੌਂਹਠ', 'ਪੈਂਹਠ', 'ਛਿਆਹਠ', 'ਸਤਾਹਠ', 'ਅਠਾਹਠ', 'ਉਣ੍ਹੱਤਰ'],
   ['ਸੱਤਰ', 'ਇਕਹੱਤਰ', 'ਬਹੱਤਰ', 'ਤਿਹੱਤਰ', 'ਚੁਹੱਤਰ', 'ਪੰਝੱਤਰ', 'ਛਿਹੱਤਰ', 'ਸਤੱਤਰ', 'ਅਠੱਤਰ', 'ਉਨਾਸੀ'],
-  ['ਅੱਸੀ', 'ਇਕਾਸੀ', 'ਬਿਆਸੀ', 'ਤਰਿਆਸੀ', 'ਚੁਰਾਸੀ', 'ਪੰਜਾਸੀ', 'ਛਿਆਸੀ', 'ਸਤਾਸੀ', 'ਅਠਾਸੀ', 'ਉਣਾਨਵੇਂ'],
+  ['ਅੱਸੀ', 'ਇਕਾਸੀ', 'ਬਿਆਸੀ', 'ਤਰਿਆਸੀ', 'ਚੁਰਾਸੀ', 'ਪਚਾਸੀ', 'ਛਿਆਸੀ', 'ਸਤਾਸੀ', 'ਅਠਾਸੀ', 'ਉਣਾਨਵੇਂ'],
   ['ਨੱਬੇ', 'ਇਕਾਨਵੇਂ', 'ਬਾਨਵੇਂ', 'ਤਰਾਨਵੇਂ', 'ਚੁਰਾਨਵੇਂ', 'ਪਚਾਨਵੇਂ', 'ਛਿਆਨਵੇਂ', 'ਸਤਾਨਵੇਂ', 'ਅਠਾਨਵੇਂ', 'ਨੜ੍ਹਿੰਨਵੇਂ'],
 ].flat()
 
