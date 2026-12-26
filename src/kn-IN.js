@@ -10,6 +10,7 @@
  * - Complete word forms for 0-99
  * - Fused hundreds: ಇನ್ನೂರು (200), ಮುನ್ನೂರು (300), ನಾನೂರು (400)
  * - A hundred or thousand takes the genitive before a smaller number: ಸಾವಿರದ ಐನೂರ ಒಂದು
+ * - Ordinals end in -ನೇ, and a final -ು drops before it: ಹತ್ತು → ಹತ್ತನೇ (10th)
  * - Per-digit decimal reading
  */
 
@@ -33,11 +34,14 @@ const DECIMAL_SEP = 'ದಶಮಾಂಶ'
 // Ordinal Vocabulary
 // ============================================================================
 
-// Ordinal suffix
 const ORDINAL_SUFFIX = 'ನೇ'
 
-// Special ordinals for first few numbers
-const ORDINAL_SPECIAL = ['', 'ಮೊದಲನೇ', 'ಎರಡನೇ', 'ಮೂರನೇ', 'ನಾಲ್ಕನೇ', 'ಐದನೇ', 'ಆರನೇ']
+// 1 on its own. Inside a larger number it is regular: ಇಪ್ಪತ್ತೊಂದನೇ (21st)
+const ORDINAL_FIRST = 'ಮೊದಲನೇ'
+
+// Final vowel signs that change before the suffix
+const VOWEL_SIGN_U = '\u0CC1' // dropped: ಹತ್ತು → ಹತ್ತನೇ
+const VOWEL_SIGN_I = '\u0CBF' // takes a linking ಯ: ಕೋಟಿ → ಕೋಟಿಯನೇ
 
 const BELOW_HUNDRED = [
   ['ಸೊನ್ನೆ', 'ಒಂದು', 'ಎರಡು', 'ಮೂರು', 'ನಾಲ್ಕು', 'ಐದು', 'ಆರು', 'ಏಳು', 'ಎಂಟು', 'ಒಂಬತ್ತು'],
@@ -185,18 +189,16 @@ function toCardinal(value) {
 /**
  * Converts a positive integer to Kannada ordinal words.
  *
- * Kannada ordinals: First 6 are special, then add -ನೇ suffix.
+ * The suffix joins the last word of the cardinal, which loses a final -ು.
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Kannada ordinal words
  */
 function integerToOrdinal(n) {
-  // Special ordinals for 1-6
-  if (n >= 1n && n <= 6n) {
-    return ORDINAL_SPECIAL[Number(n)]
-  }
+  if (n === 1n) return ORDINAL_FIRST
 
-  // For 7 and above, add suffix to cardinal
   const cardinal = integerToWords(n)
+  if (cardinal.endsWith(VOWEL_SIGN_U)) return cardinal.slice(0, -1) + ORDINAL_SUFFIX
+  if (cardinal.endsWith(VOWEL_SIGN_I)) return cardinal + 'ಯ' + ORDINAL_SUFFIX
   return cardinal + ORDINAL_SUFFIX
 }
 
@@ -209,7 +211,7 @@ function integerToOrdinal(n) {
  * @example
  * toOrdinal(1)    // 'ಮೊದಲನೇ'
  * toOrdinal(2)    // 'ಎರಡನೇ'
- * toOrdinal(10)   // 'ಹತ್ತುನೇ'
+ * toOrdinal(10)   // 'ಹತ್ತನೇ'
  */
 function toOrdinal(value) {
   const integerPart = parseOrdinalValue(value)
