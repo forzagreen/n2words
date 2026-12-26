@@ -4,7 +4,7 @@
  * CLDR: sv-SE | Swedish as used in Sweden
  *
  * Key features:
- * - Hyphenation for tens-ones (tjugo-ett)
+ * - Tens and ones as one word (tjugoett)
  * - "och" after hundreds before small numbers
  * - Omit "ett" before hundra and tusen
  * - Use "en" (not "ett") before million+ scales
@@ -54,7 +54,7 @@ export const currencyMax = western(SCALES.length)
 // ============================================================================
 
 // The ordinals 1-12 have their own forms. A longer number ends in one of
-// them when its last digit is not zero ("tjugo-första"); the other endings
+// them when its last digit is not zero ("tjugoförsta"); the other endings
 // (-de, -nde, -te) are added in integerToOrdinal.
 /** @type {Record<number, string>} */
 const ORDINAL_ONES = {
@@ -103,14 +103,14 @@ function buildSegment(n) {
     }
   }
 
-  // Tens and ones with hyphenation
+  // Tens and ones, written as one word
   let tensOnesWord = ''
   if (tens === 1) {
     tensOnesWord = TEENS[ones]
   }
   else if (tens >= 2) {
     if (ones > 0) {
-      tensOnesWord = TENS[tens] + '-' + ONES[ones]
+      tensOnesWord = TENS[tens] + ONES[ones]
     }
     else {
       tensOnesWord = TENS[tens]
@@ -239,7 +239,7 @@ function buildLargeNumberWords(n, plural) {
         else {
           segmentWord = segmentResult.word
           // A longer count that ends in one also takes "en" before million+
-          // ("tjugo-en miljoner"); "tusen" keeps "ett" ("tjugo-ett tusen")
+          // ("tjugoen miljoner"); "tusen" keeps "ett" ("tjugoett tusen")
           if (scaleIndex > 1 && segment % 10 === 1 && segment % 100 !== 11) {
             segmentWord = segmentWord.slice(0, -ONES[1].length) + 'en'
           }
@@ -322,7 +322,7 @@ function decimalPartToWords(decimalPart) {
  * @throws {TypeError} If value is not a valid numeric type
  * @throws {Error} If value is not a valid number format
  * @example
- * toCardinal(42)       // 'fyrtio-två'
+ * toCardinal(42)       // 'fyrtiotvå'
  * toCardinal(101)      // 'hundra och ett'
  * toCardinal(1000000)  // 'en miljon'
  */
@@ -355,7 +355,7 @@ function toCardinal(value) {
  * Converts a non-negative integer to Swedish ordinal words.
  *
  * Only the last element takes the ordinal form: 1-12 and compound ones use
- * their own form ("tjugo-första"), teens and exact tens end in -de/-nde
+ * their own form ("tjugoförsta"), teens and exact tens end in -de/-nde
  * ("trettonde", "tjugonde"), hundreds and thousands add -de ("hundrade",
  * "tusende"), and scale words end in -te ("en miljonte").
  * @param {bigint} n - Positive integer to convert
@@ -381,7 +381,7 @@ function integerToOrdinal(n) {
     if (ones === 0) {
       return cardinal + 'nde'
     }
-    // Compound numbers end in the ordinal of their last digit ("tjugo-första").
+    // Compound numbers end in the ordinal of their last digit ("tjugoförsta").
     return cardinal.slice(0, -ONES[ones].length) + ORDINAL_ONES[ones]
   }
 
@@ -408,7 +408,7 @@ function integerToOrdinal(n) {
  * @example
  * toOrdinal(1)    // 'första'
  * toOrdinal(2)    // 'andra'
- * toOrdinal(21)   // 'tjugo-första'
+ * toOrdinal(21)   // 'tjugoförsta'
  */
 function toOrdinal(value) {
   const integerPart = parseOrdinalValue(value)
@@ -442,7 +442,7 @@ export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['
  * @throws {Error} If value is not a valid number format
  * @example
  * toCurrency(1)      // 'en krona'
- * toCurrency(42)     // 'fyrtio-två kronor'
+ * toCurrency(42)     // 'fyrtiotvå kronor'
  * toCurrency(1.50)   // 'en krona och femtio öre'
  */
 function toCurrency(value, options) {
