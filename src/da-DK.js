@@ -4,7 +4,7 @@
  * CLDR: da-DK | Danish as used in Denmark
  *
  * Key features:
- * - Vigesimal (base-20) tens naming: halvtreds (50), treds (60), etc.
+ * - Vigesimal (base-20) tens naming: halvtreds (50), tres (60), etc.
  * - Units-before-tens: "enogtyve" (21) = one-and-twenty
  * - Compound thousands: "ettusind", "firetusinde"
  * - "og" conjunction after hundreds and thousands
@@ -30,7 +30,7 @@ const ONES_VIGESIMAL = ['', 'en', 'to', 'tre', 'fire', 'fem', 'seks', 'syv', 'ot
 const TEENS = ['ti', 'elleve', 'tolv', 'tretten', 'fjorten', 'femten', 'seksten', 'sytten', 'atten', 'nitten']
 
 // Danish vigesimal tens (base-20 derived names)
-const TENS = ['', '', 'tyve', 'tredive', 'fyrre', 'halvtreds', 'treds', 'halvfjerds', 'firs', 'halvfems']
+const TENS = ['', '', 'tyve', 'tredive', 'fyrre', 'halvtreds', 'tres', 'halvfjerds', 'firs', 'halvfems']
 
 const HUNDRED = 'hundrede'
 const THOUSAND = 'tusind'
