@@ -34,11 +34,17 @@ const HUNDRED_SUFFIX = 'शे'
 // Ordinal Vocabulary
 // ============================================================================
 
-// Ordinal suffix (adds to cardinal for numbers >= 7)
-const ORDINAL_SUFFIX = 'वा'
+// 1st to 9th, which don't follow the rule for larger numbers
+const ORDINALS_BELOW_TEN = ['', 'पहिला', 'दुसरा', 'तिसरा', 'चौथा', 'पाचवा', 'सहावा', 'सातवा', 'आठवा', 'नववा']
 
-// Special ordinals for first few numbers (1-6 have irregular forms)
-const ORDINAL_SPECIAL = ['', 'पहिला', 'दुसरा', 'तिसरा', 'चौथा', 'पाचवा', 'सहावा']
+// Every other ordinal: the cardinal plus this, joined by a long ā when the
+// cardinal ends in a consonant
+const ORDINAL_SUFFIX = 'वा'
+const VOWEL_SIGN_AA = '\u093E'
+
+const ENDS_IN_VOWEL_SIGN = /[\u093E-\u094C]$/
+const VOWEL_SIGN_I = '\u093F'
+const VOWEL_SIGN_II = '\u0940'
 
 // Spelled as in Appendix 5 of the Government of Maharashtra's decision of
 // 10 November 2022 on standard written Marathi
@@ -183,19 +189,25 @@ function toCardinal(value) {
 /**
  * Converts a positive integer to Marathi ordinal words.
  *
- * Marathi ordinals: First 6 are irregular, then add -वा suffix.
+ * The suffix goes on the last word: -वा after a vowel, -ावा after a consonant,
+ * which also shortens a long ī before that consonant (वीस -> विसावा). A final
+ * नऊ becomes नववा at any size.
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Marathi ordinal words
  */
 function integerToOrdinal(n) {
-  // Special ordinals for 1-6
-  if (n >= 1n && n <= 6n) {
-    return ORDINAL_SPECIAL[Number(n)]
-  }
+  if (n < 10n) return ORDINALS_BELOW_TEN[Number(n)]
 
-  // For 7 and above, add suffix to cardinal
   const cardinal = integerToWords(n)
-  return cardinal + ORDINAL_SUFFIX
+  if (n % 100n === 9n) {
+    return cardinal.slice(0, -BELOW_HUNDRED[9].length) + ORDINALS_BELOW_TEN[9]
+  }
+  if (ENDS_IN_VOWEL_SIGN.test(cardinal)) return cardinal + ORDINAL_SUFFIX
+
+  const stem = cardinal.at(-2) === VOWEL_SIGN_II
+    ? cardinal.slice(0, -2) + VOWEL_SIGN_I + cardinal.slice(-1)
+    : cardinal
+  return stem + VOWEL_SIGN_AA + ORDINAL_SUFFIX
 }
 
 /**
@@ -209,6 +221,7 @@ function integerToOrdinal(n) {
  * toOrdinal(2)    // 'दुसरा'
  * toOrdinal(3)    // 'तिसरा'
  * toOrdinal(10)   // 'दहावा'
+ * toOrdinal(20)   // 'विसावा'
  */
 function toOrdinal(value) {
   const integerPart = parseOrdinalValue(value)
