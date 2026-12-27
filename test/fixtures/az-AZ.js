@@ -131,17 +131,17 @@ export const ordinal = [
   [10, 'onuncu'],
 
   // Teens (vowel harmony)
-  [11, 'onbirinci'],
-  [12, 'onikinci'],
-  [15, 'onbeşinci'],
-  [16, 'onaltıncı'],
-  [17, 'onyeddinci'],
-  [19, 'ondoqquzuncu'],
+  [11, 'on birinci'],
+  [12, 'on ikinci'],
+  [15, 'on beşinci'],
+  [16, 'on altıncı'],
+  [17, 'on yeddinci'],
+  [19, 'on doqquzuncu'],
 
   // Tens
   [20, 'iyirminci'],
-  [21, 'iyirmibirinci'],
-  [22, 'iyirmiikinci'],
+  [21, 'iyirmi birinci'],
+  [22, 'iyirmi ikinci'],
   [30, 'otuzuncu'],
   [40, 'qırxıncı'],
   [50, 'əllinci'],
@@ -152,13 +152,13 @@ export const ordinal = [
 
   // Hundreds
   [100, 'yüzüncü'],
-  [101, 'yüzbirinci'],
-  [200, 'ikiyüzüncü'],
+  [101, 'yüz birinci'],
+  [200, 'iki yüzüncü'],
 
   // Thousands
   [1000, 'mininci'],
-  [1001, 'minbirinci'],
-  [1002, 'minikinci'],
+  [1001, 'min birinci'],
+  [1002, 'min ikinci'],
 ]
 
 /**
