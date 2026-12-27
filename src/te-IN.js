@@ -34,11 +34,18 @@ const DECIMAL_SEP = 'పాయింట్'
 // Ordinal Vocabulary
 // ============================================================================
 
-// Ordinal suffix (adds to cardinal for numbers >= 7)
+// 1st on its own. Inside a larger number it is regular: 21st is "ఇరవై ఒకటవ"
+const ORDINAL_FIRST = 'మొదటి'
+
+// Every other ordinal: the cardinal, less its final vowel sign, plus this
 const ORDINAL_SUFFIX = 'వ'
 
-// Special ordinals for first few numbers
-const ORDINAL_SPECIAL = ['', 'మొదటి', 'రెండవ', 'మూడవ', 'నాలుగవ', 'ఐదవ', 'ఆరవ']
+// Final vowel signs that drop before the suffix: ఏడు → ఏడవ, పది → పదవ
+const VOWEL_SIGN_U = '\u0C41'
+const VOWEL_SIGN_I = '\u0C3F'
+
+// Final vowel sign of the tens, which becomes య్య: ఇరవై → ఇరవయ్యవ
+const VOWEL_SIGN_AI = '\u0C48'
 
 const BELOW_HUNDRED = [
   ['సున్నా', 'ఒకటి', 'రెండు', 'మూడు', 'నాలుగు', 'ఐదు', 'ఆరు', 'ఏడు', 'ఎనిమిది', 'తొమ్మిది'],
@@ -212,18 +219,21 @@ function toCardinal(value) {
 /**
  * Converts a positive integer to Telugu ordinal words.
  *
- * Telugu ordinals: First 6 are irregular, then add -వ suffix.
+ * 1st is its own word. The rest take -వ on the last word of the cardinal, whose
+ * final -u or -i drops (ఏడు → ఏడవ) and whose final -ai becomes -ayya (ఇరవై → ఇరవయ్యవ).
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Telugu ordinal words
  */
 function integerToOrdinal(n) {
-  // Special ordinals for 1-6
-  if (n >= 1n && n <= 6n) {
-    return ORDINAL_SPECIAL[Number(n)]
-  }
+  if (n === 1n) return ORDINAL_FIRST
 
-  // For 7 and above, add suffix to cardinal
   const cardinal = integerToWords(n)
+  if (cardinal.endsWith(VOWEL_SIGN_U) || cardinal.endsWith(VOWEL_SIGN_I)) {
+    return cardinal.slice(0, -1) + ORDINAL_SUFFIX
+  }
+  if (cardinal.endsWith(VOWEL_SIGN_AI)) {
+    return cardinal.slice(0, -1) + 'య్య' + ORDINAL_SUFFIX
+  }
   return cardinal + ORDINAL_SUFFIX
 }
 
@@ -236,7 +246,8 @@ function integerToOrdinal(n) {
  * @example
  * toOrdinal(1)    // 'మొదటి'
  * toOrdinal(2)    // 'రెండవ'
- * toOrdinal(10)   // 'పదివ'
+ * toOrdinal(10)   // 'పదవ'
+ * toOrdinal(20)   // 'ఇరవయ్యవ'
  */
 function toOrdinal(value) {
   const integerPart = parseOrdinalValue(value)
