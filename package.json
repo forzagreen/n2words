@@ -159,7 +159,7 @@
     "globals": "^17.14.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.1",
-    "markdownlint-cli2": "^0.24.1",
+    "markdownlint-cli2": "^0.25.0",
     "rimraf": "^6.1.5",
     "rollup": "^4.71.0",
     "tinybench": "^6.2.3",
