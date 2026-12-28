@@ -223,14 +223,15 @@ export const ordinal = [
   [99999, 'negenennegentigduizend negenhonderd negenennegentigste'],
 
   // Larger scales
-  [1_000_000, 'een miljoenste'],
+  [1_000_000, 'miljoenste'],
   [1_000_001, 'een miljoen eerste'],
   [2_000_000, 'twee miljoenste'],
-  [1_000_000_000, 'een miljardste'],
-  [1_000_000_000_000, 'een biljoenste'],
+  [1_000_000_000, 'miljardste'],
+  [1_001_000_000, 'een miljard een miljoenste'],
+  [1_000_000_000_000, 'biljoenste'],
 
   // BigInt support
-  [1_000_000_000_000_000_000n, 'een triljoenste'],
+  [1_000_000_000_000_000_000n, 'triljoenste'],
 ]
 
 /**
