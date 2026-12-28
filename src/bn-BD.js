@@ -31,11 +31,16 @@ const HUNDRED = 'শত'
 // Ordinal Vocabulary
 // ============================================================================
 
-// Ordinal suffix (adds to cardinal for numbers >= 7)
+// Ordinal suffix (added to the cardinal from 19 up)
 const ORDINAL_SUFFIX = 'তম'
 
-// Special ordinals for first few numbers (1-6 have irregular forms)
-const ORDINAL_SPECIAL = ['', 'প্রথম', 'দ্বিতীয়', 'তৃতীয়', 'চতুর্থ', 'পঞ্চম', 'ষষ্ঠ']
+// 1-18 have their own ordinals, as listed in the Bangla Academy's dictionary
+// (আধুনিক বাংলা অভিধান, 2016, appendix খ). Index 0 is unused.
+const ORDINAL_SPECIAL = [
+  ['', 'প্রথম', 'দ্বিতীয়', 'তৃতীয়', 'চতুর্থ', 'পঞ্চম', 'ষষ্ঠ', 'সপ্তম', 'অষ্টম', 'নবম'],
+  ['দশম', 'একাদশ', 'দ্বাদশ', 'ত্রয়োদশ', 'চতুর্দশ', 'পঞ্চদশ', 'ষোড়শ', 'সপ্তদশ', 'অষ্টাদশ'],
+].flat()
+const ORDINAL_HUNDREDTH = 'শততম'
 
 // Spelled as in the Bangla Academy's dictionary (আধুনিক বাংলা অভিধান, 2016)
 const BELOW_HUNDRED = [
@@ -199,19 +204,15 @@ function toCardinal(value) {
 /**
  * Converts a positive integer to Bengali ordinal words.
  *
- * Bengali ordinals: First 6 are irregular, then add -তম suffix.
+ * 1st-18th and 100th have their own words; every other ordinal is the
+ * cardinal plus -তম, including larger numbers that end in 1-18.
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Bengali ordinal words
  */
 function integerToOrdinal(n) {
-  // Special ordinals for 1-6
-  if (n >= 1n && n <= 6n) {
-    return ORDINAL_SPECIAL[Number(n)]
-  }
-
-  // For 7 and above, add suffix to cardinal
-  const cardinal = integerToWords(n)
-  return cardinal + ORDINAL_SUFFIX
+  if (n < BigInt(ORDINAL_SPECIAL.length)) return ORDINAL_SPECIAL[Number(n)]
+  if (n === 100n) return ORDINAL_HUNDREDTH
+  return integerToWords(n) + ORDINAL_SUFFIX
 }
 
 /**
@@ -224,7 +225,7 @@ function integerToOrdinal(n) {
  * toOrdinal(1)    // 'প্রথম'
  * toOrdinal(2)    // 'দ্বিতীয়'
  * toOrdinal(3)    // 'তৃতীয়'
- * toOrdinal(10)   // 'দশতম'
+ * toOrdinal(10)   // 'দশম'
  */
 function toOrdinal(value) {
   const integerPart = parseOrdinalValue(value)
