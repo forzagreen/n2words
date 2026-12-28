@@ -113,7 +113,7 @@ jobs:
         run: npm test
 
       - name: Install git-cliff
-        uses: taiki-e/install-action@v2.91.1
+        uses: taiki-e/install-action@v2.91.5
         with:
           # An exact version, so the next version and the changelog a release
           # derives change only when this line does. install-action verifies
@@ -286,7 +286,7 @@ jobs:
       # publish, so a failure here stops the run with nothing written.
       - name: Mint release-bot token
         id: app-token
-        uses: actions/create-github-app-token@v3.4.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           # `client-id` (the App's Client ID, from its settings page —
           # `Iv23li…`), not the numeric `app-id`, which v3 deprecates and
