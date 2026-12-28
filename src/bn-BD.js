@@ -6,15 +6,14 @@
  * Key features:
  * - Indian numbering system (হাজার, লাখ, কোটি)
  * - Bangla script (Bengali)
- * - 3-2-2 grouping pattern (last 3 digits, then groups of 2)
+ * - Larger numbers are counted in crores: 10^9 is একশত কোটি
  * - Complete word forms for 0-99
  */
 
 import { parseCardinalValue } from './utils/parse-cardinal.js'
 import { parseCurrencyValue } from './utils/parse-currency.js'
 import { parseOrdinalValue } from './utils/parse-ordinal.js'
-import { checkMax } from './utils/check-max.js'
-import { indian } from './utils/scale.js'
+import { UNBOUNDED } from './utils/scale.js'
 import { resolveOptions } from './utils/resolve-options.js'
 import { bn as CURRENCY_VOCAB, assertCurrencyExponent } from './utils/currency-vocab.js'
 
@@ -58,15 +57,18 @@ const BELOW_HUNDRED = [
   ['নব্বই', 'একানব্বই', 'বিরানব্বই', 'তিরানব্বই', 'চুরানব্বই', 'পঁচানব্বই', 'ছিয়ানব্বই', 'সাতানব্বই', 'আটানব্বই', 'নিরানব্বই'],
 ].flat()
 
-// Scale words: index 0 = units (empty), 1 = thousand, 2 = lakh, 3 = crore, etc.
-const SCALE_WORDS = ['', 'হাজার', 'লাখ', 'কোটি', 'আরব', 'খরব', 'নীল', 'পদ্ম', 'শঙ্খ']
+// Scale words
+const THOUSAND = 'হাজার'
+const LAKH = 'লাখ'
+const CRORE = 'কোটি'
+const CRORE_VALUE = 10_000_000n
 
-// 3-2-2 Indian grouping: a 3-digit base segment, then 2 digits per scale word
-// (SCALE_WORDS[0] = '' is the units slot). Past the table the scale word is
-// dropped, which collapses the magnitude — so cap there.
-export const cardinalMax = indian(SCALE_WORDS.length)
-export const ordinalMax = indian(SCALE_WORDS.length)
-export const currencyMax = indian(SCALE_WORDS.length)
+// Every place above a crore is read as part of the number of crores, as the
+// national maths textbook teaches (গণিত, class 6, 2025, section ১.২), so there
+// is no largest scale word and no fixed limit.
+export const cardinalMax = UNBOUNDED
+export const ordinalMax = UNBOUNDED
+export const currencyMax = UNBOUNDED
 
 // ============================================================================
 // Segment Building
@@ -90,6 +92,25 @@ function buildSegment(n) {
   return BELOW_HUNDRED[hundreds] + HUNDRED + ' ' + BELOW_HUNDRED[remainder]
 }
 
+/**
+ * Builds words for a number below one crore.
+ * @param {number} n - Integer in the range 1-9,999,999
+ * @returns {string} Bengali words
+ */
+function buildBelowCrore(n) {
+  if (n < 1000) return buildSegment(n)
+
+  const lakhs = Math.trunc(n / 100_000)
+  const thousands = Math.trunc(n / 1000) % 100
+  const remainder = n % 1000
+
+  const words = []
+  if (lakhs > 0) words.push(BELOW_HUNDRED[lakhs], LAKH)
+  if (thousands > 0) words.push(BELOW_HUNDRED[thousands], THOUSAND)
+  if (remainder > 0) words.push(buildSegment(remainder))
+  return words.join(' ')
+}
+
 // ============================================================================
 // Conversion Functions
 // ============================================================================
@@ -97,55 +118,27 @@ function buildSegment(n) {
 /**
  * Converts a non-negative integer to Bengali words.
  *
- * Uses BigInt modulo for segment extraction (faster than string slicing).
- * South Asian 3-2-2 grouping: first 3 digits, then groups of 2.
+ * The digits above the last seven are the number of crores, spelled as a
+ * number of its own: 1,02,00,05,708 is একশত দুই কোটি পাঁচ হাজার সাতশত আট.
  * @param {bigint} n - Non-negative integer to convert
  * @returns {string} Bengali words
  */
 function integerToWords(n) {
   if (n === 0n) return ZERO
+  if (n < 1000n) return buildSegment(Number(n))
+  if (n < CRORE_VALUE) return buildBelowCrore(Number(n))
 
-  // Fast path: numbers < 1000 (direct lookup)
-  if (n < 1000n) {
-    return buildSegment(Number(n))
+  // Seven digits at a time, least-significant first
+  const groups = []
+  for (let rest = n; rest > 0n; rest /= CRORE_VALUE) {
+    groups.push(Number(rest % CRORE_VALUE))
   }
 
-  // Extract segments using BigInt modulo
-  // First segment is 3 digits (thousands), rest are 2 digits (lakhs, crores, etc.)
-  // Segments stored least-significant first
-  const segments = []
-
-  // First segment: last 3 digits
-  segments.push(Number(n % 1000n))
-  let temp = n / 1000n
-
-  // Remaining segments: 2 digits each (lakh = 100k, crore = 10M, etc.)
-  while (temp > 0n) {
-    segments.push(Number(temp % 100n))
-    temp = temp / 100n
-  }
-
-  // Build result string (process from most-significant to least)
   const words = []
-  for (let i = segments.length - 1; i >= 0; i--) {
-    const segment = segments[i]
-    if (segment === 0) continue
-
-    if (i === 0) {
-      // First segment (units place) can be 0-999
-      words.push(buildSegment(segment))
-    }
-    else {
-      // Other segments are 0-99
-      words.push(BELOW_HUNDRED[segment])
-    }
-
-    // Add scale word if not the units segment
-    if (i > 0 && SCALE_WORDS[i]) {
-      words.push(SCALE_WORDS[i])
-    }
+  for (let i = groups.length - 1; i >= 0; i--) {
+    if (groups[i] > 0) words.push(buildBelowCrore(groups[i]))
+    if (i > 0) words.push(CRORE)
   }
-
   return words.join(' ')
 }
 
@@ -180,9 +173,6 @@ function decimalPartToWords(decimalPart) {
  */
 function toCardinal(value) {
   const { isNegative, integerPart, decimalPart } = parseCardinalValue(value)
-  // Both the integer part and the decimal's significant digits are spelled via
-  // the scale builder, so both must clear the ceiling.
-  checkMax(integerPart, cardinalMax, decimalPart)
 
   let result = ''
 
@@ -231,8 +221,6 @@ function integerToOrdinal(n) {
  */
 function toOrdinal(value) {
   const integerPart = parseOrdinalValue(value)
-  // Ordinals build on the cardinal speller, so they share its ceiling.
-  checkMax(integerPart, ordinalMax)
   return integerToOrdinal(integerPart)
 }
 
@@ -259,13 +247,12 @@ export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['
  * @throws {TypeError} If value is not a valid numeric type
  * @throws {Error} If value is not a valid number format
  * @example
- * toCurrency(42.50)  // 'বেয়াল্লিশ টাকা পঞ্চাশ পয়সা'
+ * toCurrency(42.50)  // 'বিয়াল্লিশ টাকা পঞ্চাশ পয়সা'
  * toCurrency(1)      // 'এক টাকা'
  * toCurrency(0.01)   // 'এক পয়সা'
  */
 function toCurrency(value, options) {
   const { isNegative, dollars: taka, cents: paisa } = parseCurrencyValue(value)
-  checkMax(taka, currencyMax)
   const { currency } = resolveOptions(options, currencyDefaults, currencyValues)
   assertCurrencyExponent(paisa, currency)
   const { major, minor } = CURRENCY_VOCAB[currency]
