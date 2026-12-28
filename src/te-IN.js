@@ -8,6 +8,9 @@
  * - Telugu script
  * - 3-2-2 grouping pattern
  * - Complete word forms for 0-99
+ * - 100 is వంద, but నూట before another number: నూట ఒకటి (101)
+ * - Hundreds and scale words are plural after a count above one: పది వేలు (10,000)
+ * - That plural links with -ల to a following number or noun: పది వేల ఐదు, పది వేల రూపాయలు
  * - Per-digit decimal reading
  */
 
@@ -31,16 +34,23 @@ const DECIMAL_SEP = 'పాయింట్'
 // Ordinal Vocabulary
 // ============================================================================
 
-// Ordinal suffix (adds to cardinal for numbers >= 7)
+// 1st on its own. Inside a larger number it is regular: 21st is "ఇరవై ఒకటవ"
+const ORDINAL_FIRST = 'మొదటి'
+
+// Every other ordinal: the cardinal, less its final vowel sign, plus this
 const ORDINAL_SUFFIX = 'వ'
 
-// Special ordinals for first few numbers
-const ORDINAL_SPECIAL = ['', 'మొదటి', 'రెండవ', 'మూడవ', 'నాలుగవ', 'ఐదవ', 'ఆరవ']
+// Final vowel signs that drop before the suffix: ఏడు → ఏడవ, పది → పదవ
+const VOWEL_SIGN_U = '\u0C41'
+const VOWEL_SIGN_I = '\u0C3F'
+
+// Final vowel sign of the tens, which becomes య్య: ఇరవై → ఇరవయ్యవ
+const VOWEL_SIGN_AI = '\u0C48'
 
 const BELOW_HUNDRED = [
   ['సున్నా', 'ఒకటి', 'రెండు', 'మూడు', 'నాలుగు', 'ఐదు', 'ఆరు', 'ఏడు', 'ఎనిమిది', 'తొమ్మిది'],
   ['పది', 'పదకొండు', 'పన్నెండు', 'పదమూడు', 'పద్నాలుగు', 'పదిహేను', 'పదహారు', 'పదిహేడు', 'పద్దెనిమిది', 'పంతొమ్మిది'],
-  ['ఇరవై', 'ఇరవై ఒక్కటి', 'ఇరవై రెండు', 'ఇరవై మూడు', 'ఇరవై నాలుగు', 'ఇరవై ఐదు', 'ఇరవై ఆరు', 'ఇరవై ఏడు', 'ఇరవై ఎనిమిది', 'ఇరవై తొమ్మిది'],
+  ['ఇరవై', 'ఇరవై ఒకటి', 'ఇరవై రెండు', 'ఇరవై మూడు', 'ఇరవై నాలుగు', 'ఇరవై ఐదు', 'ఇరవై ఆరు', 'ఇరవై ఏడు', 'ఇరవై ఎనిమిది', 'ఇరవై తొమ్మిది'],
   ['ముప్పై', 'ముప్పై ఒకటి', 'ముప్పై రెండు', 'ముప్పై మూడు', 'ముప్పై నాలుగు', 'ముప్పై ఐదు', 'ముప్పై ఆరు', 'ముప్పై ఏడు', 'ముప్పై ఎనిమిది', 'ముప్పై తొమ్మిది'],
   ['నలభై', 'నలభై ఒకటి', 'నలభై రెండు', 'నలభై మూడు', 'నలభై నాలుగు', 'నలభై ఐదు', 'నలభై ఆరు', 'నలభై ఏడు', 'నలభై ఎనిమిది', 'నలభై తొమ్మిది'],
   ['యాభై', 'యాభై ఒకటి', 'యాభై రెండు', 'యాభై మూడు', 'యాభై నాలుగు', 'యాభై ఐదు', 'యాభై ఆరు', 'యాభై ఏడు', 'యాభై ఎనిమిది', 'యాభై తొమ్మిది'],
@@ -52,11 +62,17 @@ const BELOW_HUNDRED = [
 
 const HUNDREDS = ['', 'వంద', 'రెండు వందలు', 'మూడు వందలు', 'నాలుగు వందలు', 'ఐదు వందలు', 'ఆరు వందలు', 'ఏడు వందలు', 'ఎనిమిది వందలు', 'తొమ్మిది వందలు']
 
+// 100 when another number follows: 101 is "నూట ఒకటి"
+const HUNDRED_LINKED = 'నూట'
+
 // Ones for decimal reading
 const ONES = ['ఒకటి', 'రెండు', 'మూడు', 'నాలుగు', 'ఐదు', 'ఆరు', 'ఏడు', 'ఎనిమిది', 'తొమ్మిది']
 
 // Scale words: index 0 = units, 1 = thousand, 2 = lakh, etc.
 const SCALE_WORDS = ['', 'వెయ్యి', 'లక్ష', 'కోటి', 'అరబ్', 'ఖరబ్', 'నిల్', 'పడ్మ', 'శంకు']
+
+// Plural of the scale words, by the same index. The larger ones do not change.
+const SCALE_PLURALS = ['', 'వేలు', 'లక్షలు', 'కోట్లు', ...SCALE_WORDS.slice(4)]
 
 // 3-2-2 Indian grouping: a 3-digit base segment, then 2 digits per scale word
 // (SCALE_WORDS[0] = '' is the units slot). Past the table the scale word is
@@ -68,6 +84,16 @@ export const currencyMax = indian(SCALE_WORDS.length)
 // ============================================================================
 // Segment Building
 // ============================================================================
+
+/**
+ * Puts a plural hundred or scale word in the form that links to a following
+ * number or noun: వందలు → వందల. Any other word is returned unchanged.
+ * @param {string} words - Number words
+ * @returns {string} The words, ready for something to follow
+ */
+function link(words) {
+  return words.endsWith('లు') ? words.slice(0, -1) : words
+}
 
 /**
  * Builds words for a 0-999 segment.
@@ -84,7 +110,8 @@ function buildSegment(n) {
   if (remainder === 0) {
     return HUNDREDS[hundreds]
   }
-  return HUNDREDS[hundreds] + ' ' + BELOW_HUNDRED[remainder]
+  const hundredWords = hundreds === 1 ? HUNDRED_LINKED : link(HUNDREDS[hundreds])
+  return hundredWords + ' ' + BELOW_HUNDRED[remainder]
 }
 
 // ============================================================================
@@ -118,10 +145,15 @@ function integerToWords(n) {
   }
 
   // Build result string (process from most-significant to least)
+  /** @type {string[]} */
   const words = []
   for (let i = segments.length - 1; i >= 0; i--) {
     const segment = segments[i]
     if (segment === 0) continue
+
+    if (words.length > 0) {
+      words.push(link(/** @type {string} */ (words.pop())))
+    }
 
     if (i === 0) {
       words.push(buildSegment(segment))
@@ -133,7 +165,7 @@ function integerToWords(n) {
     }
 
     if (i > 0 && SCALE_WORDS[i]) {
-      words.push(SCALE_WORDS[i])
+      words.push(segment === 1 ? SCALE_WORDS[i] : SCALE_PLURALS[i])
     }
   }
 
@@ -187,18 +219,21 @@ function toCardinal(value) {
 /**
  * Converts a positive integer to Telugu ordinal words.
  *
- * Telugu ordinals: First 6 are irregular, then add -వ suffix.
+ * 1st is its own word. The rest take -వ on the last word of the cardinal, whose
+ * final -u or -i drops (ఏడు → ఏడవ) and whose final -ai becomes -ayya (ఇరవై → ఇరవయ్యవ).
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Telugu ordinal words
  */
 function integerToOrdinal(n) {
-  // Special ordinals for 1-6
-  if (n >= 1n && n <= 6n) {
-    return ORDINAL_SPECIAL[Number(n)]
-  }
+  if (n === 1n) return ORDINAL_FIRST
 
-  // For 7 and above, add suffix to cardinal
   const cardinal = integerToWords(n)
+  if (cardinal.endsWith(VOWEL_SIGN_U) || cardinal.endsWith(VOWEL_SIGN_I)) {
+    return cardinal.slice(0, -1) + ORDINAL_SUFFIX
+  }
+  if (cardinal.endsWith(VOWEL_SIGN_AI)) {
+    return cardinal.slice(0, -1) + 'య్య' + ORDINAL_SUFFIX
+  }
   return cardinal + ORDINAL_SUFFIX
 }
 
@@ -211,7 +246,8 @@ function integerToOrdinal(n) {
  * @example
  * toOrdinal(1)    // 'మొదటి'
  * toOrdinal(2)    // 'రెండవ'
- * toOrdinal(10)   // 'పదివ'
+ * toOrdinal(10)   // 'పదవ'
+ * toOrdinal(20)   // 'ఇరవయ్యవ'
  */
 function toOrdinal(value) {
   const integerPart = parseOrdinalValue(value)
@@ -260,7 +296,7 @@ function toCurrency(value, options) {
 
   // Rupees part - show if non-zero, or if no paise
   if (rupees > 0n || paise === 0n) {
-    result += integerToWords(rupees)
+    result += link(integerToWords(rupees))
     // Singular for 1 rupee, plural otherwise
     result += ' ' + (rupees === 1n ? major[0] : major[1])
   }

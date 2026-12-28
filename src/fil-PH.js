@@ -4,9 +4,11 @@
  * CLDR: fil-PH | Filipino as used in the Philippines
  *
  * Key features:
- * - Linker "ng" after vowels: "isang daang" (100)
- * - Linker " na " after consonants: "siyam na daang" (900)
- * - Special tens with linker: "limampung anim" (56)
+ * - Linker "ng" after vowels: "dalawang daan" (200)
+ * - Linker "na" after consonants, where daan becomes raan: "siyam na raan" (900)
+ * - A final n takes "g", only when a word follows: "isang daan" (100), "isang daang piso"
+ * - Tens join ones with 't (at): "dalawampu't isa" (21)
+ * - Hundreds join the rest with "at": "isang daan at isa" (101)
  * - Per-digit decimal reading
  */
 
@@ -23,19 +25,21 @@ import { fil as CURRENCY_VOCAB, assertCurrencyExponent } from './utils/currency-
 // ============================================================================
 
 const ONES = ['', 'isa', 'dalawa', 'tatlo', 'apat', 'lima', 'anim', 'pito', 'walo', 'siyam']
-const TEENS = ['sampu', 'labinisa', 'labindalawa', 'labintatlo', 'labinapat', 'labinlima', 'labinanum', 'labimpito', 'labingwalo', 'labinsiyam']
+const TEENS = ['sampu', 'labing-isa', 'labindalawa', 'labintatlo', 'labing-apat', 'labinlima', 'labing-anim', 'labimpito', 'labingwalo', 'labinsiyam']
 const TENS = ['', '', 'dalawampu', 'tatlumpu', 'apatnapu', 'limampu', 'animnapu', 'pitumpu', 'walumpu', 'siyamnapu']
 
-// Scale words include linker (end with "ng")
-const HUNDRED = 'daang'
-const THOUSAND = 'libong'
+const HUNDRED = 'daan'
+const HUNDRED_AFTER_NA = 'raan'
+const THOUSAND = 'libo'
+const AND = 'at'
+const AND_SUFFIX = '\'t' // "at" contracted onto a tens word
 
 const ZERO = 'zero'
 const NEGATIVE = 'negatibo'
 const DECIMAL_SEP = 'punto'
 
-// Short scale with linker
-const SCALE_WORDS = ['', THOUSAND, 'milyong', 'bilyong', 'trilyong']
+// Short scale
+const SCALE_WORDS = ['', THOUSAND, 'milyon', 'bilyon', 'trilyon']
 
 // Supported magnitude ceiling (checked at the public entry points), derived from the scale table.
 export const cardinalMax = western(SCALE_WORDS.length - 1)
@@ -62,12 +66,15 @@ const VOWELS = ['a', 'e', 'i', 'o', 'u']
 
 /**
  * @param {string} word - Word to append a linker to
- * @returns {string} Word with "ng" or " na" linker appended
+ * @returns {string} Word with "ng", "g" or " na" linker appended
  */
 function addLinker(word) {
   const lastChar = word[word.length - 1]
   if (VOWELS.includes(lastChar)) {
     return word + 'ng'
+  }
+  if (lastChar === 'n') {
+    return word + 'g'
   }
   return word + ' na'
 }
@@ -89,14 +96,16 @@ function buildSegment(n) {
 
   const parts = []
 
-  // Hundreds: "isang daan", "dalawang daan", "siyam na daan"
+  const tensOnes = n % 100
+
+  // Hundreds: "isang daan", "dalawang daan", "siyam na raan"
   if (hundredsDigit > 0) {
     const hundredPrefix = addLinker(ONES[hundredsDigit])
-    parts.push(hundredPrefix + ' ' + HUNDRED)
+    parts.push(hundredPrefix + ' ' + (hundredPrefix.endsWith(' na') ? HUNDRED_AFTER_NA : HUNDRED))
+    if (tensOnes > 0) parts.push(AND)
   }
 
   // Tens and ones
-  const tensOnes = n % 100
 
   if (tensOnes === 0) {
     // Just hundreds
@@ -114,14 +123,8 @@ function buildSegment(n) {
     parts.push(TENS[tensDigit])
   }
   else {
-    // Tens + ones
-    // limampu (50) gets special linker: "limampung anim" (56)
-    if (tensDigit === 5) {
-      parts.push(TENS[tensDigit] + 'ng ' + ONES[ones])
-    }
-    else {
-      parts.push(TENS[tensDigit] + ' ' + ONES[ones])
-    }
+    // Tens + ones: "dalawampu't isa"
+    parts.push(TENS[tensDigit] + AND_SUFFIX + ' ' + ONES[ones])
   }
 
   return parts.join(' ')
@@ -139,11 +142,6 @@ function buildSegmentWithLinker(n) {
   // Find the last space to get the last word
   const lastSpaceIdx = segmentWord.lastIndexOf(' ')
   if (lastSpaceIdx === -1) {
-    // Single word
-    const lastChar = segmentWord[segmentWord.length - 1]
-    if (lastChar === 'g' && segmentWord.endsWith('ng')) {
-      return segmentWord // Already has linker
-    }
     return addLinker(segmentWord)
   }
 
@@ -151,9 +149,6 @@ function buildSegmentWithLinker(n) {
   const prefix = segmentWord.slice(0, lastSpaceIdx + 1)
   const lastWord = segmentWord.slice(lastSpaceIdx + 1)
 
-  if (lastWord.endsWith('ng')) {
-    return segmentWord // Already has linker
-  }
   return prefix + addLinker(lastWord)
 }
 
@@ -201,6 +196,8 @@ function buildLargeNumberWords(n) {
     if (result) result += ' '
 
     if (i === 0) {
+      // "isang libo at isa", but "isang libo dalawang daan at isa"
+      if (segment < 100) result += AND + ' '
       result += buildSegment(segment)
     }
     else {
@@ -313,7 +310,7 @@ export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['
  * @throws {TypeError} If value is not a valid numeric type
  * @throws {Error} If value is not a valid number format
  * @example
- * toCurrency(42)     // 'apatnapu dalawang piso'
+ * toCurrency(42)     // "apatnapu't dalawang piso"
  * toCurrency(1.50)   // 'isang piso at limampung sentimo'
  * toCurrency(-5)     // 'negatibo limang piso'
  */
@@ -347,12 +344,7 @@ function toCurrency(value, options) {
       else {
         const prefix = pesoWords.slice(0, lastSpaceIdx + 1)
         const lastWord = pesoWords.slice(lastSpaceIdx + 1)
-        if (lastWord.endsWith('ng')) {
-          result += pesoWords + ' ' + PESO
-        }
-        else {
-          result += prefix + addLinker(lastWord) + ' ' + PESO
-        }
+        result += prefix + addLinker(lastWord) + ' ' + PESO
       }
     }
   }
@@ -375,12 +367,7 @@ function toCurrency(value, options) {
     else {
       const prefix = sentimoWords.slice(0, lastSpaceIdx + 1)
       const lastWord = sentimoWords.slice(lastSpaceIdx + 1)
-      if (lastWord.endsWith('ng')) {
-        result += sentimoWords + ' ' + SENTIMO
-      }
-      else {
-        result += prefix + addLinker(lastWord) + ' ' + SENTIMO
-      }
+      result += prefix + addLinker(lastWord) + ' ' + SENTIMO
     }
   }
 

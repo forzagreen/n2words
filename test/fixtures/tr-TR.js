@@ -136,34 +136,34 @@ export const ordinal = [
   [10, 'onuncu'],
 
   // Regular forms (cardinal + suffix with vowel harmony)
-  [11, 'onbirinci'],
-  [12, 'onikinci'],
-  [19, 'ondokuzuncu'],
+  [11, 'on birinci'],
+  [12, 'on ikinci'],
+  [19, 'on dokuzuncu'],
   [20, 'yirminci'],
-  [21, 'yirmibirinci'],
+  [21, 'yirmi birinci'],
   [30, 'otuzuncu'],
-  [42, 'kırkikinci'],
-  [99, 'doksandokuzuncu'],
+  [42, 'kırk ikinci'],
+  [99, 'doksan dokuzuncu'],
 
   // A vowel-final word drops the suffix's own vowel: iki → ikinci, elli → ellinci
-  [16, 'onaltıncı'],
-  [17, 'onyedinci'],
+  [16, 'on altıncı'],
+  [17, 'on yedinci'],
   [50, 'ellinci'],
-  [1002, 'binikinci'],
+  [1002, 'bin ikinci'],
 
   // dört softens to dörd before the suffix, as in dördüncü
-  [14, 'ondördüncü'],
-  [24, 'yirmidördüncü'],
-  [104, 'yüzdördüncü'],
+  [14, 'on dördüncü'],
+  [24, 'yirmi dördüncü'],
+  [104, 'yüz dördüncü'],
 
   // Hundreds
   [100, 'yüzüncü'],
-  [101, 'yüzbirinci'],
-  [200, 'ikiyüzüncü'],
+  [101, 'yüz birinci'],
+  [200, 'iki yüzüncü'],
 
   // Thousands
   [1000, 'bininci'],
-  [1001, 'binbirinci'],
+  [1001, 'bin birinci'],
 ]
 
 /**

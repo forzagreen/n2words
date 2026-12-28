@@ -8,6 +8,7 @@
  * - Devanagari script
  * - 3-2-2 grouping pattern (last 3 digits, then groups of 2)
  * - Complete word forms for 0-99
+ * - 100 is शंभर; other hundreds add -शे to the digit: एकशे एक (101), दोनशे (200)
  * - Per-digit decimal reading
  */
 
@@ -26,29 +27,38 @@ import { mr as CURRENCY_VOCAB, assertCurrencyExponent } from './utils/currency-v
 const ZERO = 'शून्य'
 const NEGATIVE = 'उणे'
 const DECIMAL_SEP = 'दशांश'
-const HUNDRED = 'शंभर'
+const HUNDRED = 'शंभर' // exactly 100; every other hundred takes the suffix
+const HUNDRED_SUFFIX = 'शे'
 
 // ============================================================================
 // Ordinal Vocabulary
 // ============================================================================
 
-// Ordinal suffix (adds to cardinal for numbers >= 7)
+// 1st to 9th, which don't follow the rule for larger numbers
+const ORDINALS_BELOW_TEN = ['', 'पहिला', 'दुसरा', 'तिसरा', 'चौथा', 'पाचवा', 'सहावा', 'सातवा', 'आठवा', 'नववा']
+
+// Every other ordinal: the cardinal plus this, joined by a long ā when the
+// cardinal ends in a consonant
 const ORDINAL_SUFFIX = 'वा'
+const VOWEL_SIGN_AA = '\u093E'
 
-// Special ordinals for first few numbers (1-6 have irregular forms)
-const ORDINAL_SPECIAL = ['', 'पहिला', 'दुसरा', 'तिसरा', 'चौथा', 'पाचवा', 'सहावा']
+const ENDS_IN_VOWEL_SIGN = /[\u093E-\u094C]$/
+const VOWEL_SIGN_I = '\u093F'
+const VOWEL_SIGN_II = '\u0940'
 
+// Spelled as in Appendix 5 of the Government of Maharashtra's decision of
+// 10 November 2022 on standard written Marathi
 const BELOW_HUNDRED = [
   ['शून्य', 'एक', 'दोन', 'तीन', 'चार', 'पाच', 'सहा', 'सात', 'आठ', 'नऊ'],
   ['दहा', 'अकरा', 'बारा', 'तेरा', 'चौदा', 'पंधरा', 'सोळा', 'सतरा', 'अठरा', 'एकोणीस'],
   ['वीस', 'एकवीस', 'बावीस', 'तेवीस', 'चोवीस', 'पंचवीस', 'सव्वीस', 'सत्तावीस', 'अठ्ठावीस', 'एकोणतीस'],
-  ['तीस', 'एकतीस', 'बत्तीस', 'तेहेतीस', 'चौतीस', 'पस्तीस', 'छत्तीस', 'सदतीस', 'अडतीस', 'एकोणचाळीस'],
-  ['चाळीस', 'एकेचाळीस', 'बेचाळीस', 'त्रेचाळीस', 'चव्वेचाळीस', 'पंचेचाळीस', 'सेहेचाळीस', 'सत्तेचाळीस', 'अठ्ठेचाळीस', 'एकोणपन्नास'],
-  ['पन्नास', 'एक्काव्वन', 'बावन्न', 'त्रेपन्न', 'चोपन्न', 'पंचाव्वन', 'छप्पन्न', 'सत्तावन्न', 'अठ्ठावन्न', 'एकोणसाठ'],
-  ['साठ', 'एकसष्ठ', 'बासष्ठ', 'त्रेसष्ठ', 'चौसष्ठ', 'पासष्ठ', 'सहासष्ठ', 'सदुसष्ठ', 'अडुसष्ठ', 'एकोणसत्तर'],
-  ['सत्तर', 'एकाहत्तर', 'बाहत्तर', 'त्र्याहत्तर', 'चौऱ्याहत्तर', 'पंच्याहत्तर', 'शहात्तर', 'सत्याहत्तर', 'अठ्ठ्याहत्तर', 'एकोणऐंशी'],
-  ['ऐंशी', 'एक्याऐंशी', 'ब्याऐंशी', 'त्र्याऐंशी', 'चौऱ्याऐंशी', 'पंच्याऐंशी', 'शहाऐंशी', 'सत्याऐंशी', 'अठ्ठ्याऐंशी', 'एकोणनव्वद'],
-  ['नव्वद', 'एक्याण्णव', 'ब्याण्णव', 'त्र्याण्णव', 'चौऱ्याण्णव', 'पंच्याण्णव', 'शहाण्णव', 'सत्याण्णव', 'अठ्ठ्याण्णव', 'नव्याण्णव'],
+  ['तीस', 'एकतीस', 'बत्तीस', 'तेहतीस', 'चौतीस', 'पस्तीस', 'छत्तीस', 'सदतीस', 'अडतीस', 'एकोणचाळीस'],
+  ['चाळीस', 'एकेचाळीस', 'बेचाळीस', 'त्रेचाळीस', 'चव्वेचाळीस', 'पंचेचाळीस', 'शेहेचाळीस', 'सत्तेचाळीस', 'अठ्ठेचाळीस', 'एकोणपन्नास'],
+  ['पन्नास', 'एकावन्न', 'बावन्न', 'त्रेपन्न', 'चौपन्न', 'पंचावन्न', 'छप्पन्न', 'सत्तावन्न', 'अठ्ठावन्न', 'एकोणसाठ'],
+  ['साठ', 'एकसष्ट', 'बासष्ट', 'त्रेसष्ट', 'चौसष्ट', 'पासष्ट', 'सहासष्ट', 'सदुसष्ट', 'अडुसष्ट', 'एकोणसत्तर'],
+  ['सत्तर', 'एकाहत्तर', 'बाहत्तर', 'त्र्याहत्तर', 'चौऱ्याहत्तर', 'पंचाहत्तर', 'शाहत्तर', 'सत्त्याहत्तर', 'अठ्ठ्याहत्तर', 'एकोणऐंशी'],
+  ['ऐंशी', 'एक्याऐंशी', 'ब्याऐंशी', 'त्र्याऐंशी', 'चौऱ्याऐंशी', 'पंच्याऐंशी', 'शाऐंशी', 'सत्त्याऐंशी', 'अठ्ठ्याऐंशी', 'एकोणनव्वद'],
+  ['नव्वद', 'एक्याण्णव', 'ब्याण्णव', 'त्र्याण्णव', 'चौऱ्याण्णव', 'पंचाण्णव', 'शहाण्णव', 'सत्त्याण्णव', 'अठ्ठ्याण्णव', 'नव्याण्णव'],
 ].flat()
 
 // Scale words: index 0 = units (empty), 1 = thousand, 2 = lakh, 3 = crore, etc.
@@ -73,14 +83,12 @@ export const currencyMax = indian(SCALE_WORDS.length)
 function buildSegment(n) {
   if (n === 0) return ''
   if (n < 100) return BELOW_HUNDRED[n]
+  if (n === 100) return HUNDRED
 
-  const hundreds = Math.trunc(n / 100)
+  const hundredWord = BELOW_HUNDRED[Math.trunc(n / 100)] + HUNDRED_SUFFIX
   const remainder = n % 100
 
-  if (remainder === 0) {
-    return BELOW_HUNDRED[hundreds] + ' ' + HUNDRED
-  }
-  return BELOW_HUNDRED[hundreds] + ' ' + HUNDRED + ' ' + BELOW_HUNDRED[remainder]
+  return remainder === 0 ? hundredWord : hundredWord + ' ' + BELOW_HUNDRED[remainder]
 }
 
 // ============================================================================
@@ -181,19 +189,25 @@ function toCardinal(value) {
 /**
  * Converts a positive integer to Marathi ordinal words.
  *
- * Marathi ordinals: First 6 are irregular, then add -वा suffix.
+ * The suffix goes on the last word: -वा after a vowel, -ावा after a consonant,
+ * which also shortens a long ī before that consonant (वीस -> विसावा). A final
+ * नऊ becomes नववा at any size.
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Marathi ordinal words
  */
 function integerToOrdinal(n) {
-  // Special ordinals for 1-6
-  if (n >= 1n && n <= 6n) {
-    return ORDINAL_SPECIAL[Number(n)]
-  }
+  if (n < 10n) return ORDINALS_BELOW_TEN[Number(n)]
 
-  // For 7 and above, add suffix to cardinal
   const cardinal = integerToWords(n)
-  return cardinal + ORDINAL_SUFFIX
+  if (n % 100n === 9n) {
+    return cardinal.slice(0, -BELOW_HUNDRED[9].length) + ORDINALS_BELOW_TEN[9]
+  }
+  if (ENDS_IN_VOWEL_SIGN.test(cardinal)) return cardinal + ORDINAL_SUFFIX
+
+  const stem = cardinal.at(-2) === VOWEL_SIGN_II
+    ? cardinal.slice(0, -2) + VOWEL_SIGN_I + cardinal.slice(-1)
+    : cardinal
+  return stem + VOWEL_SIGN_AA + ORDINAL_SUFFIX
 }
 
 /**
@@ -207,6 +221,7 @@ function integerToOrdinal(n) {
  * toOrdinal(2)    // 'दुसरा'
  * toOrdinal(3)    // 'तिसरा'
  * toOrdinal(10)   // 'दहावा'
+ * toOrdinal(20)   // 'विसावा'
  */
 function toOrdinal(value) {
   const integerPart = parseOrdinalValue(value)

@@ -25,27 +25,34 @@ import { bn as CURRENCY_VOCAB, assertCurrencyExponent } from './utils/currency-v
 const ZERO = 'শূন্য'
 const NEGATIVE = 'মাইনাস'
 const DECIMAL_SEP = 'দশমিক'
+// Joined to its digit: একশত, দুইশত
 const HUNDRED = 'শত'
 
 // ============================================================================
 // Ordinal Vocabulary
 // ============================================================================
 
-// Ordinal suffix (adds to cardinal for numbers >= 7)
+// Ordinal suffix (added to the cardinal from 19 up)
 const ORDINAL_SUFFIX = 'তম'
 
-// Special ordinals for first few numbers (1-6 have irregular forms)
-const ORDINAL_SPECIAL = ['', 'প্রথম', 'দ্বিতীয়', 'তৃতীয়', 'চতুর্থ', 'পঞ্চম', 'ষষ্ঠ']
+// 1-18 have their own ordinals, as listed in the Bangla Academy's dictionary
+// (আধুনিক বাংলা অভিধান, 2016, appendix খ). Index 0 is unused.
+const ORDINAL_SPECIAL = [
+  ['', 'প্রথম', 'দ্বিতীয়', 'তৃতীয়', 'চতুর্থ', 'পঞ্চম', 'ষষ্ঠ', 'সপ্তম', 'অষ্টম', 'নবম'],
+  ['দশম', 'একাদশ', 'দ্বাদশ', 'ত্রয়োদশ', 'চতুর্দশ', 'পঞ্চদশ', 'ষোড়শ', 'সপ্তদশ', 'অষ্টাদশ'],
+].flat()
+const ORDINAL_HUNDREDTH = 'শততম'
 
+// Spelled as in the Bangla Academy's dictionary (আধুনিক বাংলা অভিধান, 2016)
 const BELOW_HUNDRED = [
   ['শূন্য', 'এক', 'দুই', 'তিন', 'চার', 'পাঁচ', 'ছয়', 'সাত', 'আট', 'নয়'],
-  ['দশ', 'এগারো', 'বারো', 'তেরো', 'চৌদ্দ', 'পনেরো', 'ষোল', 'সতেরো', 'আঠারো', 'উনিশ'],
-  ['বিশ', 'একুশ', 'বাইশ', 'তেইশ', 'চব্বিশ', 'পঁচিশ', 'ছাব্বিশ', 'সাতাশ', 'আঠাশ', 'উনত্রিশ'],
+  ['দশ', 'এগারো', 'বারো', 'তেরো', 'চৌদ্দ', 'পনেরো', 'ষোলো', 'সতেরো', 'আঠারো', 'উনিশ'],
+  ['বিশ', 'একুশ', 'বাইশ', 'তেইশ', 'চব্বিশ', 'পঁচিশ', 'ছাব্বিশ', 'সাতাশ', 'আটাশ', 'উনত্রিশ'],
   ['ত্রিশ', 'একত্রিশ', 'বত্রিশ', 'তেত্রিশ', 'চৌত্রিশ', 'পঁয়ত্রিশ', 'ছত্রিশ', 'সাঁইত্রিশ', 'আটত্রিশ', 'উনচল্লিশ'],
-  ['চল্লিশ', 'একচল্লিশ', 'বেয়াল্লিশ', 'তেতাল্লিশ', 'চুয়াল্লিশ', 'পঁয়তাল্লিশ', 'ছেচল্লিশ', 'সাতচল্লিশ', 'আটচল্লিশ', 'উনপঞ্চাশ'],
+  ['চল্লিশ', 'একচল্লিশ', 'বিয়াল্লিশ', 'তেতাল্লিশ', 'চুয়াল্লিশ', 'পঁয়তাল্লিশ', 'ছেচল্লিশ', 'সাতচল্লিশ', 'আটচল্লিশ', 'উনপঞ্চাশ'],
   ['পঞ্চাশ', 'একান্ন', 'বাহান্ন', 'তিপ্পান্ন', 'চুয়ান্ন', 'পঞ্চান্ন', 'ছাপ্পান্ন', 'সাতান্ন', 'আটান্ন', 'উনষাট'],
-  ['ষাট', 'একষট্টি', 'বাষট্টি', 'তেষট্টি', 'চৌষট্টি', 'পঁয়ষট্টি', 'ছেষট্টি', 'সাতষট্টি', 'আটষট্টি', 'ঊনসত্তর'],
-  ['সত্তর', 'একাত্তর', 'বাহাত্তর', 'তেহাত্তর', 'চুয়াত্তর', 'পঁচাত্তর', 'ছিয়াত্তর', 'সাতাত্তর', 'আটাত্তর', 'উনআশি'],
+  ['ষাট', 'একষট্টি', 'বাষট্টি', 'তেষট্টি', 'চৌষট্টি', 'পঁয়ষট্টি', 'ছেষট্টি', 'সাতষট্টি', 'আটষট্টি', 'উনসত্তর'],
+  ['সত্তর', 'একাত্তর', 'বাহাত্তর', 'তিয়াত্তর', 'চুয়াত্তর', 'পঁচাত্তর', 'ছিয়াত্তর', 'সাতাত্তর', 'আটাত্তর', 'উনআশি'],
   ['আশি', 'একাশি', 'বিরাশি', 'তিরাশি', 'চুরাশি', 'পঁচাশি', 'ছিয়াশি', 'সাতাশি', 'আটাশি', 'উননব্বই'],
   ['নব্বই', 'একানব্বই', 'বিরানব্বই', 'তিরানব্বই', 'চুরানব্বই', 'পঁচানব্বই', 'ছিয়ানব্বই', 'সাতানব্বই', 'আটানব্বই', 'নিরানব্বই'],
 ].flat()
@@ -77,9 +84,9 @@ function buildSegment(n) {
   const remainder = n % 100
 
   if (remainder === 0) {
-    return BELOW_HUNDRED[hundreds] + ' ' + HUNDRED
+    return BELOW_HUNDRED[hundreds] + HUNDRED
   }
-  return BELOW_HUNDRED[hundreds] + ' ' + HUNDRED + ' ' + BELOW_HUNDRED[remainder]
+  return BELOW_HUNDRED[hundreds] + HUNDRED + ' ' + BELOW_HUNDRED[remainder]
 }
 
 // ============================================================================
@@ -198,19 +205,15 @@ function toCardinal(value) {
 /**
  * Converts a positive integer to Bengali ordinal words.
  *
- * Bengali ordinals: First 6 are irregular, then add -তম suffix.
+ * 1st-18th and 100th have their own words; every other ordinal is the
+ * cardinal plus -তম, including larger numbers that end in 1-18.
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Bengali ordinal words
  */
 function integerToOrdinal(n) {
-  // Special ordinals for 1-6
-  if (n >= 1n && n <= 6n) {
-    return ORDINAL_SPECIAL[Number(n)]
-  }
-
-  // For 7 and above, add suffix to cardinal
-  const cardinal = integerToWords(n)
-  return cardinal + ORDINAL_SUFFIX
+  if (n < BigInt(ORDINAL_SPECIAL.length)) return ORDINAL_SPECIAL[Number(n)]
+  if (n === 100n) return ORDINAL_HUNDREDTH
+  return integerToWords(n) + ORDINAL_SUFFIX
 }
 
 /**
@@ -223,7 +226,7 @@ function integerToOrdinal(n) {
  * toOrdinal(1)    // 'প্রথম'
  * toOrdinal(2)    // 'দ্বিতীয়'
  * toOrdinal(3)    // 'তৃতীয়'
- * toOrdinal(10)   // 'দশতম'
+ * toOrdinal(10)   // 'দশম'
  */
 function toOrdinal(value) {
   const integerPart = parseOrdinalValue(value)

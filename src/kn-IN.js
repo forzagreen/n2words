@@ -8,6 +8,9 @@
  * - Kannada script
  * - 3-2-2 grouping pattern (last 3 digits, then groups of 2)
  * - Complete word forms for 0-99
+ * - Fused hundreds: ಇನ್ನೂರು (200), ಮುನ್ನೂರು (300), ನಾನೂರು (400)
+ * - A hundred or thousand takes the genitive before a smaller number: ಸಾವಿರದ ಐನೂರ ಒಂದು
+ * - Ordinals end in -ನೇ, and a final -ು drops before it: ಹತ್ತು → ಹತ್ತನೇ (10th)
  * - Per-digit decimal reading
  */
 
@@ -26,17 +29,19 @@ import { kn as CURRENCY_VOCAB, assertCurrencyExponent } from './utils/currency-v
 const ZERO = 'ಸೊನ್ನೆ'
 const NEGATIVE = 'ಋಣಾತ್ಮಕ'
 const DECIMAL_SEP = 'ದಶಮಾಂಶ'
-const HUNDRED = 'ನೂರು'
 
 // ============================================================================
 // Ordinal Vocabulary
 // ============================================================================
 
-// Ordinal suffix
 const ORDINAL_SUFFIX = 'ನೇ'
 
-// Special ordinals for first few numbers
-const ORDINAL_SPECIAL = ['', 'ಮೊದಲನೇ', 'ಎರಡನೇ', 'ಮೂರನೇ', 'ನಾಲ್ಕನೇ', 'ಐದನೇ', 'ಆರನೇ']
+// 1 on its own. Inside a larger number it is regular: ಇಪ್ಪತ್ತೊಂದನೇ (21st)
+const ORDINAL_FIRST = 'ಮೊದಲನೇ'
+
+// Final vowel signs that change before the suffix
+const VOWEL_SIGN_U = '\u0CC1' // dropped: ಹತ್ತು → ಹತ್ತನೇ
+const VOWEL_SIGN_I = '\u0CBF' // takes a linking ಯ: ಕೋಟಿ → ಕೋಟಿಯನೇ
 
 const BELOW_HUNDRED = [
   ['ಸೊನ್ನೆ', 'ಒಂದು', 'ಎರಡು', 'ಮೂರು', 'ನಾಲ್ಕು', 'ಐದು', 'ಆರು', 'ಏಳು', 'ಎಂಟು', 'ಒಂಬತ್ತು'],
@@ -50,6 +55,10 @@ const BELOW_HUNDRED = [
   ['ಎಂಬತ್ತು', 'ಎಂಬತ್ತೊಂದು', 'ಎಂಬತ್ತೆರಡು', 'ಎಂಬತ್ತಮೂರು', 'ಎಂಬತ್ತನಾಲ್ಕು', 'ಎಂಬತ್ತೈದು', 'ಎಂಬತ್ತಾರು', 'ಎಂಬತ್ತೇಳು', 'ಎಂಬತ್ತೆಂಟು', 'ಎಂಬತ್ತೊಂಬತ್ತು'],
   ['ತೊಂಬತ್ತು', 'ತೊಂಬತ್ತೊಂದು', 'ತೊಂಬತ್ತೆರಡು', 'ತೊಂಬತ್ತಮೂರು', 'ತೊಂಬತ್ತನಾಲ್ಕು', 'ತೊಂಬತ್ತೈದು', 'ತೊಂಬತ್ತಾರು', 'ತೊಂಬತ್ತೇಳು', 'ತೊಂಬತ್ತೆಂಟು', 'ತೊಂಬತ್ತೊಂಬತ್ತು'],
 ].flat()
+
+const HUNDREDS = ['', 'ಒಂದು ನೂರು', 'ಇನ್ನೂರು', 'ಮುನ್ನೂರು', 'ನಾನೂರು', 'ಐನೂರು', 'ಆರುನೂರು', 'ಏಳುನೂರು', 'ಎಂಟುನೂರು', 'ಒಂಬೈನೂರು']
+
+const THOUSAND_GENITIVE = 'ಸಾವಿರದ'
 
 // Scale words: index 0 = units (empty), 1 = thousand, 2 = lakh, 3 = crore, etc.
 const SCALE_WORDS = ['', 'ಸಾವಿರ', 'ಲಕ್ಷ', 'ಕೋಟಿ', 'ಅಬ್ಜ', 'ಖರ್ವ', 'ನೀಲ', 'ಪದ್ಮ', 'ಶಂಖ']
@@ -74,13 +83,12 @@ function buildSegment(n) {
   if (n === 0) return ''
   if (n < 100) return BELOW_HUNDRED[n]
 
-  const hundreds = Math.trunc(n / 100)
+  const hundredWord = HUNDREDS[Math.trunc(n / 100)]
   const remainder = n % 100
 
-  if (remainder === 0) {
-    return BELOW_HUNDRED[hundreds] + ' ' + HUNDRED
-  }
-  return BELOW_HUNDRED[hundreds] + ' ' + HUNDRED + ' ' + BELOW_HUNDRED[remainder]
+  if (remainder === 0) return hundredWord
+  // Genitive: ನೂರು → ನೂರ (drop the final vowel sign)
+  return hundredWord.slice(0, -1) + ' ' + BELOW_HUNDRED[remainder]
 }
 
 // ============================================================================
@@ -127,7 +135,7 @@ function integerToWords(n) {
     }
 
     if (i > 0 && SCALE_WORDS[i]) {
-      words.push(SCALE_WORDS[i])
+      words.push(i === 1 && segments[0] > 0 ? THOUSAND_GENITIVE : SCALE_WORDS[i])
     }
   }
 
@@ -181,18 +189,16 @@ function toCardinal(value) {
 /**
  * Converts a positive integer to Kannada ordinal words.
  *
- * Kannada ordinals: First 6 are special, then add -ನೇ suffix.
+ * The suffix joins the last word of the cardinal, which loses a final -ು.
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Kannada ordinal words
  */
 function integerToOrdinal(n) {
-  // Special ordinals for 1-6
-  if (n >= 1n && n <= 6n) {
-    return ORDINAL_SPECIAL[Number(n)]
-  }
+  if (n === 1n) return ORDINAL_FIRST
 
-  // For 7 and above, add suffix to cardinal
   const cardinal = integerToWords(n)
+  if (cardinal.endsWith(VOWEL_SIGN_U)) return cardinal.slice(0, -1) + ORDINAL_SUFFIX
+  if (cardinal.endsWith(VOWEL_SIGN_I)) return cardinal + 'ಯ' + ORDINAL_SUFFIX
   return cardinal + ORDINAL_SUFFIX
 }
 
@@ -205,7 +211,7 @@ function integerToOrdinal(n) {
  * @example
  * toOrdinal(1)    // 'ಮೊದಲನೇ'
  * toOrdinal(2)    // 'ಎರಡನೇ'
- * toOrdinal(10)   // 'ಹತ್ತುನೇ'
+ * toOrdinal(10)   // 'ಹತ್ತನೇ'
  */
 function toOrdinal(value) {
   const integerPart = parseOrdinalValue(value)
