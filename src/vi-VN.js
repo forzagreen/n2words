@@ -7,7 +7,7 @@
  * - Special pronunciation: "lăm" for 5 in tens position, "mốt" for final 1
  * - "Lẻ" (odd/extra) marker when tens place is zero after hundreds
  * - After a higher group the hundreds are always said: 1045 is "một nghìn không trăm bốn mươi lăm"
- * - Short scale system with Vietnamese words (nghìn, triệu, tỷ)
+ * - Billions are counted as one number, with "tỷ" said once after it: 1500 billion is "một nghìn năm trăm tỷ"
  */
 
 import { parseCardinalValue } from './utils/parse-cardinal.js'
@@ -26,8 +26,8 @@ import { vi as CURRENCY_VOCAB, assertCurrencyExponent } from './utils/currency-v
 const ONES = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín']
 
 // Scale words indexed by scale level (0 = units, 1 = thousands, etc.)
-// Vietnamese composes large numbers by cycling nghìn/triệu/tỷ and appending
-// another tỷ every three groups. The recursion past tỷ tỷ (10^18) is rarely used
+// nghìn and triệu count within a period of three groups; tỷ closes the second
+// period and tỷ tỷ the third. The recursion past tỷ tỷ (10^18) is rarely used
 // and not firmly fixed, so the table stops at that scale word rather than invent
 // more; the ceiling then falls where the next one would be needed (see below).
 const SCALES = [
@@ -35,10 +35,11 @@ const SCALES = [
   'nghìn',
   'triệu',
   'tỷ',
-  'nghìn tỷ',
-  'triệu tỷ',
+  'nghìn',
+  'triệu',
   'tỷ tỷ',
 ]
+const PERIOD = 3 // groups per period: units, nghìn, triệu
 
 // 3-digit grouping with SCALES[0] = '' (units); the highest scale word is
 // tỷ tỷ at index 6 (10^18), so values from 10^(3 * SCALES.length) up have no scale word.
@@ -210,15 +211,21 @@ function buildLargeNumberWords(n) {
     pos += segmentSize
   }
 
-  // Convert segments to words, skipping the empty ones
+  // Convert segments to words, skipping the empty ones. The word that closes a
+  // period (tỷ, tỷ tỷ) is said once, after the last group, if any group in it was said.
   const parts = []
+  let periodSaid = false
   for (let i = 0; i < segments.length; i++) {
     const segment = segments[i]
-    if (segment === 0) continue
+    const level = segments.length - 1 - i
+    const closesPeriod = level % PERIOD === 0
 
-    parts.push(i === 0 ? buildSegment(segment) : buildFollowingSegment(segment))
-    const scale = SCALES[segments.length - 1 - i]
-    if (scale) parts.push(scale)
+    if (segment > 0) {
+      parts.push(i === 0 ? buildSegment(segment) : buildFollowingSegment(segment))
+      periodSaid = true
+    }
+    if (level > 0 && (closesPeriod ? periodSaid : segment > 0)) parts.push(SCALES[level])
+    if (closesPeriod) periodSaid = false
   }
   return parts.join(' ')
 }
