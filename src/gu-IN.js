@@ -26,7 +26,6 @@ import { gu as CURRENCY_VOCAB, assertCurrencyExponent } from './utils/currency-v
 const ZERO = 'શૂન્ય'
 const NEGATIVE = 'ઋણ'
 const DECIMAL_SEP = 'દશાંશ'
-const HUNDRED = 'સો'
 
 // ============================================================================
 // Ordinal Vocabulary
@@ -51,6 +50,9 @@ const BELOW_HUNDRED = [
   ['નેવું', 'એકાણું', 'બાણું', 'ત્રાણું', 'ચોરાણું', 'પંચાણું', 'છન્નું', 'સત્તાણું', 'અઠ્ઠાણું', 'નવ્વાણું'],
 ].flat()
 
+// Hundreds are single words, and 200 shortens બે to બ.
+const HUNDREDS = ['', 'એકસો', 'બસો', 'ત્રણસો', 'ચારસો', 'પાંચસો', 'છસો', 'સાતસો', 'આઠસો', 'નવસો']
+
 // Scale words: index 0 = units (empty), 1 = thousand, 2 = lakh, 3 = crore, etc.
 const SCALE_WORDS = ['', 'હજાર', 'લાખ', 'કરોડ', 'અબજ', 'ખરબ', 'નીલ', 'પદ્મ', 'શંખ']
 
@@ -74,13 +76,11 @@ function buildSegment(n) {
   if (n === 0) return ''
   if (n < 100) return BELOW_HUNDRED[n]
 
-  const hundreds = Math.trunc(n / 100)
+  const hundreds = HUNDREDS[Math.trunc(n / 100)]
   const remainder = n % 100
 
-  if (remainder === 0) {
-    return BELOW_HUNDRED[hundreds] + ' ' + HUNDRED
-  }
-  return BELOW_HUNDRED[hundreds] + ' ' + HUNDRED + ' ' + BELOW_HUNDRED[remainder]
+  if (remainder === 0) return hundreds
+  return hundreds + ' ' + BELOW_HUNDRED[remainder]
 }
 
 // ============================================================================
