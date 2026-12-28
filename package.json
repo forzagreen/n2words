@@ -163,7 +163,7 @@
     "rimraf": "^6.1.5",
     "rollup": "^4.71.0",
     "tinybench": "^6.2.3",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "overrides": {
     "test-exclude": {

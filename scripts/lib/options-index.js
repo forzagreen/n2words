@@ -12,8 +12,8 @@
  */
 
 import { resolve } from 'node:path'
-import { API } from 'typescript/unstable/sync'
-import { isFunctionDeclaration, isIdentifier } from 'typescript/unstable/ast'
+import { API } from 'typescript/sync'
+import { isFunctionDeclaration, isIdentifier } from 'typescript/ast'
 
 /**
  * @typedef {Object} OptionInfo
@@ -32,8 +32,8 @@ export const FORM_FUNCTIONS = { toCardinal: 'cardinal', toOrdinal: 'ordinal', to
  * markdown renderer expects: a string-literal union becomes
  * `('a'|'b')`, everything else uses its plain type name (`boolean`, `string`).
  *
- * @param {import('typescript/unstable/sync').Checker} checker
- * @param {import('typescript/unstable/sync').Type} propType
+ * @param {import('typescript/sync').Checker} checker
+ * @param {import('typescript/sync').Type} propType
  * @returns {string}
  */
 function toDocType(checker, propType) {
@@ -55,10 +55,10 @@ function toDocType(checker, propType) {
  * checker (the same view TypeScript exposes to consumers), so the docs can't
  * drift from comment formatting the way the old regex scrape could.
  *
- * Uses `typescript/unstable/sync`, the native-compiler ("tsgo") API that
- * replaced the classic `ts.createProgram` surface in typescript@7 — the
- * client spawns the bundled tsgo binary as a subprocess and talks to it
- * per-request, so the `API` instance is closed once extraction is done.
+ * Uses `typescript/sync`, the compiler API typescript@7.1 ships in place of
+ * the classic `ts.createProgram` surface — the client spawns the bundled
+ * native `tsc` binary as a subprocess and talks to it per-request, so the
+ * `API` instance is closed once extraction is done.
  *
  * @param {string[]} codes Language codes
  * @param {Map<string, object>} mods Code -> module namespace (for `<form>Defaults` exports)
@@ -72,10 +72,8 @@ export function buildOptionsIndex(codes, mods) {
     // it means compiler options can't drift between editor/CI type-checking
     // and this doc generator.
     const configFileName = resolve('src/tsconfig.json')
-    api.parseConfigFile(configFileName)
-    const openFiles = codes.map(code => resolve('src', `${code}.js`))
-    const snapshot = api.updateSnapshot({ openFiles })
-    const project = snapshot.getProject(configFileName)
+    const snapshot = api.createSnapshot({ openProjects: [configFileName] })
+    const project = snapshot.getConfiguredProject(configFileName)
     if (!project) {
       throw new Error(`Could not load project "${configFileName}" — cannot extract options`)
     }
