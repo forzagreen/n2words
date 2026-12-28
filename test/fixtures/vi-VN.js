@@ -70,14 +70,24 @@ export const cardinal = [
   [9539, 'chín nghìn năm trăm ba mươi chín'],
   [1_000_000, 'một triệu'],
   [10_010, 'mười nghìn không trăm mười'],
-  [1_000_001, 'một triệu lẻ một'],
-  [2_075_005, 'hai triệu bảy mươi lăm nghìn không trăm lẻ năm'],
-  [5_011_012, 'năm triệu mười một nghìn không trăm mười hai'],
+  [1_000_001, 'một triệu không trăm lẻ một'],
+  [1_000_100, 'một triệu một trăm'],
+  [1_350_050, 'một triệu ba trăm năm mươi nghìn không trăm năm mươi'],
+  [2_075_005, 'hai triệu không trăm bảy mươi lăm nghìn không trăm lẻ năm'],
+  [2_076_244, 'hai triệu không trăm bảy mươi sáu nghìn hai trăm bốn mươi bốn'],
+  [5_011_012, 'năm triệu không trăm mười một nghìn không trăm mười hai'],
   [4_000_000, 'bốn triệu'],
+  [3_000_000_007, 'ba tỷ không trăm lẻ bảy'],
+  [1_045_000_000, 'một tỷ không trăm bốn mươi lăm triệu'],
+  [1_500_000_000_000, 'một nghìn năm trăm tỷ'],
   [10_000_000_000_000, 'mười nghìn tỷ'],
   [100_000_000_000_000, 'một trăm nghìn tỷ'],
+  [436_059_742_000_000, 'bốn trăm ba mươi sáu nghìn không trăm năm mươi chín tỷ bảy trăm bốn mươi hai triệu'],
   [1_000_000_000_000_000n, 'một triệu tỷ'],
+  [1_350_050_000_000_000n, 'một triệu ba trăm năm mươi nghìn không trăm năm mươi tỷ'],
+  [2_279_735_577_000_000n, 'hai triệu hai trăm bảy mươi chín nghìn bảy trăm ba mươi lăm tỷ năm trăm bảy mươi bảy triệu'],
   [1_000_000_000_000_000_000n, 'một tỷ tỷ'],
+  [18_446_744_073_709_551_615n, 'mười tám tỷ tỷ bốn trăm bốn mươi sáu triệu bảy trăm bốn mươi bốn nghìn không trăm bảy mươi ba tỷ bảy trăm lẻ chín triệu năm trăm năm mươi mốt nghìn sáu trăm mười lăm'],
 ]
 
 /**
@@ -125,6 +135,8 @@ export const ordinal = [
 
   // Millions
   [1000000, 'thứ một triệu'],
+  [1_000_001, 'thứ một triệu không trăm lẻ một'],
+  [1_500_000_000_000, 'thứ một nghìn năm trăm tỷ'],
 ]
 
 /**
@@ -149,6 +161,8 @@ export const currency = [
   [10000, 'mười nghìn đồng'],
   [100000, 'một trăm nghìn đồng'],
   [1000000, 'một triệu đồng'],
+  [1_005_000, 'một triệu không trăm lẻ năm nghìn đồng'],
+  [1_150_195_000_000, 'một nghìn một trăm năm mươi tỷ một trăm chín mươi lăm triệu đồng'],
 
   // Negative amounts
   [-1, 'âm một đồng'],
