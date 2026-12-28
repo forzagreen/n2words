@@ -491,8 +491,9 @@ function buildLargeOrdinal(n) {
         result += buildOrdinalSegment(segment)
       }
       else if (segment === 1 && i > 0) {
-        // Exact scale: duizendste, miljoenste, etc.
-        if (i === 1) {
+        // Exact scale: duizendste, miljoenste, etc. "Een" only follows a higher
+        // scale: "een miljard een miljoenste".
+        if (i === 1 || !result) {
           result += SCALE_ORDINAL[i]
         }
         else {
