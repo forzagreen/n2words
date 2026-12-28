@@ -114,7 +114,7 @@ reference.
 |`am-Latn-ET`|Amharic (Latin, Ethiopia)|10^12 - 1|10^12 - 1|10^12 - 1 [*](#amharic-latin-ethiopia-am-latn-et)|
 |`ar-SA`|Arabic (Saudi Arabia)|10^24 - 1 [*](#arabic-saudi-arabia-ar-sa)|10^24 - 1 [*](#arabic-saudi-arabia-ar-sa)|10^24 - 1 [*](#arabic-saudi-arabia-ar-sa)|
 |`az-AZ`|Azerbaijani (Azerbaijan)|10^21 - 1|10^21 - 1|10^21 - 1 [*](#azerbaijani-azerbaijan-az-az)|
-|`bn-BD`|Bangla (Bangladesh)|10^19 - 1|10^19 - 1|10^19 - 1 [*](#bangla-bangladesh-bn-bd)|
+|`bn-BD`|Bangla (Bangladesh)|∞|∞|∞ [*](#bangla-bangladesh-bn-bd)|
 |`cs-CZ`|Czech (Czechia)|10^30 - 1|10^30 - 1|10^30 - 1 [*](#czech-czechia-cs-cz)|
 |`da-DK`|Danish (Denmark)|10^30 - 1|10^30 - 1|10^30 - 1 [*](#danish-denmark-da-dk)|
 |`de-DE`|German (Germany)|10^30 - 1|10^30 - 1|10^30 - 1 [*](#german-germany-de-de)|
