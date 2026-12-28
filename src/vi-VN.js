@@ -6,6 +6,7 @@
  * Vietnamese-specific rules:
  * - Special pronunciation: "lăm" for 5 in tens position, "mốt" for final 1
  * - "Lẻ" (odd/extra) marker when tens place is zero after hundreds/scales
+ * - After "nghìn" the hundreds are always said: 1045 is "một nghìn không trăm bốn mươi lăm"
  * - Short scale system with Vietnamese words (nghìn, triệu, tỷ)
  */
 
@@ -56,8 +57,9 @@ const LE = 'lẻ' // "odd/extra" marker for gaps
 // ============================================================================
 
 const ORDINAL_PREFIX = 'thứ'
-// First is special: "thứ nhất" (not "thứ một")
+// First and fourth are special: "thứ nhất" (not "thứ một") and "thứ tư" (not "thứ bốn")
 const ORDINAL_ONE = 'nhất'
+const ORDINAL_FOUR = 'tư'
 
 // Special forms
 const MOT_FINAL = 'mốt' // 1 in tens position (21, 31, etc.)
@@ -148,6 +150,15 @@ function buildLeSegment(n) {
   return LE + ' ' + buildBelowHundred(n)
 }
 
+/**
+ * Builds the last group (1-99) after "nghìn", where the missing hundreds are said as "không trăm".
+ * @param {number} n - Integer in range 1-99
+ * @returns {string} Vietnamese words
+ */
+function buildAfterThousand(n) {
+  return ZERO + ' ' + HUNDRED + ' ' + (n < 10 ? buildLeSegment(n) : buildBelowHundred(n))
+}
+
 // ============================================================================
 // Conversion Functions
 // ============================================================================
@@ -181,9 +192,9 @@ function integerToWords(n) {
       return thousandsWords
     }
 
-    // Check if remainder needs "lẻ" marker (< 100)
+    // No hundreds: they are said as "không trăm"
     if (remainder < 100) {
-      return thousandsWords + ' ' + buildLeSegment(remainder)
+      return thousandsWords + ' ' + buildAfterThousand(remainder)
     }
 
     return thousandsWords + ' ' + buildSegment(remainder)
@@ -245,12 +256,13 @@ function buildLargeNumberWords(n) {
   // Check if final segment needs "lẻ" marker (remainder <= 99 after scale word)
   const lastSegment = segments[segments.length - 1]
   if (lastSegment > 0 && lastSegment <= 99) {
-    // Last segment is small (no hundreds), needs "lẻ" after scale word
+    // Last segment is small (no hundreds), needs "không trăm" after "nghìn" and "lẻ" after other scale words
     let result = parts[0]
     for (let i = 1; i < partsLen - 1; i++) {
       result += ' ' + parts[i]
     }
-    return result + ' ' + buildLeSegment(lastSegment)
+    const followsThousand = segments[segments.length - 2] > 0
+    return result + ' ' + (followsThousand ? buildAfterThousand(lastSegment) : buildLeSegment(lastSegment))
   }
 
   // Join with spaces
@@ -330,14 +342,17 @@ function toCardinal(value) {
  * Converts a non-negative integer to Vietnamese ordinal words.
  *
  * Vietnamese ordinals use "thứ" prefix + cardinal number.
- * Special case: "thứ nhất" for 1st (not "thứ một").
+ * Special cases: "thứ nhất" for 1st (not "thứ một") and "thứ tư" for 4th (not "thứ bốn").
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Vietnamese ordinal words
  */
 function integerToOrdinal(n) {
-  // Special case: 1st is "thứ nhất"
+  // Special cases: 1st is "thứ nhất" and 4th is "thứ tư"
   if (n === 1n) {
     return ORDINAL_PREFIX + ' ' + ORDINAL_ONE
+  }
+  if (n === 4n) {
+    return ORDINAL_PREFIX + ' ' + ORDINAL_FOUR
   }
 
   // All others: "thứ" + cardinal

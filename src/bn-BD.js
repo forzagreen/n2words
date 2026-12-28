@@ -25,6 +25,7 @@ import { bn as CURRENCY_VOCAB, assertCurrencyExponent } from './utils/currency-v
 const ZERO = 'শূন্য'
 const NEGATIVE = 'মাইনাস'
 const DECIMAL_SEP = 'দশমিক'
+// Joined to its digit: একশত, দুইশত
 const HUNDRED = 'শত'
 
 // ============================================================================
@@ -83,9 +84,9 @@ function buildSegment(n) {
   const remainder = n % 100
 
   if (remainder === 0) {
-    return BELOW_HUNDRED[hundreds] + ' ' + HUNDRED
+    return BELOW_HUNDRED[hundreds] + HUNDRED
   }
-  return BELOW_HUNDRED[hundreds] + ' ' + HUNDRED + ' ' + BELOW_HUNDRED[remainder]
+  return BELOW_HUNDRED[hundreds] + HUNDRED + ' ' + BELOW_HUNDRED[remainder]
 }
 
 // ============================================================================
