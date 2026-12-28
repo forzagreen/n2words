@@ -5,8 +5,8 @@
  *
  * Vietnamese-specific rules:
  * - Special pronunciation: "lăm" for 5 in tens position, "mốt" for final 1
- * - "Lẻ" (odd/extra) marker when tens place is zero after hundreds/scales
- * - After "nghìn" the hundreds are always said: 1045 is "một nghìn không trăm bốn mươi lăm"
+ * - "Lẻ" (odd/extra) marker when tens place is zero after hundreds
+ * - After a higher group the hundreds are always said: 1045 is "một nghìn không trăm bốn mươi lăm"
  * - Short scale system with Vietnamese words (nghìn, triệu, tỷ)
  */
 
@@ -137,26 +137,13 @@ function buildSegment(n) {
 }
 
 /**
- * Builds "lẻ" prefixed word for small remainders (1-99) after scale words.
- * @param {number} n - Integer in range 0-99
+ * Builds a group (1-999) that follows a higher one, where missing hundreds are said as "không trăm".
+ * @param {number} n - Integer in range 1-999
  * @returns {string} Vietnamese words
  */
-function buildLeSegment(n) {
-  if (n === 0) return ''
-  if (n < 10) {
-    // Use "năm" not "lăm" after lẻ
-    return LE + ' ' + (n === 5 ? 'năm' : ONES[n])
-  }
-  return LE + ' ' + buildBelowHundred(n)
-}
-
-/**
- * Builds the last group (1-99) after "nghìn", where the missing hundreds are said as "không trăm".
- * @param {number} n - Integer in range 1-99
- * @returns {string} Vietnamese words
- */
-function buildAfterThousand(n) {
-  return ZERO + ' ' + HUNDRED + ' ' + (n < 10 ? buildLeSegment(n) : buildBelowHundred(n))
+function buildFollowingSegment(n) {
+  if (n >= 100) return buildSegment(n)
+  return ZERO + ' ' + HUNDRED + ' ' + (n < 10 ? LE + ' ' + ONES[n] : buildBelowHundred(n))
 }
 
 // ============================================================================
@@ -192,12 +179,7 @@ function integerToWords(n) {
       return thousandsWords
     }
 
-    // No hundreds: they are said as "không trăm"
-    if (remainder < 100) {
-      return thousandsWords + ' ' + buildAfterThousand(remainder)
-    }
-
-    return thousandsWords + ' ' + buildSegment(remainder)
+    return thousandsWords + ' ' + buildFollowingSegment(remainder)
   }
 
   // For numbers >= 1,000,000, use scale decomposition
@@ -228,49 +210,17 @@ function buildLargeNumberWords(n) {
     pos += segmentSize
   }
 
-  // Convert segments to words
+  // Convert segments to words, skipping the empty ones
   const parts = []
-  let scaleIndex = segments.length - 1
-
   for (let i = 0; i < segments.length; i++) {
     const segment = segments[i]
-    if (segment !== 0) {
-      const words = buildSegment(segment)
-      if (words) {
-        if (scaleIndex > 0) {
-          parts.push(words + ' ' + SCALES[scaleIndex])
-        }
-        else {
-          parts.push(words)
-        }
-      }
-    }
-    scaleIndex--
-  }
+    if (segment === 0) continue
 
-  // Join with "lẻ" logic for small remainders
-  const partsLen = parts.length
-  if (partsLen === 0) return ZERO
-  if (partsLen === 1) return parts[0]
-
-  // Check if final segment needs "lẻ" marker (remainder <= 99 after scale word)
-  const lastSegment = segments[segments.length - 1]
-  if (lastSegment > 0 && lastSegment <= 99) {
-    // Last segment is small (no hundreds), needs "không trăm" after "nghìn" and "lẻ" after other scale words
-    let result = parts[0]
-    for (let i = 1; i < partsLen - 1; i++) {
-      result += ' ' + parts[i]
-    }
-    const followsThousand = segments[segments.length - 2] > 0
-    return result + ' ' + (followsThousand ? buildAfterThousand(lastSegment) : buildLeSegment(lastSegment))
+    parts.push(i === 0 ? buildSegment(segment) : buildFollowingSegment(segment))
+    const scale = SCALES[segments.length - 1 - i]
+    if (scale) parts.push(scale)
   }
-
-  // Join with spaces
-  let result = parts[0]
-  for (let i = 1; i < partsLen; i++) {
-    result += ' ' + parts[i]
-  }
-  return result
+  return parts.join(' ')
 }
 
 /**
