@@ -37,6 +37,21 @@ const ORDINAL_SUFFIX = 'واں'
 // Special ordinals for first few numbers
 const ORDINAL_SPECIAL = ['', 'پہلا', 'دوسرا', 'تیسرا', 'چوتھا', 'پانچواں', 'چھٹا']
 
+// Endings the suffix alone gets wrong, keyed by the last two digits. 9 drops a
+// و, and the final ہ of 11 to 18 becomes ھ (Imla Nama, chapter on numbers, rule 4).
+/** @type {Record<number, string>} */
+const ORDINAL_ENDING = {
+  9: 'نواں',
+  11: 'گیارھواں',
+  12: 'بارھواں',
+  13: 'تیرھواں',
+  14: 'چودھواں',
+  15: 'پندرھواں',
+  16: 'سولھواں',
+  17: 'سترھواں',
+  18: 'اٹھارھواں',
+}
+
 const BELOW_HUNDRED = [
   ['صفر', 'ایک', 'دو', 'تین', 'چار', 'پانچ', 'چھ', 'سات', 'آٹھ', 'نو'],
   ['دس', 'گیارہ', 'بارہ', 'تیرہ', 'چودہ', 'پندرہ', 'سولہ', 'سترہ', 'اٹھارہ', 'انیس'],
@@ -190,7 +205,8 @@ function toCardinal(value) {
 /**
  * Converts a positive integer to Urdu ordinal words.
  *
- * Urdu ordinals: First 6 are irregular, then add -واں suffix.
+ * Urdu ordinals: First 6 are irregular, then add -واں suffix. Numbers ending
+ * in 9 or 11 to 18 take their own last word (109, but not 19 or 29).
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Urdu ordinal words
  */
@@ -200,7 +216,14 @@ function integerToOrdinal(n) {
     return ORDINAL_SPECIAL[Number(n)]
   }
 
-  // For 7 and above, add suffix to cardinal
+  const lastTwo = Number(n % 100n)
+  const ending = ORDINAL_ENDING[lastTwo]
+  if (ending) {
+    const rest = n - BigInt(lastTwo)
+    return rest === 0n ? ending : integerToWords(rest) + ' ' + ending
+  }
+
+  // For the rest, add suffix to cardinal
   const cardinal = integerToWords(n)
   return cardinal + ORDINAL_SUFFIX
 }
