@@ -166,6 +166,9 @@
     "typescript": "^7.1.2"
   },
   "overrides": {
+    "micromark-extension-math": {
+      "katex": "^0.18.2"
+    },
     "test-exclude": {
       "glob": "^14.0.6",
       "minimatch": "^11.0.8"
