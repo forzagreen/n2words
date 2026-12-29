@@ -6,7 +6,8 @@
  * Key features:
  * - Feminine grammatical forms (default in Modern Hebrew)
  * - Dual forms for 2, 200, 2000
- * - Special 1-9 thousands construct state
+ * - Special 1-10 thousands construct state
+ * - Thousands, millions and above are masculine nouns, so their count is too
  * - "ו" (ve) conjunction rules vary by position
  * - Per-digit decimal reading
  */
@@ -29,12 +30,11 @@ const TEENS = ['עשר', 'אחת עשרה', 'שתים עשרה', 'שלש עשר�
 const TENS = ['', '', 'עשרים', 'שלשים', 'ארבעים', 'חמישים', 'ששים', 'שבעים', 'שמונים', 'תשעים']
 const HUNDREDS = ['', 'מאה', 'מאתיים', 'שלש מאות', 'ארבע מאות', 'חמש מאות', 'שש מאות', 'שבע מאות', 'שמונה מאות', 'תשע מאות']
 
-// Special forms for 1-9 thousand (index 0 unused)
-const THOUSANDS_SPECIAL = ['', 'אלף', 'אלפיים', 'שלשת אלפים', 'ארבעת אלפים', 'חמשת אלפים', 'ששת אלפים', 'שבעת אלפים', 'שמונת אלפים', 'תשעת אלפים']
+// Special forms for 1-10 thousand (index 0 unused)
+const THOUSANDS_SPECIAL = ['', 'אלף', 'אלפיים', 'שלשת אלפים', 'ארבעת אלפים', 'חמשת אלפים', 'ששת אלפים', 'שבעת אלפים', 'שמונת אלפים', 'תשעת אלפים', 'עשרת אלפים']
 
 // Scale words (index 1 = thousands, 2 = millions, etc.)
 const SCALE = ['', 'אלף', 'מיליון', 'מיליארד', 'טריליון', 'קוודרליון', 'קווינטיליון']
-const SCALE_PLURAL = ['', 'אלפים', 'מיליונים', 'מיליארדים', 'טריליונים', 'קוודרליונים', 'קווינטיליונים']
 
 // Supported magnitude ceilings (checked at the public entry points). Cardinal
 // SCALE reaches index SCALE.length-1 (10^18), so cardinals/currency must stay
@@ -48,10 +48,13 @@ const ZERO = 'אפס'
 const NEGATIVE = 'מינוס'
 const DECIMAL_SEP = 'נקודה'
 
-// Masculine forms for currency and ordinals
+// Masculine forms for currency, ordinals and the count of thousands and above
 const ONES_MASC = ['', 'אחד', 'שניים', 'שלשה', 'ארבעה', 'חמשה', 'ששה', 'שבעה', 'שמונה', 'תשעה']
 
 const TEENS_MASC = ['עשרה', 'אחד עשר', 'שנים עשר', 'שלשה עשר', 'ארבעה עשר', 'חמשה עשר', 'ששה עשר', 'שבעה עשר', 'שמונה עשר', 'תשעה עשר']
+
+// Two on its own shortens before the noun it counts: "שני מיליון"
+const TWO_BEFORE_NOUN = 'שני'
 
 // Ordinals have a form of their own only up to ten (masculine)
 const ORDINAL_ONES = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'שמיני', 'תשיעי', 'עשירי']
@@ -61,7 +64,8 @@ const ORDINAL_ONES = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', '�
 // ============================================================================
 
 /**
- * Builds segment word for scale segments (thousands, millions, etc.).
+ * Builds segment word for scale segments (thousands, millions, etc.), in the
+ * masculine to agree with the scale word.
  * "ו" is added before tens and ones when following hundreds.
  * @param {number} n - Segment value (0-999)
  * @param {string} andWord - Conjunction word
@@ -84,7 +88,7 @@ function buildScaleSegment(n, andWord) {
   // Tens and ones
   if (tens === 1) {
     // Teens (10-19)
-    const teenWord = TEENS[ones]
+    const teenWord = TEENS_MASC[ones]
     if (result) {
       result += ' ' + andWord + teenWord
     }
@@ -106,10 +110,10 @@ function buildScaleSegment(n, andWord) {
     // Ones
     if (ones > 0) {
       if (result) {
-        result += ' ' + andWord + ONES[ones]
+        result += ' ' + andWord + ONES_MASC[ones]
       }
       else {
-        result = ONES[ones]
+        result = ONES_MASC[ones]
       }
     }
   }
@@ -227,8 +231,8 @@ function integerToWords(n, andWord, masculine = false) {
       }
     }
     else if (i === 1) {
-      // Thousands - special handling for 1-9
-      if (segment <= 9) {
+      // Thousands - special handling for 1-10
+      if (segment <= 10) {
         if (result) result += ' '
         result += THOUSANDS_SPECIAL[segment]
       }
@@ -245,9 +249,10 @@ function integerToWords(n, andWord, masculine = false) {
         result += SCALE[i]
       }
       else {
-        const segmentWord = buildScaleSegment(segment, andWord)
+        // The scale word stays singular after a number
+        const segmentWord = segment === 2 ? TWO_BEFORE_NOUN : buildScaleSegment(segment, andWord)
         if (result) result += ' '
-        result += segmentWord + ' ' + SCALE_PLURAL[i]
+        result += segmentWord + ' ' + SCALE[i]
       }
     }
   }
