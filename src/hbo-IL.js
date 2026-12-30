@@ -369,7 +369,7 @@ export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['
  * @throws {Error} If value is not a valid number format
  * @example
  * toCurrency(1)     // 'שקל אחד'
- * toCurrency(2.50)  // 'שנים שקלים חמשים גרות'
+ * toCurrency(2.50)  // 'שנים שקלים וחמשים גרות'
  */
 function toCurrency(value, options) {
   const { isNegative, dollars, cents } = parseCurrencyValue(value)
@@ -404,12 +404,14 @@ function toCurrency(value, options) {
     // null, so reaching this branch implies a real array.
     const minorForms = /** @type {string[]} */ (minor)
     const centNum = Number(cents)
+    // "ו" joins the gerah to the shekels before them
+    const andWord = dollars > 0n ? 'ו' : ''
     if (centNum === 1) {
-      parts.push(minorForms[0] + ' ' + ONES_FEM[1])
+      parts.push(andWord + minorForms[0] + ' ' + ONES_FEM[1])
     }
     else {
       const gerahWord = integerToWords(cents, 'feminine', 'ו')
-      parts.push(gerahWord + ' ' + minorForms[1])
+      parts.push(andWord + gerahWord + ' ' + minorForms[1])
     }
   }
 

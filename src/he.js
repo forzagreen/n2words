@@ -54,7 +54,7 @@ export const currencyDefaults = baseDefaultsWithoutCurrency
  * @returns {string} The amount in Hebrew currency words
  * @throws {TypeError} If `currency` is omitted, or options are malformed
  * @example
- * toCurrency(42.50, { currency: 'ILS' }) // 'ארבעים ושניים שקלים חמישים אגורות'
+ * toCurrency(42.50, { currency: 'ILS' }) // 'ארבעים ושניים שקלים וחמישים אגורות'
  */
 function toCurrency(value, options) {
   // Run he-IL's own options contract first so a malformed argument reports
