@@ -8,7 +8,7 @@
  * - Dual forms for 2, 200, 2000
  * - Special 1-10 thousands construct state
  * - Thousands, millions and above are masculine nouns, so their count is too
- * - "ו" (ve) conjunction rules vary by position
+ * - "ו" (ve) before the last part of the number: "מאה ושלשים", "אלף וחמש מאות"
  * - Per-digit decimal reading
  */
 
@@ -124,7 +124,7 @@ function buildScaleSegment(n, andWord) {
 
 /**
  * Builds segment word for units segment (no scale word).
- * "ו" is only added before the final ones digit.
+ * "ו" is only added before the last part: "מאה ושלשים", "מאה שלשים ואחת".
  * @param {number} n - Segment value (0-999)
  * @param {string} andWord - Conjunction word
  * @param {boolean} masculine - Use masculine forms
@@ -147,11 +147,11 @@ function buildUnitsSegment(n, andWord, masculine) {
     result = HUNDREDS[hundreds]
   }
 
-  // Tens (no conjunction)
+  // Tens and ones
   if (tens === 1) {
     // Teens (10-19)
     if (result) {
-      result += ' ' + teens[ones]
+      result += ' ' + andWord + teens[ones]
     }
     else {
       result = teens[ones]
@@ -160,14 +160,14 @@ function buildUnitsSegment(n, andWord, masculine) {
   else {
     if (tens >= 2) {
       if (result) {
-        result += ' ' + TENS[tens]
+        result += ' ' + (ones === 0 ? andWord : '') + TENS[tens]
       }
       else {
         result = TENS[tens]
       }
     }
 
-    // Ones - conjunction only here
+    // Ones
     if (ones > 0) {
       if (result) {
         result += ' ' + andWord + onesWords[ones]
@@ -179,6 +179,15 @@ function buildUnitsSegment(n, andWord, masculine) {
   }
 
   return result
+}
+
+/**
+ * Whether a segment is a single part, with no "ו" of its own: 5, 13, 30, 400.
+ * @param {number} n - Segment value (1-999)
+ * @returns {boolean} True for ones, teens, round tens and round hundreds
+ */
+function isSinglePart(n) {
+  return n < 20 || n % 100 === 0 || (n < 100 && n % 10 === 0)
 }
 
 // ============================================================================
@@ -208,6 +217,8 @@ function integerToWords(n, andWord, masculine = false) {
     temp = temp / 1000n
   }
 
+  const lastIndex = segments.findIndex(segment => segment !== 0)
+
   // Build result string directly
   let result = ''
 
@@ -215,46 +226,29 @@ function integerToWords(n, andWord, masculine = false) {
     const segment = segments[i]
     if (segment === 0) continue
 
+    if (result) {
+      result += ' '
+      // The last part takes "ו". A segment of several parts already has it inside.
+      if (i === lastIndex && isSinglePart(segment)) result += andWord
+    }
+
     if (i === 0) {
       // Units segment (no scale word)
-      const segmentWord = buildUnitsSegment(segment, andWord, masculine)
-      if (result) {
-        // Add "ו" before single-digit units when following scale words
-        if (segment <= 9) {
-          result += ' ' + andWord + segmentWord
-        }
-        else {
-          result += ' ' + segmentWord
-        }
-      }
-      else {
-        result = segmentWord
-      }
+      result += buildUnitsSegment(segment, andWord, masculine)
     }
     else if (i === 1) {
       // Thousands - special handling for 1-10
-      if (segment <= 10) {
-        if (result) result += ' '
-        result += THOUSANDS_SPECIAL[segment]
-      }
-      else {
-        const segmentWord = buildScaleSegment(segment, andWord)
-        if (result) result += ' '
-        result += segmentWord + ' ' + SCALE[1]
-      }
+      result += segment <= 10
+        ? THOUSANDS_SPECIAL[segment]
+        : buildScaleSegment(segment, andWord) + ' ' + SCALE[1]
+    }
+    else if (segment === 1) {
+      result += SCALE[i]
     }
     else {
-      // Millions and above
-      if (segment === 1) {
-        if (result) result += ' '
-        result += SCALE[i]
-      }
-      else {
-        // The scale word stays singular after a number
-        const segmentWord = segment === 2 ? TWO_MASC_BEFORE_NOUN : buildScaleSegment(segment, andWord)
-        if (result) result += ' '
-        result += segmentWord + ' ' + SCALE[i]
-      }
+      // Millions and above: the scale word stays singular after a number
+      const segmentWord = segment === 2 ? TWO_MASC_BEFORE_NOUN : buildScaleSegment(segment, andWord)
+      result += segmentWord + ' ' + SCALE[i]
     }
   }
 
