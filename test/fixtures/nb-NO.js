@@ -82,8 +82,9 @@ export const cardinal = [
   [10n ** 24n, 'en kvadrillion'],
   [10n ** 27n, 'en kvadrilliard'],
   [2n * 10n ** 27n, 'to kvadrilliarder'],
-  [21000, 'tjueett tusen'],
+  [21000, 'tjueen tusen'],
   [101000, 'ett hundre og ett tusen'],
+  [121000, 'ett hundre og tjueen tusen'],
 ]
 
 /**

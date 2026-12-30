@@ -5,7 +5,7 @@
  *
  * Key features:
  * - Tens+ones as one word: "tjueen" (21)
- * - Neuter count before "hundre" and "tusen": "ett hundre", "tjueett tusen"
+ * - Neuter "ett" before "hundre" and "tusen": "ett hundre", but "tjueen tusen"
  * - "og" conjunction after hundreds
  * - Comma separator after thousands before hundreds
  * - Long scale: million, milliard, billion (10^12), etc.
@@ -99,7 +99,6 @@ function buildSegment(n, neuter = false) {
   const ones = n % 10
   const tens = Math.trunc(n / 10) % 10
   const hundreds = Math.trunc(n / 100)
-  const onesWord = neuter && ones === 1 ? ONE_NEUTER : ONES[ones]
 
   const parts = []
   let hasHundred = false
@@ -118,7 +117,7 @@ function buildSegment(n, neuter = false) {
   }
   else if (tensOnes < 10) {
     // Single digit
-    parts.push(onesWord)
+    parts.push(neuter && ones === 1 ? ONE_NEUTER : ONES[ones])
   }
   else if (tensOnes < 20) {
     // Teens
@@ -129,8 +128,8 @@ function buildSegment(n, neuter = false) {
     parts.push(TENS[tens])
   }
   else {
-    // One word: "tjueen"
-    parts.push(TENS[tens] + onesWord)
+    // One word: "tjueen", which has no neuter form
+    parts.push(TENS[tens] + ONES[ones])
   }
 
   // Combine with " og " between hundreds and remainder
