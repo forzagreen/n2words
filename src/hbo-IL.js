@@ -6,7 +6,8 @@
  * Key features:
  * - Gender agreement (masculine default, feminine via option)
  * - Dual forms for 2, 200, 2000
- * - Special 1-9 thousands construct state
+ * - Construct state for 3-10 thousand: "שלשת אלפים"
+ * - Hundreds counted in the feminine, thousands and above in the masculine
  * - "ו" (ve) before the last part: "מאה עשרים ושלשה", "מאה ועשרים"
  * - Per-digit decimal reading
  */
@@ -26,17 +27,17 @@ import { hbo as CURRENCY_VOCAB, assertCurrencyExponent } from './utils/currency-
 // Masculine forms (default in Biblical Hebrew) - index 0 unused
 const ONES_MASC = ['', 'אחד', 'שניים', 'שלשה', 'ארבעה', 'חמשה', 'ששה', 'שבעה', 'שמונה', 'תשעה']
 const TEENS_MASC = ['עשרה', 'אחד עשר', 'שנים עשר', 'שלשה עשר', 'ארבעה עשר', 'חמשה עשר', 'ששה עשר', 'שבעה עשר', 'שמונה עשר', 'תשעה עשר']
-const THOUSANDS_MASC = ['', 'אלף', 'אלפיים', 'שלשה אלפים', 'ארבעה אלפים', 'חמשה אלפים', 'ששה אלפים', 'שבעה אלפים', 'שמונה אלפים', 'תשעה אלפים']
 
 // Feminine forms - index 0 unused
 const ONES_FEM = ['', 'אחת', 'שתים', 'שלש', 'ארבע', 'חמש', 'שש', 'שבע', 'שמונה', 'תשע']
 const TEENS_FEM = ['עשר', 'אחת עשרה', 'שתים עשרה', 'שלש עשרה', 'ארבע עשרה', 'חמש עשרה', 'שש עשרה', 'שבע עשרה', 'שמונה עשרה', 'תשע עשרה']
-const THOUSANDS_FEM = ['', 'אלף', 'אלפיים', 'שלשת אלפים', 'ארבעת אלפים', 'חמשת אלפים', 'ששת אלפים', 'שבעת אלפים', 'שמונת אלפים', 'תשעת אלפים']
 
 // Shared vocabulary
 const TENS = ['', '', 'עשרים', 'שלשים', 'ארבעים', 'חמישים', 'ששים', 'שבעים', 'שמונים', 'תשעים']
-const HUNDREDS = ['', 'מאה', 'מאתיים', 'שלשה מאות', 'ארבעה מאות', 'חמשה מאות', 'ששה מאות', 'שבעה מאות', 'שמונה מאות', 'תשעה מאות']
-const HUNDREDS_FEM = ['', 'מאה', 'מאתיים', 'שלש מאות', 'ארבע מאות', 'חמש מאות', 'שש מאות', 'שבע מאות', 'שמונה מאות', 'תשע מאות']
+const HUNDREDS = ['', 'מאה', 'מאתיים', 'שלש מאות', 'ארבע מאות', 'חמש מאות', 'שש מאות', 'שבע מאות', 'שמונה מאות', 'תשע מאות']
+
+// Special forms for 1-10 thousand (index 0 unused)
+const THOUSANDS_SPECIAL = ['', 'אלף', 'אלפיים', 'שלשת אלפים', 'ארבעת אלפים', 'חמשת אלפים', 'ששת אלפים', 'שבעת אלפים', 'שמונת אלפים', 'תשעת אלפים', 'עשרת אלפים']
 
 // Scale words (index 1 = thousands, 2 = millions, etc.)
 const SCALE = ['', 'אלף', 'מיליון', 'מיליארד', 'טריליון', 'קוודרליון', 'קווינטיליון']
@@ -62,16 +63,14 @@ const ORDINAL_ONES = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', '�
 // ============================================================================
 
 /**
- * Builds segment word for scale segments (thousands, millions, etc.).
+ * Builds segment word for scale segments (thousands, millions, etc.), in the
+ * masculine to agree with the scale word.
  * "ו" is added before tens and ones when following hundreds.
  * @param {number} n - Segment value (0-999)
  * @param {string} andWord - Conjunction word
- * @param {string[]} ONES - Ones vocabulary
- * @param {string[]} TEENS - Teens vocabulary
- * @param {string[]} HUNDREDS_ARR - Hundreds vocabulary
  * @returns {string} Segment word
  */
-function buildScaleSegment(n, andWord, ONES, TEENS, HUNDREDS_ARR) {
+function buildScaleSegment(n, andWord) {
   if (n === 0) return ''
 
   const ones = n % 10
@@ -82,13 +81,13 @@ function buildScaleSegment(n, andWord, ONES, TEENS, HUNDREDS_ARR) {
 
   // Hundreds
   if (hundreds > 0) {
-    result = HUNDREDS_ARR[hundreds]
+    result = HUNDREDS[hundreds]
   }
 
   // Tens and ones
   if (tens === 1) {
     // Teens (10-19)
-    const teenWord = TEENS[ones]
+    const teenWord = TEENS_MASC[ones]
     if (result) {
       result += ' ' + andWord + teenWord
     }
@@ -110,10 +109,10 @@ function buildScaleSegment(n, andWord, ONES, TEENS, HUNDREDS_ARR) {
     // Ones
     if (ones > 0) {
       if (result) {
-        result += ' ' + andWord + ONES[ones]
+        result += ' ' + andWord + ONES_MASC[ones]
       }
       else {
-        result = ONES[ones]
+        result = ONES_MASC[ones]
       }
     }
   }
@@ -128,10 +127,9 @@ function buildScaleSegment(n, andWord, ONES, TEENS, HUNDREDS_ARR) {
  * @param {string} andWord - Conjunction word
  * @param {string[]} ONES - Ones vocabulary
  * @param {string[]} TEENS - Teens vocabulary
- * @param {string[]} HUNDREDS_ARR - Hundreds vocabulary
  * @returns {string} Segment word
  */
-function buildUnitsSegment(n, andWord, ONES, TEENS, HUNDREDS_ARR) {
+function buildUnitsSegment(n, andWord, ONES, TEENS) {
   if (n === 0) return ''
 
   const ones = n % 10
@@ -142,7 +140,7 @@ function buildUnitsSegment(n, andWord, ONES, TEENS, HUNDREDS_ARR) {
 
   // Hundreds
   if (hundreds > 0) {
-    result = HUNDREDS_ARR[hundreds]
+    result = HUNDREDS[hundreds]
   }
 
   // Tens and ones
@@ -207,12 +205,10 @@ function integerToWords(n, gender, andWord) {
   // Select vocabulary based on gender
   const ONES = isFeminine ? ONES_FEM : ONES_MASC
   const TEENS = isFeminine ? TEENS_FEM : TEENS_MASC
-  const THOUSANDS_SPECIAL = isFeminine ? THOUSANDS_FEM : THOUSANDS_MASC
-  const HUNDREDS_ARR = isFeminine ? HUNDREDS_FEM : HUNDREDS
 
   // Fast path: numbers < 1000
   if (n < 1000n) {
-    return buildUnitsSegment(Number(n), andWord, ONES, TEENS, HUNDREDS_ARR)
+    return buildUnitsSegment(Number(n), andWord, ONES, TEENS)
   }
 
   // Extract segments using BigInt modulo
@@ -240,20 +236,20 @@ function integerToWords(n, gender, andWord) {
 
     if (i === 0) {
       // Units segment (no scale word)
-      result += buildUnitsSegment(segment, andWord, ONES, TEENS, HUNDREDS_ARR)
+      result += buildUnitsSegment(segment, andWord, ONES, TEENS)
     }
     else if (i === 1) {
-      // Thousands - special handling for 1-9
-      result += segment <= 9
+      // Thousands - special handling for 1-10
+      result += segment <= 10
         ? THOUSANDS_SPECIAL[segment]
-        : buildScaleSegment(segment, andWord, ONES, TEENS, HUNDREDS_ARR) + ' ' + SCALE[1]
+        : buildScaleSegment(segment, andWord) + ' ' + SCALE[1]
     }
     else if (segment === 1) {
       result += SCALE[i]
     }
     else {
       // Millions and above
-      result += buildScaleSegment(segment, andWord, ONES, TEENS, HUNDREDS_ARR) + ' ' + SCALE_PLURAL[i]
+      result += buildScaleSegment(segment, andWord) + ' ' + SCALE_PLURAL[i]
     }
   }
 
