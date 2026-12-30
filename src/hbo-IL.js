@@ -6,6 +6,7 @@
  * Key features:
  * - Gender agreement (masculine default, feminine via option)
  * - Dual forms for 2, 200, 2000
+ * - Spelling as in the Hebrew Bible: "שנים", "חמשים", "מאתים", "אלפים", "ששי"
  * - Construct state for 3-10 thousand: "שלשת אלפים"
  * - Hundreds counted in the feminine, thousands and above in the masculine
  * - "ו" (ve) before the last part: "מאה עשרים ושלשה", "מאה ועשרים"
@@ -25,7 +26,7 @@ import { hbo as CURRENCY_VOCAB, assertCurrencyExponent } from './utils/currency-
 // ============================================================================
 
 // Masculine forms (default in Biblical Hebrew) - index 0 unused
-const ONES_MASC = ['', 'אחד', 'שניים', 'שלשה', 'ארבעה', 'חמשה', 'ששה', 'שבעה', 'שמונה', 'תשעה']
+const ONES_MASC = ['', 'אחד', 'שנים', 'שלשה', 'ארבעה', 'חמשה', 'ששה', 'שבעה', 'שמונה', 'תשעה']
 const TEENS_MASC = ['עשרה', 'אחד עשר', 'שנים עשר', 'שלשה עשר', 'ארבעה עשר', 'חמשה עשר', 'ששה עשר', 'שבעה עשר', 'שמונה עשר', 'תשעה עשר']
 
 // Feminine forms - index 0 unused
@@ -33,11 +34,11 @@ const ONES_FEM = ['', 'אחת', 'שתים', 'שלש', 'ארבע', 'חמש', 'ש�
 const TEENS_FEM = ['עשר', 'אחת עשרה', 'שתים עשרה', 'שלש עשרה', 'ארבע עשרה', 'חמש עשרה', 'שש עשרה', 'שבע עשרה', 'שמונה עשרה', 'תשע עשרה']
 
 // Shared vocabulary
-const TENS = ['', '', 'עשרים', 'שלשים', 'ארבעים', 'חמישים', 'ששים', 'שבעים', 'שמונים', 'תשעים']
-const HUNDREDS = ['', 'מאה', 'מאתיים', 'שלש מאות', 'ארבע מאות', 'חמש מאות', 'שש מאות', 'שבע מאות', 'שמונה מאות', 'תשע מאות']
+const TENS = ['', '', 'עשרים', 'שלשים', 'ארבעים', 'חמשים', 'ששים', 'שבעים', 'שמונים', 'תשעים']
+const HUNDREDS = ['', 'מאה', 'מאתים', 'שלש מאות', 'ארבע מאות', 'חמש מאות', 'שש מאות', 'שבע מאות', 'שמונה מאות', 'תשע מאות']
 
 // Special forms for 1-10 thousand (index 0 unused)
-const THOUSANDS_SPECIAL = ['', 'אלף', 'אלפיים', 'שלשת אלפים', 'ארבעת אלפים', 'חמשת אלפים', 'ששת אלפים', 'שבעת אלפים', 'שמונת אלפים', 'תשעת אלפים', 'עשרת אלפים']
+const THOUSANDS_SPECIAL = ['', 'אלף', 'אלפים', 'שלשת אלפים', 'ארבעת אלפים', 'חמשת אלפים', 'ששת אלפים', 'שבעת אלפים', 'שמונת אלפים', 'תשעת אלפים', 'עשרת אלפים']
 
 // Scale words (index 1 = thousands, 2 = millions, etc.)
 const SCALE = ['', 'אלף', 'מיליון', 'מיליארד', 'טריליון', 'קוודרליון', 'קווינטיליון']
@@ -56,7 +57,7 @@ const NEGATIVE = 'מינוס'
 const DECIMAL_SEP = 'נקודה'
 
 // Ordinals have a form of their own only up to ten (masculine)
-const ORDINAL_ONES = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'שמיני', 'תשיעי', 'עשירי']
+const ORDINAL_ONES = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'ששי', 'שביעי', 'שמיני', 'תשיעי', 'עשירי']
 
 // ============================================================================
 // Segment Building
@@ -368,7 +369,7 @@ export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['
  * @throws {Error} If value is not a valid number format
  * @example
  * toCurrency(1)     // 'שקל אחד'
- * toCurrency(2.50)  // 'שניים שקלים חמישים גרות'
+ * toCurrency(2.50)  // 'שנים שקלים חמשים גרות'
  */
 function toCurrency(value, options) {
   const { isNegative, dollars, cents } = parseCurrencyValue(value)
