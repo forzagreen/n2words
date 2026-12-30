@@ -5,6 +5,7 @@
  *
  * Key features:
  * - Tens+ones as one word: "tjueen" (21)
+ * - Neuter count before "hundre" and "tusen": "ett hundre", "tjueett tusen"
  * - "og" conjunction after hundreds
  * - Comma separator after thousands before hundreds
  * - Long scale: million, milliard, billion (10^12), etc.
@@ -28,6 +29,8 @@ const TEENS = ['ti', 'elleve', 'tolv', 'tretten', 'fjorten', 'femten', 'seksten'
 const TENS = ['', '', 'tjue', 'tretti', 'førti', 'femti', 'seksti', 'sytti', 'åtti', 'nitti']
 
 const HUNDRED = 'hundre'
+// "hundre" and "tusen" are neuter: "ett hundre", "ett tusen"
+const ONE_NEUTER = 'ett'
 const THOUSAND = 'tusen'
 
 const ZERO = 'null'
@@ -87,22 +90,24 @@ const ORDINAL_TENS = ['', '', 'tjuende', 'trettiende', 'førtiende', 'femtiende'
  * Builds segment word for 0-999.
  * Returns object with word and hasHundred flag.
  * @param {number} n - Integer 0-999
+ * @param {boolean} [neuter] - Whether the number counts a neuter noun ("tusen")
  * @returns {{word: string, hasHundred: boolean}} Segment word and hundred flag
  */
-function buildSegment(n) {
+function buildSegment(n, neuter = false) {
   if (n === 0) return { word: '', hasHundred: false }
 
   const ones = n % 10
   const tens = Math.trunc(n / 10) % 10
   const hundreds = Math.trunc(n / 100)
+  const onesWord = neuter && ones === 1 ? ONE_NEUTER : ONES[ones]
 
   const parts = []
   let hasHundred = false
 
-  // Hundreds: "en hundre", "to hundre"
+  // Hundreds: "ett hundre", "to hundre"
   if (hundreds > 0) {
     hasHundred = true
-    parts.push(ONES[hundreds] + ' ' + HUNDRED)
+    parts.push((hundreds === 1 ? ONE_NEUTER : ONES[hundreds]) + ' ' + HUNDRED)
   }
 
   // Tens and ones
@@ -113,7 +118,7 @@ function buildSegment(n) {
   }
   else if (tensOnes < 10) {
     // Single digit
-    parts.push(ONES[ones])
+    parts.push(onesWord)
   }
   else if (tensOnes < 20) {
     // Teens
@@ -125,7 +130,7 @@ function buildSegment(n) {
   }
   else {
     // One word: "tjueen"
-    parts.push(TENS[tens] + ONES[ones])
+    parts.push(TENS[tens] + onesWord)
   }
 
   // Combine with " og " between hundreds and remainder
@@ -157,7 +162,7 @@ function integerToWords(n) {
     const thousands = Number(n / 1000n)
     const remainder = Number(n % 1000n)
 
-    let result = buildSegment(thousands).word + ' ' + THOUSAND
+    let result = buildSegment(thousands, true).word + ' ' + THOUSAND
 
     if (remainder > 0) {
       const remainderResult = buildSegment(remainder)
@@ -209,7 +214,7 @@ function buildLargeNumberWords(n) {
     const segment = segments[i]
 
     if (segment !== 0) {
-      const segmentResult = buildSegment(segment)
+      const segmentResult = buildSegment(segment, scaleIndex === 1)
 
       if (scaleIndex === 0) {
         // Units segment
@@ -313,7 +318,7 @@ function decimalPartToWords(decimalPart) {
  * @throws {Error} If value is not a valid number format
  * @example
  * toCardinal(21)       // 'tjueen'
- * toCardinal(101)      // 'en hundre og en'
+ * toCardinal(101)      // 'ett hundre og en'
  * toCardinal(1000000)  // 'en million'
  */
 function toCardinal(value) {
@@ -361,7 +366,7 @@ function sub100ToOrdinal(n) {
  * Converts a positive integer to Norwegian Bokmål ordinal words.
  *
  * Only the last element of the number takes the ordinal form; everything
- * before it stays cardinal: "en hundre og første", "to tusende".
+ * before it stays cardinal: "ett hundre og første", "to tusende".
  * - 1-99: the ordinal word (første, tjueførste, tjuende, nittiende)
  * - hundre, tusen: add -de
  * - million, milliard, ...: singular + -te, even after a multiplier ("to millionte")
