@@ -343,7 +343,7 @@ export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['
  * @throws {Error} If value is not a valid number format
  * @example
  * toCurrency(1)     // 'ένα ευρώ'
- * toCurrency(2.50)  // 'δύο ευρώ πενήντα λεπτά'
+ * toCurrency(2.50)  // 'δύο ευρώ και πενήντα λεπτά'
  */
 function toCurrency(value, options) {
   const { isNegative, dollars, cents } = parseCurrencyValue(value)
@@ -369,7 +369,8 @@ function toCurrency(value, options) {
   if (cents > 0n) {
     const centWord = integerToWords(cents)
     const centForm = cents === 1n ? (/** @type {string[]} */ (minor))[0] : (/** @type {string[]} */ (minor))[1]
-    parts.push(centWord + ' ' + centForm)
+    // "και" joins the cents to the euros before them
+    parts.push((dollars > 0n ? 'και ' : '') + centWord + ' ' + centForm)
   }
 
   return parts.join(' ')
