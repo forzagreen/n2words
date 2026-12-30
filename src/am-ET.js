@@ -41,8 +41,9 @@ const DECIMAL_SEP = 'ነጥብ'
 // Ordinal suffix
 const ORDINAL_SUFFIX = 'ኛ'
 
-// Special ordinal for first
-const FIRST = 'አንደኛ'
+// After the consonant of the words for 1 to 10, the suffix starts with a vowel
+const ORDINAL_ONES = ['', 'አንደኛ', 'ሁለተኛ', 'ሶስተኛ', 'አራተኛ', 'አምስተኛ', 'ስድስተኛ', 'ሰባተኛ', 'ስምንተኛ', 'ዘጠነኛ']
+const ORDINAL_TEN = 'አስረኛ'
 
 // Short scale
 const SCALE_WORDS = ['', THOUSAND, 'ሚሊዮን', 'ቢሊዮን']
@@ -200,35 +201,34 @@ function toCardinal(value) {
 /**
  * Converts a positive integer to Amharic ordinal words.
  *
- * In Amharic, ordinals are formed by adding -ኛ suffix to the cardinal.
- * Special case: 1 = አንደኛ (not አንድኛ)
+ * In Amharic, ordinals are formed by adding the suffix -ኛ to the cardinal, or
+ * -አኛ after a consonant: ሁለት becomes ሁለተኛ.
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Amharic ordinal words
  */
 function integerToOrdinal(n) {
-  // Special case: 1 → አንደኛ
-  if (n === 1n) {
-    return FIRST
-  }
-
-  // Get cardinal form and add ordinal suffix
   const cardinal = integerToWords(n)
+
+  // The cardinal ends with the word for its ones, or with ten
+  const ones = Number(n % 10n)
+  if (ones > 0) return cardinal.slice(0, -ONES[ones].length) + ORDINAL_ONES[ones]
+  if (n % 100n === 10n) return cardinal.slice(0, -TEENS[0].length) + ORDINAL_TEN
+
   return cardinal + ORDINAL_SUFFIX
 }
 
 /**
  * Converts a numeric value to Amharic ordinal words.
  *
- * Amharic ordinals: add -ኛ suffix to cardinal.
- * Special case: 1 → አንደኛ
+ * Amharic ordinals: add -ኛ suffix to cardinal, or -አኛ after a consonant.
  * @param {number | string | bigint} value - The numeric value to convert (positive integer)
  * @returns {string} The number as ordinal words
  * @throws {TypeError} If value is not a valid numeric type
  * @throws {RangeError} If value is negative, zero, or has a decimal part
  * @example
  * toOrdinal(1)    // 'አንደኛ'
- * toOrdinal(2)    // 'ሁለትኛ'
- * toOrdinal(10)   // 'አስርኛ'
+ * toOrdinal(2)    // 'ሁለተኛ'
+ * toOrdinal(10)   // 'አስረኛ'
  * toOrdinal(100)  // 'አንድ መቶኛ'
  */
 function toOrdinal(value) {
