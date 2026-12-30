@@ -33,11 +33,13 @@ const DECIMAL_SEP = 'புள்ளி'
 // Ordinal Vocabulary
 // ============================================================================
 
-// Ordinal suffix
-const ORDINAL_SUFFIX = 'ஆவது'
+// First is not formed from the cardinal
+const FIRST = 'முதல்'
 
-// Special ordinals for first few numbers
-const ORDINAL_SPECIAL = ['', 'முதல்', 'இரண்டாவது', 'மூன்றாவது', 'நான்காவது', 'ஐந்தாவது', 'ஆறாவது']
+// The suffix -ஆவது joins the end of the word: it replaces a final -உ (பத்து,
+// பத்தாவது) or -அ, follows a final consonant (ஆயிரம், ஆயிரமாவது), and is linked
+// to a final -இ with -ய் (கோடி, கோடியாவது)
+const ORDINAL_SUFFIX = 'ாவது'
 
 const BELOW_HUNDRED = [
   ['பூஜ்ஜியம்', 'ஒன்று', 'இரண்டு', 'மூன்று', 'நான்கு', 'ஐந்து', 'ஆறு', 'ஏழு', 'எட்டு', 'ஒன்பது'],
@@ -195,19 +197,16 @@ function toCardinal(value) {
 /**
  * Converts a positive integer to Tamil ordinal words.
  *
- * Tamil ordinals: First has special form, 2-6 have special suffixes, then -ஆவது suffix.
+ * Tamil ordinals: First has a special form, the others join -ஆவது to the cardinal.
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Tamil ordinal words
  */
 function integerToOrdinal(n) {
-  // Special ordinals for 1-6
-  if (n >= 1n && n <= 6n) {
-    return ORDINAL_SPECIAL[Number(n)]
-  }
+  if (n === 1n) return FIRST
 
-  // For 7 and above, add suffix to cardinal
   const cardinal = integerToWords(n)
-  return cardinal + ORDINAL_SUFFIX
+  if (cardinal.endsWith('ி')) return cardinal + 'ய' + ORDINAL_SUFFIX
+  return cardinal.replace(/[ு்]$/, '') + ORDINAL_SUFFIX
 }
 
 /**
@@ -219,7 +218,7 @@ function integerToOrdinal(n) {
  * @example
  * toOrdinal(1)    // 'முதல்'
  * toOrdinal(2)    // 'இரண்டாவது'
- * toOrdinal(10)   // 'பத்துஆவது'
+ * toOrdinal(10)   // 'பத்தாவது'
  */
 function toOrdinal(value) {
   const integerPart = parseOrdinalValue(value)
