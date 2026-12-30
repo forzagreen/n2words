@@ -43,7 +43,7 @@ export const currencyDefaults = { currency: 'MDL' }
  * @throws {TypeError} If value is not a valid numeric type
  * @throws {Error} If value is not a valid number format
  * @example
- * toCurrency(42.50)                    // 'patruzeci și doi de lei cincizeci de bani'
+ * toCurrency(42.50)                    // 'patruzeci și doi de lei și cincizeci de bani'
  * toCurrency(1)                        // 'un leu'
  * toCurrency(0.99)                     // 'nouăzeci și nouă de bani'
  */
