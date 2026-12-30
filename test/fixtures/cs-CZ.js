@@ -133,22 +133,34 @@ export const ordinal = [
 
   // Tens
   [20, 'dvacátý'],
-  [21, 'dvacet první'],
+  [21, 'dvacátý první'],
   [30, 'třicátý'],
-  [42, 'čtyřicet druhý'],
-  [99, 'devadesát devátý'],
+  [42, 'čtyřicátý druhý'],
+  [99, 'devadesátý devátý'],
 
   // Hundreds
   [100, 'stý'],
-  [101, 'sto první'],
+  [101, 'stý první'],
   [200, 'dvoustý'],
   [300, 'třístý'],
   [500, 'pětistý'],
-  [121, 'sto dvacet první'],
+  [121, 'stý dvacátý první'],
+  [999, 'devítistý devadesátý devátý'],
+
+  // The Internetová jazyková příručka writes each component as an ordinal:
+  // https://prirucka.ujc.cas.cz/?id=791 (Členění čísel).
+  [25, 'dvacátý pátý'],
+  [150, 'stý padesátý'],
+  [478, 'čtyřstý sedmdesátý osmý'],
+  [1956, 'tisící devítistý padesátý šestý'],
 
   // Thousands
   [1000, 'tisící'],
-  [1001, 'tisíc první'],
+  [1001, 'tisící první'],
+  [1178, 'tisící stý sedmdesátý osmý'],
+  [1999, 'tisící devítistý devadesátý devátý'],
+  // Multiplied scale words are the unresolved part of #551; keep them here
+  // as compatibility cases, not as independently verified spellings.
   [2000, 'dva tisící'],
   [5000, 'pět tisící'],
   [10000, 'deset tisící'],
@@ -157,13 +169,13 @@ export const ordinal = [
   [1000000, 'miliontý'],
   [2000000, 'dva miliontý'],
 
-  // Past a million the last word is the ordinal one, as below it (#531)
+  // Large numbers keep their existing scale prefixes and use an ordinal ending.
   [1_000_001, 'milion první'],
   [1_001_000, 'milion tisící'],
   [1_002_003, 'milion dva tisíce třetí'],
   [2_500_000, 'dva miliony pět set tisící'],
   [1_000_000_001, 'miliarda první'],
-  [123_456_789, 'sto dvacet tři miliony čtyři sta padesát šest tisíc sedm set osmdesát devátý'],
+  [123_456_789, 'sto dvacet tři miliony čtyři sta padesát šest tisíc sedmistý osmdesátý devátý'],
 
   // Every scale word has an ordinal form, up to the ceiling (#531)
   [1_000_000_000, 'miliardtý'],
