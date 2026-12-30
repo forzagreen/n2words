@@ -41,8 +41,9 @@ const DECIMAL_SEP = 'netib'
 // Ordinal suffix (romanized -ኛ)
 const ORDINAL_SUFFIX = 'nya'
 
-// Special ordinal for first (romanized አንደኛ)
-const FIRST = 'andenya'
+// After the consonant of the words for 1 to 10, the suffix starts with a vowel
+const ORDINAL_ONES = ['', 'andenya', 'huletenya', 'sostenya', 'aratenya', 'amistenya', 'siddistenya', 'sebatenya', 'simentenya', 'zetenenya']
+const ORDINAL_TEN = 'asirenya'
 
 // Short scale
 const SCALE_WORDS = ['', THOUSAND, 'miliyon', 'billiyon']
@@ -204,19 +205,19 @@ function toCardinal(value) {
 /**
  * Converts a positive integer to Amharic (Latin script) ordinal words.
  *
- * In Amharic, ordinals are formed by adding -nya suffix to the cardinal.
- * Special case: 1 = andenya
+ * In Amharic, ordinals are formed by adding the suffix -nya to the cardinal, or
+ * -enya after a consonant: hulet becomes huletenya.
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Amharic (Latin) ordinal words
  */
 function integerToOrdinal(n) {
-  // Special case: 1 → andenya
-  if (n === 1n) {
-    return FIRST
-  }
-
-  // Get cardinal form and add ordinal suffix
   const cardinal = integerToWords(n)
+
+  // The cardinal ends with the word for its ones, or with ten
+  const ones = Number(n % 10n)
+  if (ones > 0) return cardinal.slice(0, -ONES[ones].length) + ORDINAL_ONES[ones]
+  if (n % 100n === 10n) return cardinal.slice(0, -TEENS[0].length) + ORDINAL_TEN
+
   return cardinal + ORDINAL_SUFFIX
 }
 
@@ -228,8 +229,8 @@ function integerToOrdinal(n) {
  * @throws {RangeError} If value is negative, zero, or has a decimal part
  * @example
  * toOrdinal(1)    // 'andenya'
- * toOrdinal(2)    // 'huletnya'
- * toOrdinal(10)   // 'asirnya'
+ * toOrdinal(2)    // 'huletenya'
+ * toOrdinal(10)   // 'asirenya'
  */
 function toOrdinal(value) {
   const integerPart = parseOrdinalValue(value)
