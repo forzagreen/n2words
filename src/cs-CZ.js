@@ -422,7 +422,9 @@ function toCardinal(value) {
 // ============================================================================
 
 /**
- * Builds ordinal for a 0-99 segment when it's the final (ordinal) part.
+ * Builds a 0-99 ordinal with each component in the ordinal form.
+ * Uses the spaced spelling in the Internetová jazyková příručka, Členění čísel:
+ * https://prirucka.ujc.cas.cz/?id=791 (dvacátý pátý, stý padesátý).
  * @param {number} n - Number 0-99
  * @returns {string} Ordinal words
  */
@@ -444,7 +446,7 @@ function buildOrdinalTensOnes(n) {
     return ORDINAL_TENS[tensDigit]
   }
 
-  return TENS[tensDigit] + ' ' + ORDINAL_ONES[onesDigit]
+  return ORDINAL_TENS[tensDigit] + ' ' + ORDINAL_ONES[onesDigit]
 }
 
 /**
@@ -466,7 +468,7 @@ function integerToOrdinal(n) {
       return ORDINAL_HUNDREDS[hundredsDigit]
     }
 
-    return HUNDREDS[hundredsDigit] + ' ' + buildOrdinalTensOnes(remainder)
+    return ORDINAL_HUNDREDS[hundredsDigit] + ' ' + buildOrdinalTensOnes(remainder)
   }
 
   if (n < 1_000_000n) {
@@ -482,7 +484,9 @@ function integerToOrdinal(n) {
 
     const scaleWord = pluralize(BigInt(thousands), PLURAL_FORMS[1])
     const thousandsWord = thousands === 1 ? '' : buildSegment(thousands) + ' '
-    return (thousands === 1 ? 'tisíc' : thousandsWord + scaleWord) + ' ' + integerToOrdinal(BigInt(remainder))
+    // The guide explicitly gives tisící devítistý padesátý šestý (1956).
+    // Multiplied scale words remain unchanged pending sources for #551.
+    return (thousands === 1 ? ORDINAL_SCALES[0] : thousandsWord + scaleWord) + ' ' + integerToOrdinal(BigInt(remainder))
   }
 
   return buildLargeOrdinal(n)
@@ -501,8 +505,9 @@ function buildLargeOrdinal(n) {
     temp = temp / 1000n
   }
 
-  // The last word said is the lowest non-zero segment's, so that is the one
-  // that takes the ordinal form: milion první, milion tisící
+  // Preserve the existing scale-word handling pending sources for #551.
+  // The lowest non-zero segment takes the ordinal form; when it is the units
+  // segment, every sub-thousand component is ordinal (stý dvacátý první).
   const lastNonZeroIdx = segmentValues.findIndex(segment => segment !== 0n)
 
   const parts = []
@@ -553,7 +558,7 @@ function buildLargeOrdinal(n) {
  * @example
  * toOrdinal(1)    // 'první'
  * toOrdinal(2)    // 'druhý'
- * toOrdinal(21)   // 'dvacet první'
+ * toOrdinal(21)   // 'dvacátý první'
  * toOrdinal(100)  // 'stý'
  * toOrdinal(1000) // 'tisící'
  */
