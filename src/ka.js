@@ -54,7 +54,7 @@ export const currencyDefaults = baseDefaultsWithoutCurrency
  * @returns {string} The amount in Georgian currency words
  * @throws {TypeError} If `currency` is omitted, or options are malformed
  * @example
- * toCurrency(42.50, { currency: 'GEL' }) // 'ორმოცდაორი ლარი ორმოცდაათი თეთრი'
+ * toCurrency(42.50, { currency: 'GEL' }) // 'ორმოცდაორი ლარი და ორმოცდაათი თეთრი'
  */
 function toCurrency(value, options) {
   // Run ka-GE's own options contract first so a malformed argument reports
