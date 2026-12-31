@@ -141,13 +141,14 @@ export const currency = [
   [0.99, 'zetena zeteny santim'],
 
   // Birr and santim
-  [1.01, 'and birr and santim'],
-  [42.50, 'arba hulet birr hamsa santim'],
-  [1000.99, 'and shi birr zetena zeteny santim'],
+  [1.01, 'and birr keand santim'],
+  [9.50, 'zeteny birr kehamsa santim'],
+  [42.50, 'arba hulet birr kehamsa santim'],
+  [1000.99, 'and shi birr kezetena zeteny santim'],
 
   // Negative amounts
   [-1, 'asitegna and birr'],
-  [-42.50, 'asitegna arba hulet birr hamsa santim'],
+  [-42.50, 'asitegna arba hulet birr kehamsa santim'],
 
   // Edge cases
   [5.00, 'amist birr'],
