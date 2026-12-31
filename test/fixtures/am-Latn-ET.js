@@ -84,35 +84,35 @@ export const cardinal = [
 export const ordinal = [
   // Basic ordinals
   [1, 'andenya'],
-  [2, 'huletnya'],
-  [3, 'sostnya'],
-  [4, 'aratnya'],
-  [5, 'amistnya'],
-  [6, 'siddistnya'],
-  [7, 'sebatnya'],
-  [8, 'simentnya'],
-  [9, 'zetenynya'],
-  [10, 'asirnya'],
+  [2, 'huletenya'],
+  [3, 'sostenya'],
+  [4, 'aratenya'],
+  [5, 'amistenya'],
+  [6, 'siddistenya'],
+  [7, 'sebatenya'],
+  [8, 'simentenya'],
+  [9, 'zetenenya'],
+  [10, 'asirenya'],
 
   // Teens
-  [11, 'asra andnya'],
-  [12, 'asra huletnya'],
-  [19, 'asra zetenynya'],
+  [11, 'asra andenya'],
+  [12, 'asra huletenya'],
+  [19, 'asra zetenenya'],
 
   // Tens
   [20, 'hayanya'],
   [30, 'selasanya'],
-  [42, 'arba huletnya'],
-  [99, 'zetena zetenynya'],
+  [42, 'arba huletenya'],
+  [99, 'zetena zetenenya'],
 
   // Hundreds
   [100, 'and metonya'],
-  [101, 'and meto andnya'],
+  [101, 'and meto andenya'],
   [200, 'hulet metonya'],
 
   // Thousands
   [1000, 'and shinya'],
-  [1001, 'and shi andnya'],
+  [1001, 'and shi andenya'],
   [2000, 'hulet shinya'],
 
   // Larger
@@ -141,13 +141,14 @@ export const currency = [
   [0.99, 'zetena zeteny santim'],
 
   // Birr and santim
-  [1.01, 'and birr and santim'],
-  [42.50, 'arba hulet birr hamsa santim'],
-  [1000.99, 'and shi birr zetena zeteny santim'],
+  [1.01, 'and birr keand santim'],
+  [9.50, 'zeteny birr kehamsa santim'],
+  [42.50, 'arba hulet birr kehamsa santim'],
+  [1000.99, 'and shi birr kezetena zeteny santim'],
 
   // Negative amounts
   [-1, 'asitegna and birr'],
-  [-42.50, 'asitegna arba hulet birr hamsa santim'],
+  [-42.50, 'asitegna arba hulet birr kehamsa santim'],
 
   // Edge cases
   [5.00, 'amist birr'],

@@ -402,7 +402,7 @@ export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['
  * @throws {Error} If value is not a valid number format
  * @example
  * toCurrency(1)     // 'ერთი ლარი'
- * toCurrency(2.50)  // 'ორი ლარი ორმოცდაათი თეთრი'
+ * toCurrency(2.50)  // 'ორი ლარი და ორმოცდაათი თეთრი'
  */
 function toCurrency(value, options) {
   const { isNegative, dollars, cents } = parseCurrencyValue(value)
@@ -426,7 +426,8 @@ function toCurrency(value, options) {
   // Tetri
   if (cents > 0n) {
     const tetriWord = integerToWords(cents)
-    parts.push(tetriWord + ' ' + (/** @type {string[]} */ (minor))[0])
+    // "და" joins the tetri to the lari before them
+    parts.push((dollars > 0n ? 'და ' : '') + tetriWord + ' ' + (/** @type {string[]} */ (minor))[0])
   }
 
   return parts.join(' ')

@@ -4,8 +4,7 @@
  * CLDR: sv-SE | Swedish as used in Sweden
  *
  * Key features:
- * - Tens and ones as one word (tjugoett)
- * - "och" after hundreds before small numbers
+ * - Numbers below a million as one word, without "och" (tvåhundratrettiofem)
  * - Omit "ett" before hundra and tusen
  * - Use "en" (not "ett") before million+ scales
  * - Long scale naming with -ard forms
@@ -77,59 +76,47 @@ const ORDINAL_ONES = {
 // ============================================================================
 
 /**
- * Builds segment word for 0-999.
- * Returns object with word and metadata for "och" logic.
+ * Builds the word for 0-999, written as one word ("tvåhundratrettiofem").
  * @param {number} n - Integer in range 0-999
- * @returns {{word: string, hasHundred: boolean, lessThan100: boolean}} Segment word with "och" metadata
+ * @returns {string} Swedish word, empty for 0
  */
 function buildSegment(n) {
-  if (n === 0) return { word: '', hasHundred: false, lessThan100: false }
-
   const ones = n % 10
   const tens = Math.trunc(n / 10) % 10
   const hundreds = Math.trunc(n / 100)
 
-  const parts = []
-  let hasHundred = false
+  let word = ''
 
-  // Hundreds - omit "ett" before hundra
+  // Omit "ett" before hundra
   if (hundreds > 0) {
-    hasHundred = true
-    if (hundreds === 1) {
-      parts.push(HUNDRED)
-    }
-    else {
-      parts.push(ONES[hundreds] + ' ' + HUNDRED)
-    }
+    word = (hundreds > 1 ? ONES[hundreds] : '') + HUNDRED
   }
 
-  // Tens and ones, written as one word
-  let tensOnesWord = ''
   if (tens === 1) {
-    tensOnesWord = TEENS[ones]
-  }
-  else if (tens >= 2) {
-    if (ones > 0) {
-      tensOnesWord = TENS[tens] + ONES[ones]
-    }
-    else {
-      tensOnesWord = TENS[tens]
-    }
-  }
-  else if (ones > 0) {
-    tensOnesWord = ONES[ones]
+    return word + TEENS[ones]
   }
 
-  // Combine with "och" after hundreds if there's a remainder
-  if (hasHundred && tensOnesWord) {
-    return { word: parts[0] + ' och ' + tensOnesWord, hasHundred: true, lessThan100: false }
-  }
-  else if (hasHundred) {
-    return { word: parts[0], hasHundred: true, lessThan100: false }
-  }
-  else {
-    return { word: tensOnesWord, hasHundred: false, lessThan100: true }
-  }
+  return word + TENS[tens] + ONES[ones]
+}
+
+/**
+ * Builds the word for 0-999,999, written as one word
+ * ("tvåtusenfemhundratrettiofem").
+ * @param {number} n - Integer in range 0-999,999
+ * @returns {string} Swedish word, empty for 0
+ */
+function buildBelowMillion(n) {
+  const thousands = Math.trunc(n / 1000)
+  const rest = buildSegment(n % 1000)
+
+  if (thousands === 0) return rest
+
+  // Omit "ett" before tusen
+  if (thousands === 1) return SCALES[0] + rest
+
+  // "ett" loses a t before "tusen", as in "ettusen": "tjugoettusen"
+  const count = buildSegment(thousands)
+  return (count.endsWith('tt') ? count.slice(0, -1) : count) + SCALES[0] + rest
 }
 
 // ============================================================================
@@ -145,31 +132,8 @@ function buildSegment(n) {
 function integerToWords(n, plural = true) {
   if (n === 0n) return ZERO
 
-  // Fast path: numbers < 1000
-  if (n < 1000n) {
-    return buildSegment(Number(n)).word
-  }
-
-  // Fast path: numbers < 1,000,000 (thousands)
   if (n < 1_000_000n) {
-    const thousands = Number(n / 1000n)
-    const remainder = Number(n % 1000n)
-
-    // Omit "ett" before tusen
-    let result = thousands === 1 ? SCALES[0] : buildSegment(thousands).word + ' ' + SCALES[0]
-
-    if (remainder > 0) {
-      const remainderResult = buildSegment(remainder)
-      // Insert "och" if remainder < 100 (doesn't have hundred)
-      if (remainderResult.lessThan100) {
-        result += ' och ' + remainderResult.word
-      }
-      else {
-        result += ' ' + remainderResult.word
-      }
-    }
-
-    return result
+    return buildBelowMillion(Number(n))
   }
 
   // For numbers >= 1,000,000, use scale decomposition
@@ -177,116 +141,41 @@ function integerToWords(n, plural = true) {
 }
 
 /**
- * Builds words for numbers >= 1,000,000.
+ * Builds words for numbers >= 1,000,000. "Miljon" and above are nouns, so they
+ * stay separate words; what follows them is written as one word.
  * @param {bigint} n - Number >= 1,000,000
  * @param {boolean} plural - Use the plural of a scale word after a count above one. Pass false for an ordinal: the scale word that ends the number then keeps the singular stem
  * @returns {string} Swedish words
  */
 function buildLargeNumberWords(n, plural) {
-  const numStr = n.toString()
-  const len = numStr.length
+  const belowMillion = Number(n % 1_000_000n)
+  const parts = belowMillion > 0 ? [buildBelowMillion(belowMillion)] : []
 
-  // Build segments of 3 digits from right to left
-  const segments = []
-  const segmentSize = 3
+  // Millions and up, three digits at a time from the right
+  let rest = n / 1_000_000n
+  for (let scaleIndex = 1; rest > 0n; scaleIndex++) {
+    const segment = Number(rest % 1000n)
+    rest /= 1000n
 
-  const remainderLen = len % segmentSize
-  let pos = 0
-  if (remainderLen > 0) {
-    segments.push(Number(numStr.slice(0, remainderLen)))
-    pos = remainderLen
-  }
-  while (pos < len) {
-    segments.push(Number(numStr.slice(pos, pos + segmentSize)))
-    pos += segmentSize
-  }
+    if (segment === 0) continue
 
-  // Convert segments to words
-  const parts = []
-  let scaleIndex = segments.length - 1
+    // An ordinal keeps the singular stem only when the scale word ends the
+    // number ("två miljonte"); before more words it is still a cardinal count
+    // ("två miljoner femhundratusende").
+    const isLastWord = parts.length === 0
+    const scaleWord = segment > 1 && (plural || !isLastWord) ? SCALES_PLURAL[scaleIndex] : SCALES[scaleIndex]
 
-  for (let i = 0; i < segments.length; i++) {
-    const segment = segments[i]
-
-    if (segment !== 0) {
-      const segmentResult = buildSegment(segment)
-
-      if (scaleIndex === 0) {
-        // Units segment
-        parts.push({
-          word: segmentResult.word,
-          hasHundred: segmentResult.hasHundred,
-          isScale: false,
-        })
-      }
-      else {
-        // Segment with scale word. An ordinal keeps the singular stem only when
-        // the scale word ends the number ("två miljonte"); before more words it
-        // is still a cardinal count ("två miljoner fem hundra tusende").
-        const isLastWord = segments.slice(i + 1).every(s => s === 0)
-        const scaleWord = segment > 1 && (plural || !isLastWord) ? SCALES_PLURAL[scaleIndex - 1] : SCALES[scaleIndex - 1]
-
-        let segmentWord
-        if (segment === 1) {
-          // Omit "ett" before tusen, use "en" before million+
-          if (scaleIndex === 1) {
-            segmentWord = '' // Just "tusen"
-          }
-          else {
-            segmentWord = 'en' // "en miljon"
-          }
-        }
-        else {
-          segmentWord = segmentResult.word
-          // A longer count that ends in one also takes "en" before million+
-          // ("tjugoen miljoner"); "tusen" keeps "ett" ("tjugoett tusen")
-          if (scaleIndex > 1 && segment % 10 === 1 && segment % 100 !== 11) {
-            segmentWord = segmentWord.slice(0, -ONES[1].length) + 'en'
-          }
-        }
-
-        if (segmentWord) {
-          parts.push({ word: segmentWord, hasHundred: false, isScale: false })
-        }
-        parts.push({ word: scaleWord, hasHundred: false, isScale: true })
-      }
+    // Use "en" before million+, also in a longer count that ends in one
+    // ("tjugoen miljoner")
+    let count = buildSegment(segment)
+    if (segment % 10 === 1 && segment % 100 !== 11) {
+      count = count.slice(0, -ONES[1].length) + 'en'
     }
 
-    scaleIndex--
+    parts.unshift(count + ' ' + scaleWord)
   }
 
-  // Join with Swedish "och" rules
-  return joinSwedishParts(parts)
-}
-
-/**
- * Joins parts with Swedish "och" rules.
- * Insert "och" before final segment if it follows a scale word and doesn't have "hundra".
- * @param {Array<{word: string, hasHundred: boolean, isScale: boolean}>} parts - Parts with metadata
- * @returns {string} Joined string
- */
-function joinSwedishParts(parts) {
-  if (parts.length === 0) return ZERO
-  if (parts.length === 1) return parts[0].word
-
-  const result = []
-
-  for (let i = 0; i < parts.length; i++) {
-    const part = parts[i]
-    const isLast = i === parts.length - 1
-
-    if (isLast && parts.length > 1) {
-      const prevPart = parts[i - 1]
-      // Insert "och" if previous was scale and this doesn't have hundred
-      if (prevPart.isScale && !part.hasHundred) {
-        result.push('och')
-      }
-    }
-
-    result.push(part.word)
-  }
-
-  return result.join(' ')
+  return parts.join(' ')
 }
 
 /**
@@ -323,7 +212,7 @@ function decimalPartToWords(decimalPart) {
  * @throws {Error} If value is not a valid number format
  * @example
  * toCardinal(42)       // 'fyrtiotvå'
- * toCardinal(101)      // 'hundra och ett'
+ * toCardinal(101)      // 'hundraett'
  * toCardinal(1000000)  // 'en miljon'
  */
 function toCardinal(value) {
@@ -390,7 +279,7 @@ function integerToOrdinal(n) {
     return cardinal.slice(0, -tail.length) + ORDINAL_ONES[lastTwo]
   }
 
-  // Exact hundreds and thousands end in -de ("två hundrade", "tusende").
+  // Exact hundreds and thousands end in -de ("tvåhundrade", "tusende").
   if (n % 1_000_000n !== 0n) {
     return cardinal + 'de'
   }

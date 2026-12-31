@@ -6,8 +6,9 @@
  * Key features:
  * - Feminine grammatical forms (default in Modern Hebrew)
  * - Dual forms for 2, 200, 2000
- * - Special 1-9 thousands construct state
- * - "ו" (ve) conjunction rules vary by position
+ * - Special 1-10 thousands construct state
+ * - Thousands, millions and above are masculine nouns, so their count is too
+ * - "ו" (ve) before the last part of the number: "מאה ושלשים", "אלף וחמש מאות"
  * - Per-digit decimal reading
  */
 
@@ -29,12 +30,11 @@ const TEENS = ['עשר', 'אחת עשרה', 'שתים עשרה', 'שלש עשר�
 const TENS = ['', '', 'עשרים', 'שלשים', 'ארבעים', 'חמישים', 'ששים', 'שבעים', 'שמונים', 'תשעים']
 const HUNDREDS = ['', 'מאה', 'מאתיים', 'שלש מאות', 'ארבע מאות', 'חמש מאות', 'שש מאות', 'שבע מאות', 'שמונה מאות', 'תשע מאות']
 
-// Special forms for 1-9 thousand (index 0 unused)
-const THOUSANDS_SPECIAL = ['', 'אלף', 'אלפיים', 'שלשת אלפים', 'ארבעת אלפים', 'חמשת אלפים', 'ששת אלפים', 'שבעת אלפים', 'שמונת אלפים', 'תשעת אלפים']
+// Special forms for 1-10 thousand (index 0 unused)
+const THOUSANDS_SPECIAL = ['', 'אלף', 'אלפיים', 'שלשת אלפים', 'ארבעת אלפים', 'חמשת אלפים', 'ששת אלפים', 'שבעת אלפים', 'שמונת אלפים', 'תשעת אלפים', 'עשרת אלפים']
 
 // Scale words (index 1 = thousands, 2 = millions, etc.)
 const SCALE = ['', 'אלף', 'מיליון', 'מיליארד', 'טריליון', 'קוודרליון', 'קווינטיליון']
-const SCALE_PLURAL = ['', 'אלפים', 'מיליונים', 'מיליארדים', 'טריליונים', 'קוודרליונים', 'קווינטיליונים']
 
 // Supported magnitude ceilings (checked at the public entry points). Cardinal
 // SCALE reaches index SCALE.length-1 (10^18), so cardinals/currency must stay
@@ -48,10 +48,14 @@ const ZERO = 'אפס'
 const NEGATIVE = 'מינוס'
 const DECIMAL_SEP = 'נקודה'
 
-// Masculine forms for currency and ordinals
+// Masculine forms for currency, ordinals and the count of thousands and above
 const ONES_MASC = ['', 'אחד', 'שניים', 'שלשה', 'ארבעה', 'חמשה', 'ששה', 'שבעה', 'שמונה', 'תשעה']
 
 const TEENS_MASC = ['עשרה', 'אחד עשר', 'שנים עשר', 'שלשה עשר', 'ארבעה עשר', 'חמשה עשר', 'ששה עשר', 'שבעה עשר', 'שמונה עשר', 'תשעה עשר']
+
+// Two on its own shortens before the noun it counts: "שני מיליון", "שתי אגורות"
+const TWO_MASC_BEFORE_NOUN = 'שני'
+const TWO_FEM_BEFORE_NOUN = 'שתי'
 
 // Ordinals have a form of their own only up to ten (masculine)
 const ORDINAL_ONES = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'שמיני', 'תשיעי', 'עשירי']
@@ -61,7 +65,8 @@ const ORDINAL_ONES = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', '�
 // ============================================================================
 
 /**
- * Builds segment word for scale segments (thousands, millions, etc.).
+ * Builds segment word for scale segments (thousands, millions, etc.), in the
+ * masculine to agree with the scale word.
  * "ו" is added before tens and ones when following hundreds.
  * @param {number} n - Segment value (0-999)
  * @param {string} andWord - Conjunction word
@@ -84,7 +89,7 @@ function buildScaleSegment(n, andWord) {
   // Tens and ones
   if (tens === 1) {
     // Teens (10-19)
-    const teenWord = TEENS[ones]
+    const teenWord = TEENS_MASC[ones]
     if (result) {
       result += ' ' + andWord + teenWord
     }
@@ -106,10 +111,10 @@ function buildScaleSegment(n, andWord) {
     // Ones
     if (ones > 0) {
       if (result) {
-        result += ' ' + andWord + ONES[ones]
+        result += ' ' + andWord + ONES_MASC[ones]
       }
       else {
-        result = ONES[ones]
+        result = ONES_MASC[ones]
       }
     }
   }
@@ -119,7 +124,7 @@ function buildScaleSegment(n, andWord) {
 
 /**
  * Builds segment word for units segment (no scale word).
- * "ו" is only added before the final ones digit.
+ * "ו" is only added before the last part: "מאה ושלשים", "מאה שלשים ואחת".
  * @param {number} n - Segment value (0-999)
  * @param {string} andWord - Conjunction word
  * @param {boolean} masculine - Use masculine forms
@@ -142,11 +147,11 @@ function buildUnitsSegment(n, andWord, masculine) {
     result = HUNDREDS[hundreds]
   }
 
-  // Tens (no conjunction)
+  // Tens and ones
   if (tens === 1) {
     // Teens (10-19)
     if (result) {
-      result += ' ' + teens[ones]
+      result += ' ' + andWord + teens[ones]
     }
     else {
       result = teens[ones]
@@ -155,14 +160,14 @@ function buildUnitsSegment(n, andWord, masculine) {
   else {
     if (tens >= 2) {
       if (result) {
-        result += ' ' + TENS[tens]
+        result += ' ' + (ones === 0 ? andWord : '') + TENS[tens]
       }
       else {
         result = TENS[tens]
       }
     }
 
-    // Ones - conjunction only here
+    // Ones
     if (ones > 0) {
       if (result) {
         result += ' ' + andWord + onesWords[ones]
@@ -174,6 +179,15 @@ function buildUnitsSegment(n, andWord, masculine) {
   }
 
   return result
+}
+
+/**
+ * Whether a segment is a single part, with no "ו" of its own: 5, 13, 30, 400.
+ * @param {number} n - Segment value (1-999)
+ * @returns {boolean} True for ones, teens, round tens and round hundreds
+ */
+function isSinglePart(n) {
+  return n < 20 || n % 100 === 0 || (n < 100 && n % 10 === 0)
 }
 
 // ============================================================================
@@ -203,6 +217,8 @@ function integerToWords(n, andWord, masculine = false) {
     temp = temp / 1000n
   }
 
+  const lastIndex = segments.findIndex(segment => segment !== 0)
+
   // Build result string directly
   let result = ''
 
@@ -210,45 +226,29 @@ function integerToWords(n, andWord, masculine = false) {
     const segment = segments[i]
     if (segment === 0) continue
 
+    if (result) {
+      result += ' '
+      // The last part takes "ו". A segment of several parts already has it inside.
+      if (i === lastIndex && isSinglePart(segment)) result += andWord
+    }
+
     if (i === 0) {
       // Units segment (no scale word)
-      const segmentWord = buildUnitsSegment(segment, andWord, masculine)
-      if (result) {
-        // Add "ו" before single-digit units when following scale words
-        if (segment <= 9) {
-          result += ' ' + andWord + segmentWord
-        }
-        else {
-          result += ' ' + segmentWord
-        }
-      }
-      else {
-        result = segmentWord
-      }
+      result += buildUnitsSegment(segment, andWord, masculine)
     }
     else if (i === 1) {
-      // Thousands - special handling for 1-9
-      if (segment <= 9) {
-        if (result) result += ' '
-        result += THOUSANDS_SPECIAL[segment]
-      }
-      else {
-        const segmentWord = buildScaleSegment(segment, andWord)
-        if (result) result += ' '
-        result += segmentWord + ' ' + SCALE[1]
-      }
+      // Thousands - special handling for 1-10
+      result += segment <= 10
+        ? THOUSANDS_SPECIAL[segment]
+        : buildScaleSegment(segment, andWord) + ' ' + SCALE[1]
+    }
+    else if (segment === 1) {
+      result += SCALE[i]
     }
     else {
-      // Millions and above
-      if (segment === 1) {
-        if (result) result += ' '
-        result += SCALE[i]
-      }
-      else {
-        const segmentWord = buildScaleSegment(segment, andWord)
-        if (result) result += ' '
-        result += segmentWord + ' ' + SCALE_PLURAL[i]
-      }
+      // Millions and above: the scale word stays singular after a number
+      const segmentWord = segment === 2 ? TWO_MASC_BEFORE_NOUN : buildScaleSegment(segment, andWord)
+      result += segmentWord + ' ' + SCALE[i]
     }
   }
 
@@ -344,80 +344,6 @@ function toOrdinal(value) {
 // ============================================================================
 
 /**
- * Builds segment word for currency (masculine forms).
- * @param {number} n - Segment value (0-999)
- * @returns {string} Hebrew words for the segment (masculine form)
- */
-function buildCurrencySegment(n) {
-  if (n === 0) return ''
-
-  const ones = n % 10
-  const tens = Math.trunc(n / 10) % 10
-  const hundreds = Math.trunc(n / 100)
-
-  let result = ''
-
-  // Hundreds
-  if (hundreds > 0) {
-    result = HUNDREDS[hundreds]
-  }
-
-  // Tens and ones
-  if (tens === 1) {
-    // Teens (10-19)
-    const teenWord = TEENS[ones]
-    if (result) {
-      result += ' ' + teenWord
-    }
-    else {
-      result = teenWord
-    }
-  }
-  else {
-    // Tens (20-90)
-    if (tens >= 2) {
-      if (result) {
-        result += ' ' + TENS[tens]
-      }
-      else {
-        result = TENS[tens]
-      }
-    }
-
-    // Ones - masculine form for currency
-    if (ones > 0) {
-      if (result) {
-        result += ' ו' + ONES_MASC[ones]
-      }
-      else {
-        result = ONES_MASC[ones]
-      }
-    }
-  }
-
-  return result
-}
-
-/**
- * Converts a non-negative integer to Hebrew currency words (masculine).
- * @param {bigint} n - Non-negative integer to convert
- * @returns {string} Hebrew words (masculine form)
- */
-function integerToCurrencyWords(n) {
-  if (n === 0n) return ZERO
-
-  // Fast path: numbers < 1000
-  if (n < 1000n) {
-    return buildCurrencySegment(Number(n))
-  }
-
-  // Use general integerToWords but with masculine forms embedded in segment builder
-  // For simplicity, use the cardinal form which defaults to feminine
-  // However, for currency we need masculine - this is a simplification
-  return integerToWords(n, 'ו')
-}
-
-/**
  * @typedef {object} CurrencyOptions
  * @property {import('./utils/currency-vocab.js').HeCurrency} [currency] - ISO 4217 currency code to name the amount in
  */
@@ -437,7 +363,7 @@ export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['
  * @throws {Error} If value is not a valid number format
  * @example
  * toCurrency(1)     // 'שקל אחד'
- * toCurrency(2.50)  // 'שניים שקלים חמישים אגורות'
+ * toCurrency(2.50)  // 'שני שקלים וחמישים אגורות'
  */
 function toCurrency(value, options) {
   const { isNegative, dollars, cents } = parseCurrencyValue(value)
@@ -458,10 +384,10 @@ function toCurrency(value, options) {
       parts.push(major[0] + ' ' + ONES_MASC[1])
     }
     else if (dollars === 2n) {
-      parts.push(ONES_MASC[2] + ' ' + major[1])
+      parts.push(TWO_MASC_BEFORE_NOUN + ' ' + major[1])
     }
     else {
-      const shekelWord = integerToCurrencyWords(dollars)
+      const shekelWord = integerToWords(dollars, 'ו', true)
       parts.push(shekelWord + ' ' + major[1])
     }
   }
@@ -472,12 +398,17 @@ function toCurrency(value, options) {
     // null, so reaching this branch implies a real array.
     const minorForms = /** @type {string[]} */ (minor)
     const centNum = Number(cents)
+    // "ו" joins the agorot to the shekels before them
+    const andWord = dollars > 0n ? 'ו' : ''
     if (centNum === 1) {
-      parts.push(minorForms[0] + ' ' + ONES[1])
+      parts.push(andWord + minorForms[0] + ' ' + ONES[1])
+    }
+    else if (centNum === 2) {
+      parts.push(andWord + TWO_FEM_BEFORE_NOUN + ' ' + minorForms[1])
     }
     else {
       const centWord = integerToWords(cents, 'ו')
-      parts.push(centWord + ' ' + minorForms[1])
+      parts.push(andWord + centWord + ' ' + minorForms[1])
     }
   }
 

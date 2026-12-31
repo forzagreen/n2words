@@ -346,7 +346,7 @@ export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['
  * @throws {Error} If value is not a valid number format
  * @example
  * toCurrency(1)     // 'un leu'
- * toCurrency(2.50)  // 'doi lei cincizeci de bani'
+ * toCurrency(2.50)  // 'doi lei și cincizeci de bani'
  */
 function toCurrency(value, options) {
   const { isNegative, dollars, cents } = parseCurrencyValue(value)
@@ -391,16 +391,18 @@ function toCurrency(value, options) {
     // null, so reaching this branch implies a real array.
     const minorForms = /** @type {string[]} */ (minor)
     const centNum = Number(cents)
+    // "și" joins the bani to the lei before them
+    const andWord = dollars > 0n ? 'și ' : ''
     if (centNum === 1) {
-      parts.push('un ' + minorForms[0])
+      parts.push(andWord + 'un ' + minorForms[0])
     }
     else if (centNum >= 20) {
       const banWord = spellUnder100(centNum, minorFeminine)
-      parts.push(banWord + ' de ' + minorForms[1])
+      parts.push(andWord + banWord + ' de ' + minorForms[1])
     }
     else {
       const banWord = spellUnder100(centNum, minorFeminine)
-      parts.push(banWord + ' ' + minorForms[1])
+      parts.push(andWord + banWord + ' ' + minorForms[1])
     }
   }
 

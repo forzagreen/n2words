@@ -30,12 +30,12 @@ export const currency = [
   [0.99, 'nouăzeci și nouă de bani'],
 
   // Lei and bani
-  [1.01, 'un leu un ban'],
-  [42.50, 'patruzeci și doi de lei cincizeci de bani'],
+  [1.01, 'un leu și un ban'],
+  [42.50, 'patruzeci și doi de lei și cincizeci de bani'],
 
   // Negative amounts
   [-1, 'minus un leu'],
-  [-42.50, 'minus patruzeci și doi de lei cincizeci de bani'],
+  [-42.50, 'minus patruzeci și doi de lei și cincizeci de bani'],
 
   // Edge cases
   ['5.00', 'cinci lei'],

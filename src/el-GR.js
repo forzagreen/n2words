@@ -65,7 +65,8 @@ const ORDINAL_TENS = ['', '', 'εικοστός', 'τριακοστός', 'τε�
 
 const ORDINAL_HUNDREDS = ['', 'εκατοστός', 'διακοσιοστός', 'τριακοσιοστός', 'τετρακοσιοστός', 'πεντακοσιοστός', 'εξακοσιοστός', 'επτακοσιοστός', 'οκτακοσιοστός', 'εννιακοσιοστός']
 
-const ORDINAL_THOUSAND = 'χιλιοστός'
+// 1000th to 10000th count the thousands with a prefix or a multiplicative adverb
+const ORDINAL_THOUSANDS = ['', 'χιλιοστός', 'δισχιλιοστός', 'τρισχιλιοστός', 'τετράκις χιλιοστός', 'πεντάκις χιλιοστός', 'εξάκις χιλιοστός', 'επτάκις χιλιοστός', 'οκτάκις χιλιοστός', 'εννεάκις χιλιοστός', 'δεκάκις χιλιοστός']
 const ORDINAL_MILLION = 'εκατομμυριοστός'
 
 // ============================================================================
@@ -265,7 +266,6 @@ function toCardinal(value) {
  * @returns {string} Ordinal word
  */
 function buildOrdinalTensOnes(n) {
-  if (n === 0) return ''
   if (n < 10) return ORDINAL_ONES[n]
   if (n < 20) return ORDINAL_TEENS[n - 10]
 
@@ -280,58 +280,27 @@ function buildOrdinalTensOnes(n) {
 
 /**
  * Converts a non-negative integer to Greek ordinal words.
+ * Every part takes the ordinal form: "χιλιοστός εκατοστός πρώτος" (1101st).
+ * Only the count of thousands from 11 up, and of millions, stays cardinal.
  * @param {bigint} n - Non-negative integer to convert
  * @returns {string} Greek ordinal words
  */
 function integerToOrdinal(n) {
-  if (n === 0n) return ''
-  if (n === 1n) return ORDINAL_ONES[1]
-
-  // Numbers < 100
-  if (n < 100n) {
-    return buildOrdinalTensOnes(Number(n))
-  }
-
-  // Numbers < 1000
-  if (n < 1000n) {
-    const hundreds = Number(n / 100n)
-    const remainder = Number(n % 100n)
-
-    if (remainder === 0) {
-      return ORDINAL_HUNDREDS[hundreds]
-    }
-    return (hundreds === 1 ? HUNDRED_JOINED : HUNDREDS[hundreds]) + ' ' + buildOrdinalTensOnes(remainder)
-  }
-
-  // Numbers < 1,000,000
-  if (n < 1_000_000n) {
-    const thousands = Number(n / 1000n)
-    const remainder = Number(n % 1000n)
-
-    if (remainder === 0) {
-      if (thousands === 1) {
-        return ORDINAL_THOUSAND
-      }
-      return buildSegment(thousands) + ' ' + ORDINAL_THOUSAND
-    }
-
-    // Cardinal thousands + ordinal remainder
-    return buildThousands(thousands) + ' ' + integerToOrdinal(BigInt(remainder))
-  }
-
-  // Numbers >= 1,000,000
   const millions = Number(n / 1_000_000n)
-  const remainder = n % 1_000_000n
+  const thousands = Number(n / 1000n % 1000n)
+  const hundreds = Number(n / 100n % 10n)
+  const tensOnes = Number(n % 100n)
 
-  if (remainder === 0n) {
-    if (millions === 1) {
-      return ORDINAL_MILLION
-    }
-    return buildSegment(millions) + ' ' + ORDINAL_MILLION
+  const parts = []
+  if (millions > 0) {
+    parts.push(millions === 1 ? ORDINAL_MILLION : buildSegment(millions) + ' ' + ORDINAL_MILLION)
   }
-
-  // Cardinal millions + ordinal remainder
-  return buildScale(millions, 2) + ' ' + integerToOrdinal(remainder)
+  if (thousands > 0) {
+    parts.push(ORDINAL_THOUSANDS[thousands] ?? buildSegment(thousands) + ' ' + ORDINAL_THOUSANDS[1])
+  }
+  if (hundreds > 0) parts.push(ORDINAL_HUNDREDS[hundreds])
+  if (tensOnes > 0) parts.push(buildOrdinalTensOnes(tensOnes))
+  return parts.join(' ')
 }
 
 /**
@@ -374,7 +343,7 @@ export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['
  * @throws {Error} If value is not a valid number format
  * @example
  * toCurrency(1)     // 'ένα ευρώ'
- * toCurrency(2.50)  // 'δύο ευρώ πενήντα λεπτά'
+ * toCurrency(2.50)  // 'δύο ευρώ και πενήντα λεπτά'
  */
 function toCurrency(value, options) {
   const { isNegative, dollars, cents } = parseCurrencyValue(value)
@@ -400,7 +369,8 @@ function toCurrency(value, options) {
   if (cents > 0n) {
     const centWord = integerToWords(cents)
     const centForm = cents === 1n ? (/** @type {string[]} */ (minor))[0] : (/** @type {string[]} */ (minor))[1]
-    parts.push(centWord + ' ' + centForm)
+    // "και" joins the cents to the euros before them
+    parts.push((dollars > 0n ? 'και ' : '') + centWord + ' ' + centForm)
   }
 
   return parts.join(' ')

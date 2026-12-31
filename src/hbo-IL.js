@@ -6,8 +6,10 @@
  * Key features:
  * - Gender agreement (masculine default, feminine via option)
  * - Dual forms for 2, 200, 2000
- * - Special 1-9 thousands construct state
- * - "ו" (ve) conjunction rules vary by position
+ * - Spelling as in the Hebrew Bible: "שנים", "חמשים", "מאתים", "אלפים", "ששי"
+ * - Construct state for 3-10 thousand: "שלשת אלפים"
+ * - Hundreds counted in the feminine, thousands and above in the masculine
+ * - "ו" (ve) before the last part: "מאה עשרים ושלשה", "מאה ועשרים"
  * - Per-digit decimal reading
  */
 
@@ -24,19 +26,19 @@ import { hbo as CURRENCY_VOCAB, assertCurrencyExponent } from './utils/currency-
 // ============================================================================
 
 // Masculine forms (default in Biblical Hebrew) - index 0 unused
-const ONES_MASC = ['', 'אחד', 'שניים', 'שלשה', 'ארבעה', 'חמשה', 'ששה', 'שבעה', 'שמונה', 'תשעה']
+const ONES_MASC = ['', 'אחד', 'שנים', 'שלשה', 'ארבעה', 'חמשה', 'ששה', 'שבעה', 'שמונה', 'תשעה']
 const TEENS_MASC = ['עשרה', 'אחד עשר', 'שנים עשר', 'שלשה עשר', 'ארבעה עשר', 'חמשה עשר', 'ששה עשר', 'שבעה עשר', 'שמונה עשר', 'תשעה עשר']
-const THOUSANDS_MASC = ['', 'אלף', 'אלפיים', 'שלשה אלפים', 'ארבעה אלפים', 'חמשה אלפים', 'ששה אלפים', 'שבעה אלפים', 'שמונה אלפים', 'תשעה אלפים']
 
 // Feminine forms - index 0 unused
 const ONES_FEM = ['', 'אחת', 'שתים', 'שלש', 'ארבע', 'חמש', 'שש', 'שבע', 'שמונה', 'תשע']
 const TEENS_FEM = ['עשר', 'אחת עשרה', 'שתים עשרה', 'שלש עשרה', 'ארבע עשרה', 'חמש עשרה', 'שש עשרה', 'שבע עשרה', 'שמונה עשרה', 'תשע עשרה']
-const THOUSANDS_FEM = ['', 'אלף', 'אלפיים', 'שלשת אלפים', 'ארבעת אלפים', 'חמשת אלפים', 'ששת אלפים', 'שבעת אלפים', 'שמונת אלפים', 'תשעת אלפים']
 
 // Shared vocabulary
-const TENS = ['', '', 'עשרים', 'שלשים', 'ארבעים', 'חמישים', 'ששים', 'שבעים', 'שמונים', 'תשעים']
-const HUNDREDS = ['', 'מאה', 'מאתיים', 'שלשה מאות', 'ארבעה מאות', 'חמשה מאות', 'ששה מאות', 'שבעה מאות', 'שמונה מאות', 'תשעה מאות']
-const HUNDREDS_FEM = ['', 'מאה', 'מאתיים', 'שלש מאות', 'ארבע מאות', 'חמש מאות', 'שש מאות', 'שבע מאות', 'שמונה מאות', 'תשע מאות']
+const TENS = ['', '', 'עשרים', 'שלשים', 'ארבעים', 'חמשים', 'ששים', 'שבעים', 'שמונים', 'תשעים']
+const HUNDREDS = ['', 'מאה', 'מאתים', 'שלש מאות', 'ארבע מאות', 'חמש מאות', 'שש מאות', 'שבע מאות', 'שמונה מאות', 'תשע מאות']
+
+// Special forms for 1-10 thousand (index 0 unused)
+const THOUSANDS_SPECIAL = ['', 'אלף', 'אלפים', 'שלשת אלפים', 'ארבעת אלפים', 'חמשת אלפים', 'ששת אלפים', 'שבעת אלפים', 'שמונת אלפים', 'תשעת אלפים', 'עשרת אלפים']
 
 // Scale words (index 1 = thousands, 2 = millions, etc.)
 const SCALE = ['', 'אלף', 'מיליון', 'מיליארד', 'טריליון', 'קוודרליון', 'קווינטיליון']
@@ -55,23 +57,21 @@ const NEGATIVE = 'מינוס'
 const DECIMAL_SEP = 'נקודה'
 
 // Ordinals have a form of their own only up to ten (masculine)
-const ORDINAL_ONES = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'שמיני', 'תשיעי', 'עשירי']
+const ORDINAL_ONES = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'ששי', 'שביעי', 'שמיני', 'תשיעי', 'עשירי']
 
 // ============================================================================
 // Segment Building
 // ============================================================================
 
 /**
- * Builds segment word for scale segments (thousands, millions, etc.).
+ * Builds segment word for scale segments (thousands, millions, etc.), in the
+ * masculine to agree with the scale word.
  * "ו" is added before tens and ones when following hundreds.
  * @param {number} n - Segment value (0-999)
  * @param {string} andWord - Conjunction word
- * @param {string[]} ONES - Ones vocabulary
- * @param {string[]} TEENS - Teens vocabulary
- * @param {string[]} HUNDREDS_ARR - Hundreds vocabulary
  * @returns {string} Segment word
  */
-function buildScaleSegment(n, andWord, ONES, TEENS, HUNDREDS_ARR) {
+function buildScaleSegment(n, andWord) {
   if (n === 0) return ''
 
   const ones = n % 10
@@ -82,13 +82,13 @@ function buildScaleSegment(n, andWord, ONES, TEENS, HUNDREDS_ARR) {
 
   // Hundreds
   if (hundreds > 0) {
-    result = HUNDREDS_ARR[hundreds]
+    result = HUNDREDS[hundreds]
   }
 
   // Tens and ones
   if (tens === 1) {
     // Teens (10-19)
-    const teenWord = TEENS[ones]
+    const teenWord = TEENS_MASC[ones]
     if (result) {
       result += ' ' + andWord + teenWord
     }
@@ -110,6 +110,63 @@ function buildScaleSegment(n, andWord, ONES, TEENS, HUNDREDS_ARR) {
     // Ones
     if (ones > 0) {
       if (result) {
+        result += ' ' + andWord + ONES_MASC[ones]
+      }
+      else {
+        result = ONES_MASC[ones]
+      }
+    }
+  }
+
+  return result
+}
+
+/**
+ * Builds segment word for units segment (no scale word).
+ * "ו" goes before the last part only: "מאה עשרים ושלשה", "מאה ועשרים".
+ * @param {number} n - Segment value (0-999)
+ * @param {string} andWord - Conjunction word
+ * @param {string[]} ONES - Ones vocabulary
+ * @param {string[]} TEENS - Teens vocabulary
+ * @returns {string} Segment word
+ */
+function buildUnitsSegment(n, andWord, ONES, TEENS) {
+  if (n === 0) return ''
+
+  const ones = n % 10
+  const tens = Math.trunc(n / 10) % 10
+  const hundreds = Math.trunc(n / 100)
+
+  let result = ''
+
+  // Hundreds
+  if (hundreds > 0) {
+    result = HUNDREDS[hundreds]
+  }
+
+  // Tens and ones
+  if (tens === 1) {
+    // Teens (10-19)
+    if (result) {
+      result += ' ' + andWord + TEENS[ones]
+    }
+    else {
+      result = TEENS[ones]
+    }
+  }
+  else {
+    if (tens >= 2) {
+      if (result) {
+        result += ' ' + (ones === 0 ? andWord : '') + TENS[tens]
+      }
+      else {
+        result = TENS[tens]
+      }
+    }
+
+    // Ones
+    if (ones > 0) {
+      if (result) {
         result += ' ' + andWord + ONES[ones]
       }
       else {
@@ -122,61 +179,12 @@ function buildScaleSegment(n, andWord, ONES, TEENS, HUNDREDS_ARR) {
 }
 
 /**
- * Builds segment word for units segment (no scale word).
- * "ו" is only added before the final ones digit.
- * @param {number} n - Segment value (0-999)
- * @param {string} andWord - Conjunction word
- * @param {string[]} ONES - Ones vocabulary
- * @param {string[]} TEENS - Teens vocabulary
- * @param {string[]} HUNDREDS_ARR - Hundreds vocabulary
- * @returns {string} Segment word
+ * Whether a segment is a single part, with no "ו" of its own: 5, 13, 30, 400.
+ * @param {number} n - Segment value (1-999)
+ * @returns {boolean} True for ones, teens, round tens and round hundreds
  */
-function buildUnitsSegment(n, andWord, ONES, TEENS, HUNDREDS_ARR) {
-  if (n === 0) return ''
-
-  const ones = n % 10
-  const tens = Math.trunc(n / 10) % 10
-  const hundreds = Math.trunc(n / 100)
-
-  let result = ''
-
-  // Hundreds
-  if (hundreds > 0) {
-    result = HUNDREDS_ARR[hundreds]
-  }
-
-  // Tens (no conjunction)
-  if (tens === 1) {
-    // Teens (10-19)
-    if (result) {
-      result += ' ' + TEENS[ones]
-    }
-    else {
-      result = TEENS[ones]
-    }
-  }
-  else {
-    if (tens >= 2) {
-      if (result) {
-        result += ' ' + TENS[tens]
-      }
-      else {
-        result = TENS[tens]
-      }
-    }
-
-    // Ones - conjunction only here
-    if (ones > 0) {
-      if (result) {
-        result += ' ' + andWord + ONES[ones]
-      }
-      else {
-        result = ONES[ones]
-      }
-    }
-  }
-
-  return result
+function isSinglePart(n) {
+  return n < 20 || n % 100 === 0 || (n < 100 && n % 10 === 0)
 }
 
 // ============================================================================
@@ -198,12 +206,10 @@ function integerToWords(n, gender, andWord) {
   // Select vocabulary based on gender
   const ONES = isFeminine ? ONES_FEM : ONES_MASC
   const TEENS = isFeminine ? TEENS_FEM : TEENS_MASC
-  const THOUSANDS_SPECIAL = isFeminine ? THOUSANDS_FEM : THOUSANDS_MASC
-  const HUNDREDS_ARR = isFeminine ? HUNDREDS_FEM : HUNDREDS
 
   // Fast path: numbers < 1000
   if (n < 1000n) {
-    return buildUnitsSegment(Number(n), andWord, ONES, TEENS, HUNDREDS_ARR)
+    return buildUnitsSegment(Number(n), andWord, ONES, TEENS)
   }
 
   // Extract segments using BigInt modulo
@@ -214,6 +220,8 @@ function integerToWords(n, gender, andWord) {
     temp = temp / 1000n
   }
 
+  const lastIndex = segments.findIndex(segment => segment !== 0)
+
   // Build result string directly
   let result = ''
 
@@ -221,45 +229,28 @@ function integerToWords(n, gender, andWord) {
     const segment = segments[i]
     if (segment === 0) continue
 
+    if (result) {
+      result += ' '
+      // The last part takes "ו". A segment of several parts already has it inside.
+      if (i === lastIndex && isSinglePart(segment)) result += andWord
+    }
+
     if (i === 0) {
       // Units segment (no scale word)
-      const segmentWord = buildUnitsSegment(segment, andWord, ONES, TEENS, HUNDREDS_ARR)
-      if (result) {
-        // Add "ו" before single-digit units when following scale words
-        if (segment <= 9) {
-          result += ' ' + andWord + segmentWord
-        }
-        else {
-          result += ' ' + segmentWord
-        }
-      }
-      else {
-        result = segmentWord
-      }
+      result += buildUnitsSegment(segment, andWord, ONES, TEENS)
     }
     else if (i === 1) {
-      // Thousands - special handling for 1-9
-      if (segment <= 9) {
-        if (result) result += ' '
-        result += THOUSANDS_SPECIAL[segment]
-      }
-      else {
-        const segmentWord = buildScaleSegment(segment, andWord, ONES, TEENS, HUNDREDS_ARR)
-        if (result) result += ' '
-        result += segmentWord + ' ' + SCALE[1]
-      }
+      // Thousands - special handling for 1-10
+      result += segment <= 10
+        ? THOUSANDS_SPECIAL[segment]
+        : buildScaleSegment(segment, andWord) + ' ' + SCALE[1]
+    }
+    else if (segment === 1) {
+      result += SCALE[i]
     }
     else {
       // Millions and above
-      if (segment === 1) {
-        if (result) result += ' '
-        result += SCALE[i]
-      }
-      else {
-        const segmentWord = buildScaleSegment(segment, andWord, ONES, TEENS, HUNDREDS_ARR)
-        if (result) result += ' '
-        result += segmentWord + ' ' + SCALE_PLURAL[i]
-      }
+      result += buildScaleSegment(segment, andWord) + ' ' + SCALE_PLURAL[i]
     }
   }
 
@@ -378,7 +369,7 @@ export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['
  * @throws {Error} If value is not a valid number format
  * @example
  * toCurrency(1)     // 'שקל אחד'
- * toCurrency(2.50)  // 'שניים שקלים חמישים גרות'
+ * toCurrency(2.50)  // 'שנים שקלים וחמשים גרות'
  */
 function toCurrency(value, options) {
   const { isNegative, dollars, cents } = parseCurrencyValue(value)
@@ -413,12 +404,14 @@ function toCurrency(value, options) {
     // null, so reaching this branch implies a real array.
     const minorForms = /** @type {string[]} */ (minor)
     const centNum = Number(cents)
+    // "ו" joins the gerah to the shekels before them
+    const andWord = dollars > 0n ? 'ו' : ''
     if (centNum === 1) {
-      parts.push(minorForms[0] + ' ' + ONES_FEM[1])
+      parts.push(andWord + minorForms[0] + ' ' + ONES_FEM[1])
     }
     else {
       const gerahWord = integerToWords(cents, 'feminine', 'ו')
-      parts.push(gerahWord + ' ' + minorForms[1])
+      parts.push(andWord + gerahWord + ' ' + minorForms[1])
     }
   }
 
