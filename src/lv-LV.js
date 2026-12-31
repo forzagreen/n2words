@@ -615,7 +615,7 @@ export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['
  * @example
  * toCurrency(42)     // 'četrdesmit divi eiro'
  * toCurrency(1)      // 'viens eiro'
- * toCurrency(1.50)   // 'viens eiro piecdesmit centu'
+ * toCurrency(1.50)   // 'viens eiro un piecdesmit centu'
  * toCurrency(-5)     // 'mīnus pieci eiro'
  */
 function toCurrency(value, options) {
@@ -644,8 +644,9 @@ function toCurrency(value, options) {
 
   // Minor-unit noun's own gender.
   if (cents > 0n) {
+    // "un" joins the centi to the eiro before them
     if (euros > 0n) {
-      result += ' '
+      result += ' un '
     }
     result += integerToWords(cents, minorGender)
     result += ' ' + pluralizeCurrency(Number(cents), /** @type {string[]} */ (minor))
