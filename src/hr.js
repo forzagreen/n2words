@@ -54,7 +54,7 @@ export const currencyDefaults = baseDefaultsWithoutCurrency
  * @returns {string} The amount in Croatian currency words
  * @throws {TypeError} If `currency` is omitted, or options are malformed
  * @example
- * toCurrency(42.50, { currency: 'EUR' }) // 'četrdeset dva eura pedeset centi'
+ * toCurrency(42.50, { currency: 'EUR' }) // 'četrdeset dva eura i pedeset centi'
  */
 function toCurrency(value, options) {
   // Run hr-HR's own options contract first so a malformed argument reports
