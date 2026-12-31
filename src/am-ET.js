@@ -260,7 +260,7 @@ export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['
  * @throws {TypeError} If value is not a valid numeric type
  * @throws {Error} If value is not a valid number format
  * @example
- * toCurrency(42.50)  // 'አርባ ሁለት ብር ሃምሳ ሳንቲም'
+ * toCurrency(42.50)  // 'አርባ ሁለት ብር ከሃምሳ ሳንቲም'
  * toCurrency(1)      // 'አንድ ብር'
  * toCurrency(0.99)   // 'ዘጠና ዘጠኝ ሳንቲም'
  * toCurrency(0.01)   // 'አንድ ሳንቲም'
@@ -284,8 +284,9 @@ function toCurrency(value, options) {
 
   // Santim part
   if (santim > 0n) {
+    // "ከ" joins the santim to the birr before them, as a prefix
     if (birr > 0n) {
-      result += ' '
+      result += ' ከ'
     }
     result += integerToWords(santim)
     result += ' ' + (/** @type {string[]} */ (minor))[0]

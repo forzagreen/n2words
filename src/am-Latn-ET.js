@@ -261,7 +261,7 @@ export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['
  * @throws {TypeError} If value is not a valid numeric type
  * @throws {Error} If value is not a valid number format
  * @example
- * toCurrency(42.50)  // 'arba hulet birr hamsa santim'
+ * toCurrency(42.50)  // 'arba hulet birr kehamsa santim'
  * toCurrency(1)      // 'and birr'
  * toCurrency(0.01)   // 'and santim'
  */
@@ -284,8 +284,9 @@ function toCurrency(value, options) {
 
   // Santim part
   if (santim > 0n) {
+    // "ke" joins the santim to the birr before them, as a prefix
     if (birr > 0n) {
-      result += ' '
+      result += ' ke'
     }
     result += integerToWords(santim)
     result += ' ' + (/** @type {string[]} */ (minor))[0]
