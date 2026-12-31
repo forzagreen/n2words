@@ -54,7 +54,7 @@ export const currencyDefaults = baseDefaultsWithoutCurrency
  * @returns {string} The amount in Greek currency words
  * @throws {TypeError} If `currency` is omitted, or options are malformed
  * @example
- * toCurrency(42.50, { currency: 'EUR' }) // 'σαράντα δύο ευρώ πενήντα λεπτά'
+ * toCurrency(42.50, { currency: 'EUR' }) // 'σαράντα δύο ευρώ και πενήντα λεπτά'
  */
 function toCurrency(value, options) {
   // Run el-GR's own options contract first so a malformed argument reports
