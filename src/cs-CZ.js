@@ -79,7 +79,10 @@ const ORDINAL_TEENS = ['desátý', 'jedenáctý', 'dvanáctý', 'třináctý', '
 const ORDINAL_TENS = ['', '', 'dvacátý', 'třicátý', 'čtyřicátý', 'padesátý', 'šedesátý', 'sedmdesátý', 'osmdesátý', 'devadesátý']
 
 // Ordinal hundreds (for exact hundreds)
-const ORDINAL_HUNDREDS = ['', 'stý', 'dvoustý', 'třístý', 'čtyřstý', 'pětistý', 'šestistý', 'sedmistý', 'osmistý', 'devítistý']
+// Single-digit multipliers have the same combining forms in dvoustý,
+// dvoutisící and dvoumiliontý. See the Czech ordinal table in Slovenčina
+// a čeština: https://is.muni.cz/el/1421/podzim2011/SKB503/um/SLOV-CES.pdf#page=117
+const ORDINAL_PREFIXES = ['', '', 'dvou', 'tří', 'čtyř', 'pěti', 'šesti', 'sedmi', 'osmi', 'devíti']
 
 // Scale ordinals
 // Ordinals of the scale words, indexed by PLURAL_FORMS key minus one. The
@@ -450,6 +453,21 @@ function buildOrdinalTensOnes(n) {
 }
 
 /**
+ * Formats the final scale of an ordinal. Keep the existing spelling for
+ * larger multipliers and scales beyond millions pending examples in #551.
+ * @param {number} count - Non-zero segment
+ * @param {number} scale - Index in ORDINAL_SCALES
+ * @returns {string} Ordinal scale with its multiplier
+ */
+function ordinalScale(count, scale) {
+  if (count === 1) return ORDINAL_SCALES[scale]
+  if (count < 10 && scale <= 1) {
+    return ORDINAL_PREFIXES[count] + ORDINAL_SCALES[scale]
+  }
+  return buildSegment(count) + ' ' + ORDINAL_SCALES[scale]
+}
+
+/**
  * Converts a positive integer to Czech ordinal words (masculine nominative).
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Ordinal Czech words
@@ -465,10 +483,10 @@ function integerToOrdinal(n) {
     const remainder = num % 100
 
     if (remainder === 0) {
-      return ORDINAL_HUNDREDS[hundredsDigit]
+      return ORDINAL_PREFIXES[hundredsDigit] + 'stý'
     }
 
-    return ORDINAL_HUNDREDS[hundredsDigit] + ' ' + buildOrdinalTensOnes(remainder)
+    return ORDINAL_PREFIXES[hundredsDigit] + 'stý ' + buildOrdinalTensOnes(remainder)
   }
 
   if (n < 1_000_000n) {
@@ -476,10 +494,7 @@ function integerToOrdinal(n) {
     const remainder = Number(n % 1000n)
 
     if (remainder === 0) {
-      if (thousands === 1) {
-        return ORDINAL_SCALES[0]
-      }
-      return buildSegment(thousands) + ' ' + ORDINAL_SCALES[0]
+      return ordinalScale(thousands, 0)
     }
 
     const scaleWord = pluralize(BigInt(thousands), PLURAL_FORMS[1])
@@ -505,7 +520,6 @@ function buildLargeOrdinal(n) {
     temp = temp / 1000n
   }
 
-  // Preserve the existing scale-word handling pending sources for #551.
   // The lowest non-zero segment takes the ordinal form; when it is the units
   // segment, every sub-thousand component is ordinal (stý dvacátý první).
   const lastNonZeroIdx = segmentValues.findIndex(segment => segment !== 0n)
@@ -524,12 +538,7 @@ function buildLargeOrdinal(n) {
     }
     else {
       if (isLastNonZero) {
-        if (segment === 1n) {
-          parts.push(ORDINAL_SCALES[i - 1])
-        }
-        else {
-          parts.push(buildSegment(Number(segment)) + ' ' + ORDINAL_SCALES[i - 1])
-        }
+        parts.push(ordinalScale(Number(segment), i - 1))
       }
       else {
         const forms = PLURAL_FORMS[i]
