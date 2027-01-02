@@ -2,11 +2,11 @@
 
 > **Auto-generated** — Do not edit manually. Run `npm run docs:languages` to update.
 
-n2words supports **52 languages** (75 regional/script variants total):
-75 variants with cardinal support, 75 variants with ordinal support, 75 variants
+n2words supports **53 languages** (76 regional/script variants total):
+76 variants with cardinal support, 76 variants with ordinal support, 76 variants
 with currency support.
 
-48 languages have a **bare-tag entry point** that resolves without a region
+49 languages have a **bare-tag entry point** that resolves without a region
 subtag (e.g. `n2words/de`) — this is the primary, recommended way to import
 them. The other 4 require picking a specific variant explicitly, because
 their variants genuinely diverge in script or core numbering grammar, not
@@ -68,6 +68,7 @@ Language codes follow [IETF BCP 47](https://tools.ietf.org/html/bcp47) standards
 |[`tr`](#turkish-türkiye-tr-tr)|Turkish|[`tr-TR`](#turkish-türkiye-tr-tr)|
 |[`uk`](#ukrainian-ukraine-uk-ua)|Ukrainian|[`uk-UA`](#ukrainian-ukraine-uk-ua)|
 |[`ur`](#urdu-pakistan-ur-pk)|Urdu|[`ur-PK`](#urdu-pakistan-ur-pk)|
+|[`uz`](#uzbek-uzbekistan-uz-uz)|Uzbek|[`uz-UZ`](#uzbek-uzbekistan-uz-uz)|
 |[`vi`](#vietnamese-vietnam-vi-vn)|Vietnamese|[`vi-VN`](#vietnamese-vietnam-vi-vn)|
 |[`yo`](#yoruba-nigeria-yo-ng)|Yoruba|[`yo-NG`](#yoruba-nigeria-yo-ng)|
 
@@ -181,6 +182,7 @@ reference.
 |`tr-TR`|Turkish (Türkiye)|10^21 - 1 [*](#turkish-türkiye-tr-tr)|10^21 - 1|10^21 - 1 [*](#turkish-türkiye-tr-tr)|
 |`uk-UA`|Ukrainian (Ukraine)|10^30 - 1 [*](#ukrainian-ukraine-uk-ua)|10^15 - 1|10^30 - 1 [*](#ukrainian-ukraine-uk-ua)|
 |`ur-PK`|Urdu (Pakistan)|10^19 - 1|10^19 - 1|10^19 - 1 [*](#urdu-pakistan-ur-pk)|
+|`uz-UZ`|Uzbek (Uzbekistan)|10^21 - 1|10^21 - 1|10^21 - 1 [*](#uzbek-uzbekistan-uz-uz)|
 |`vi-VN`|Vietnamese (Vietnam)|10^21 - 1|10^21 - 1|10^21 - 1 [*](#vietnamese-vietnam-vi-vn)|
 |`yo-NG`|Yoruba (Nigeria)|∞|∞|∞ [*](#yoruba-nigeria-yo-ng)|
 |`zh-Hans-CN`|Chinese (Simplified, China)|10^16 - 1 [*](#chinese-simplified-china-zh-hans-cn)|10^16 - 1 [*](#chinese-simplified-china-zh-hans-cn)|10^16 - 1 [*](#chinese-simplified-china-zh-hans-cn)|
@@ -192,8 +194,8 @@ Each form column shows the largest value it converts (`10^N - 1`), `∞` when un
 
 ## Currency Coverage
 
-Which languages can name which currency. 75 variants name 60 distinct
-ISO 4217 currencies, across 475 language/currency pairs.
+Which languages can name which currency. 76 variants name 61 distinct
+ISO 4217 currencies, across 476 language/currency pairs.
 
 A language always names its own default currency; anything in the third column
 is opt-in via the `currency` option:
@@ -270,6 +272,7 @@ also listed per language under [Language Options](#language-options).
 |`TRY`|`tr-TR`|—|
 |`TWD`|`zh-Hant-TW`|—|
 |`UAH`|`uk-UA`|—|
+|`UZS`|`uz-UZ`|—|
 |`VND`|`vi-VN`|—|
 |`YER`|—|`ar`|
 
@@ -280,7 +283,7 @@ in [`src/utils/currency-vocab.js`](src/utils/currency-vocab.js) — see
 
 ## Language Options
 
-75 variants support options via a second parameter. Options are passed as an object:
+76 variants support options via a second parameter. Options are passed as an object:
 
 ```js
 toCardinal(value, { optionName: value })
@@ -815,6 +818,12 @@ own defaults.
 |Option|Form|Type|Default|Description|
 |------|----|----|-------|-----------|
 |`currency`|currency|`'PKR'`|`PKR`|ISO 4217 currency code to name the amount in|
+
+### Uzbek (Uzbekistan) (`uz-UZ`)
+
+|Option|Form|Type|Default|Description|
+|------|----|----|-------|-----------|
+|`currency`|currency|`'UZS'`|`UZS`|ISO 4217 currency code to name the amount in|
 
 ### Vietnamese (Vietnam) (`vi-VN`)
 
