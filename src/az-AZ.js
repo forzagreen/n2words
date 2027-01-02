@@ -33,10 +33,10 @@ const NEGATIVE = 'mənfi'
 const DECIMAL_SEP = 'nöqtə'
 
 // Short scale
-const SCALE_WORDS = ['', THOUSAND, 'milyon', 'milyar', 'trilyon', 'katrilyon', 'kentilyon']
+const SCALE_WORDS = ['', THOUSAND, 'milyon', 'milyard', 'trilyon', 'kvadrilyon', 'kvintilyon']
 
 // Supported magnitude ceiling (checked at the public entry points). SCALE_WORDS
-// reaches index SCALE_WORDS.length-1 (kentilyon, 10^18), so values must stay
+// reaches index SCALE_WORDS.length-1 (kvintilyon, 10^18), so values must stay
 // below 10^(SCALE_WORDS.length * 3) = 10^21. Ordinal builds on the cardinal
 // (integerToWords + suffix) and currency too, so all three share the ceiling —
 // and the decimal is also spelled via integerToWords, so it's guarded as well.
