@@ -107,15 +107,19 @@ export const cardinal = [
   [1_000_001, 'un milion unu'],
   [2_000_000, 'două milioane'],
   [4_000_000, 'patru milioane'],
+  [11_000_000, 'unsprezece milioane'],
   [20_000_000, 'douăzeci de milioane'],
-  [21_000_000, 'douăzeci și una de milioane'],
+  [21_000_000, 'douăzeci și unu de milioane'],
   [100_000_000, 'o sută de milioane'],
+  [101_000_000, 'o sută unu milioane'],
+  [121_021_021, 'o sută douăzeci și unu de milioane douăzeci și una de mii douăzeci și unu'],
   [150_000_000, 'o sută cincizeci de milioane'],
 
   // Billions
   [1_000_000_000, 'un miliard'],
   [2_000_000_000, 'două miliarde'],
   [20_000_000_000, 'douăzeci de miliarde'],
+  [31_000_000_000, 'treizeci și unu de miliarde'],
   [100_000_000_000, 'o sută de miliarde'],
 
   // Trillions
@@ -151,6 +155,7 @@ export const cardinal = [
   [1_000_001, 'un milion una', { gender: 'feminine' }],
   [1_000_002, 'un milion două', { gender: 'feminine' }],
   [2_000_001, 'două milioane una', { gender: 'feminine' }],
+  [21_000_000, 'douăzeci și unu de milioane', { gender: 'feminine' }],
 
   // "de" only when the last two digits are 00 or 20-99
   [112, 'o sută doisprezece'],
