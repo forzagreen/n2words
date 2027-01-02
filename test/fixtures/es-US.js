@@ -62,9 +62,17 @@ export const cardinal = [
   // ...but a numeral before "punto" is standalone and keeps the full form
   // (as does a bare [21, 'veintiuno'], asserted above)
   [21.21, 'veintiuno punto veintiuno'],
-  // Feminine never apocopates; the multiplier of "mil" is masculine either way
+  // Feminine never apocopates; multipliers below 200 keep the masculine form before "mil"
   [21_000, 'veintiún mil', { gender: 'feminine' }],
   [21_021, 'veintiún mil veintiuna', { gender: 'feminine' }],
+  // Feminine hundreds before "mil" agree with the quantified feminine noun
+  // (RAE DPD, cardinales): "doscientas mil", also after a masculine scale noun;
+  // a following masculine scale noun keeps them masculine.
+  [200_000, 'doscientas mil', { gender: 'feminine' }],
+  [534_000, 'quinientas treinta y cuatro mil', { gender: 'feminine' }],
+  [1_200_000, 'un millón doscientas mil', { gender: 'feminine' }],
+  [2_200_200, 'dos millones doscientas mil doscientas', { gender: 'feminine' }],
+  [200_000_000, 'doscientos millones', { gender: 'feminine' }],
 
   // Feminine gender tests
   [1, 'una', { gender: 'feminine' }],

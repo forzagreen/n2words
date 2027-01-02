@@ -180,10 +180,18 @@ function buildBelowMillion(n, feminine, apocopate) {
   const thousands = Math.trunc(n / 1000)
   const remainder = n % 1000
 
-  // "mil", not "un mil". Otherwise "mil" is a masculine noun to the
-  // multiplier in front of it: masculine forms regardless of the requested
-  // gender, and apocopated — "veintiún mil", "treinta y un mil".
-  let result = thousands === 1 ? THOUSAND : buildSegment(thousands, false, true) + ' ' + THOUSAND
+  // "mil", not "un mil". Multipliers below 200 keep the apocopated
+  // masculine forms conventionally used before "mil" ("veintiún mil",
+  // "ciento un mil"). From 200 up, the hundreds agree with a feminine
+  // quantified noun across "mil" ("doscientas mil").
+  let result
+  if (thousands === 1) {
+    result = THOUSAND
+  }
+  else {
+    const feminineHundreds = feminine && thousands >= 200
+    result = buildSegment(thousands, feminineHundreds, !feminineHundreds) + ' ' + THOUSAND
+  }
 
   if (remainder > 0) {
     result += ' ' + buildSegment(remainder, feminine, apocopate)
