@@ -54,7 +54,7 @@ export const currencyDefaults = baseDefaultsWithoutCurrency
  * @returns {string} The amount in Latvian currency words
  * @throws {TypeError} If `currency` is omitted, or options are malformed
  * @example
- * toCurrency(42.50, { currency: 'EUR' }) // 'četrdesmit divi eiro piecdesmit centu'
+ * toCurrency(42.50, { currency: 'EUR' }) // 'četrdesmit divi eiro un piecdesmit centu'
  */
 function toCurrency(value, options) {
   // Run lv-LV's own options contract first so a malformed argument reports

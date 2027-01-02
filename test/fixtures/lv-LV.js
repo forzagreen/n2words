@@ -168,15 +168,16 @@ export const currency = [
   [0.99, 'deviņdesmit deviņi centi'],
 
   // Euros and cents
-  [1.01, 'viens eiro viens cents'],
-  [1.50, 'viens eiro piecdesmit centu'],
-  [2.02, 'divi eiro divi centi'],
-  [42.50, 'četrdesmit divi eiro piecdesmit centu'],
-  [100.99, 'simts eiro deviņdesmit deviņi centi'],
+  [1.01, 'viens eiro un viens cents'],
+  [1.50, 'viens eiro un piecdesmit centu'],
+  [2.02, 'divi eiro un divi centi'],
+  [25.33, 'divdesmit pieci eiro un trīsdesmit trīs centi'],
+  [42.50, 'četrdesmit divi eiro un piecdesmit centu'],
+  [100.99, 'simts eiro un deviņdesmit deviņi centi'],
 
   // Negative amounts
   [-1, 'mīnus viens eiro'],
-  [-42.50, 'mīnus četrdesmit divi eiro piecdesmit centu'],
+  [-42.50, 'mīnus četrdesmit divi eiro un piecdesmit centu'],
 
   // Edge cases
   ['5.00', 'pieci eiro'],
