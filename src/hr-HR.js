@@ -492,7 +492,7 @@ export const currencyValues = { currency: /** @type {Required<CurrencyOptions>['
  * @example
  * toCurrency(42)     // 'četrdeset dva eura'
  * toCurrency(1)      // 'jedan euro'
- * toCurrency(1.50)   // 'jedan euro pedeset centi'
+ * toCurrency(1.50)   // 'jedan euro i pedeset centi'
  * toCurrency(-5)     // 'minus pet eura'
  */
 function toCurrency(value, options) {
@@ -520,8 +520,9 @@ function toCurrency(value, options) {
 
   // Minor-unit noun's own gender.
   if (cents > 0n) {
+    // "i" joins the centi to the euri before them
     if (euros > 0n) {
-      result += ' '
+      result += ' i '
     }
     result += integerToWords(cents, minorGender)
     result += ' ' + pluralize(cents, /** @type {string[]} */ (minor))

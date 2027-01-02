@@ -167,15 +167,16 @@ export const currency = [
   [0.99, 'devedeset devet centi'],
 
   // Euros and cents
-  [1.01, 'jedan euro jedan cent'],
-  [1.50, 'jedan euro pedeset centi'],
-  [2.02, 'dva eura dva centa'],
-  [42.50, 'četrdeset dva eura pedeset centi'],
-  [100.99, 'sto eura devedeset devet centi'],
+  [1.01, 'jedan euro i jedan cent'],
+  [1.50, 'jedan euro i pedeset centi'],
+  [2.02, 'dva eura i dva centa'],
+  [42.50, 'četrdeset dva eura i pedeset centi'],
+  [100.99, 'sto eura i devedeset devet centi'],
+  [183.95, 'sto osamdeset tri eura i devedeset pet centi'],
 
   // Negative amounts
   [-1, 'minus jedan euro'],
-  [-42.50, 'minus četrdeset dva eura pedeset centi'],
+  [-42.50, 'minus četrdeset dva eura i pedeset centi'],
 
   // Edge cases
   ['5.00', 'pet eura'],
