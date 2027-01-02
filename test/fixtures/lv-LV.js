@@ -124,11 +124,19 @@ export const ordinal = [
   // Thousands
   [1000, 'tūkstošais'],
   [1001, 'tūkstotis pirmais'],
-  [2000, 'divi tūkstoši tūkstošais'],
+  [2000, 'divtūkstošais'],
+  [2001, 'divi tūkstoši pirmais'],
+  [10000, 'desmittūkstošais'],
+  [12000, 'divpadsmittūkstošais'],
+  [20000, 'divdesmittūkstošais'],
+  [21000, 'divdesmit viens tūkstošais'],
+  [100000, 'simttūkstošais'],
+  [200000, 'divsimttūkstošais'],
 
   // Millions
   [1000000, 'miljonais'],
-  [2000000, 'divi miljoni miljonais'],
+  [1002000, 'miljons divtūkstošais'],
+  [2000000, 'divi miljonais'],
 ]
 
 /**

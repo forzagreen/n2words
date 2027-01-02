@@ -57,6 +57,10 @@ const ORDINAL_HUNDREDS = ['', 'simtais', 'divsimtais', 'trīssimtais', 'četrsim
 // Scale ordinals
 const ORDINAL_SCALES = ['tūkstošais', 'miljonais', 'miljardais', 'triljonais']
 
+// Stems of 1-9 for the one-word round thousands (divtūkstošais, divsimttūkstošais)
+const ONES_STEMS = ['', 'vien', 'div', 'trīs', 'četr', 'piec', 'seš', 'septiņ', 'astoņ', 'deviņ']
+const HUNDRED_STEM = 'simt'
+
 // ============================================================================
 // Currency Vocabulary (Euro - Latvia uses Euro since 2014)
 // ============================================================================
@@ -425,6 +429,34 @@ function buildOrdinalTensOnes(n) {
 }
 
 /**
+ * Stem of a count of thousands that joins its ordinal as one word, such as
+ * "div" (2000) or "desmit" (10 000).
+ * @param {number} n - Number 2-999
+ * @returns {string} The stem, or '' if the count needs more than one word
+ */
+function buildThousandsStem(n) {
+  if (n < 10) return ONES_STEMS[n]
+  if (n < 20) return TEENS[n - 10]
+  if (n < 100) return n % 10 === 0 ? TENS[n / 10] : ''
+  if (n % 100 !== 0) return ''
+  return (n === 100 ? '' : ONES_STEMS[n / 100]) + HUNDRED_STEM
+}
+
+/**
+ * Builds the ordinal of a round multiple of a scale (2000, 21 000, 2 000 000).
+ * @param {number} segment - How many of the scale, 1-999
+ * @param {number} index - Index into ORDINAL_SCALES
+ * @returns {string} Ordinal words
+ */
+function buildOrdinalScale(segment, index) {
+  const scale = ORDINAL_SCALES[index]
+  if (segment === 1) return scale
+
+  const stem = index === 0 ? buildThousandsStem(segment) : ''
+  return stem ? stem + scale : buildSegment(segment) + ' ' + scale
+}
+
+/**
  * Converts a positive integer to Latvian ordinal words (masculine nominative).
  * @param {bigint} n - Positive integer to convert
  * @returns {string} Ordinal Latvian words
@@ -459,12 +491,7 @@ function integerToOrdinal(n) {
     const remainder = Number(n % 1000n)
 
     if (remainder === 0) {
-      if (thousands === 1) {
-        return ORDINAL_SCALES[0]
-      }
-      // For 2000+, include cardinal scale word before ordinal
-      const scaleWord = pluralize(thousands, SCALE_FORMS[0])
-      return buildSegment(thousands) + ' ' + scaleWord + ' ' + ORDINAL_SCALES[0]
+      return buildOrdinalScale(thousands, 0)
     }
 
     const scaleWord = pluralize(thousands, SCALE_FORMS[0])
@@ -522,15 +549,7 @@ function buildLargeOrdinal(n) {
       }
       else {
         if (isLastNonZero) {
-          if (segment === 1) {
-            parts.push(ORDINAL_SCALES[scaleIndex - 1])
-          }
-          else {
-            // For 2+, include cardinal scale word before ordinal
-            const scaleForms = SCALE_FORMS[scaleIndex - 1]
-            const cardinalScaleWord = pluralize(segment, scaleForms)
-            parts.push(buildSegment(segment) + ' ' + cardinalScaleWord + ' ' + ORDINAL_SCALES[scaleIndex - 1])
-          }
+          parts.push(buildOrdinalScale(segment, scaleIndex - 1))
         }
         else {
           const scaleForms = SCALE_FORMS[scaleIndex - 1]
@@ -563,6 +582,7 @@ function buildLargeOrdinal(n) {
  * toOrdinal(21)   // 'divdesmit pirmais'
  * toOrdinal(100)  // 'simtais'
  * toOrdinal(1000) // 'tūkstošais'
+ * toOrdinal(2000) // 'divtūkstošais'
  */
 function toOrdinal(value) {
   const integerPart = parseOrdinalValue(value)
