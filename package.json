@@ -167,13 +167,13 @@
   },
   "overrides": {
     "@vercel/nft": {
-      "glob": "^15.0.5"
+      "glob": "^15.0.14"
     },
     "micromark-extension-math": {
       "katex": "^0.18.2"
     },
     "test-exclude": {
-      "glob": "^15.0.5",
+      "glob": "^15.0.14",
       "minimatch": "^11.0.8"
     }
   },
