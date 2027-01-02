@@ -120,13 +120,13 @@ function buildScalePhrase(segment, scaleIndex) {
     return meta.article + ' ' + meta.singular
   }
 
-  // Special case: 21 with scale words uses feminine "una"
-  if (segment === 21 && meta.needsDe) {
-    return 'douăzeci și una de ' + meta.plural
+  // Scale words are counted with the feminine forms (două milioane, not doi milioane),
+  // except for a final 1 before the neuter ones: "douăzeci și unu de milioane",
+  // but "douăzeci și una de mii"
+  let words = spellUnder1000(segment, true)
+  if (!meta.feminine) {
+    words = words.replace(/una$/, 'unu')
   }
-
-  // Romanian always uses feminine when counting scale words (două milioane, not doi milioane)
-  const words = spellUnder1000(segment, true)
 
   // "de" when the last two digits are 00 or 20-99: "o sută de mii", but
   // "o sută una mii" (CLDR plural category `other`, as before a currency)
