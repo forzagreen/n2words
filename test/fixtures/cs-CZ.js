@@ -159,19 +159,22 @@ export const ordinal = [
   [1001, 'tisící první'],
   [1178, 'tisící stý sedmdesátý osmý'],
   [1999, 'tisící devítistý devadesátý devátý'],
-  // Multiplied scale words are the unresolved part of #551; keep them here
-  // as compatibility cases, not as independently verified spellings.
-  [2000, 'dva tisící'],
-  [5000, 'pět tisící'],
+  // See the Czech ordinal table in Slovenčina a čeština (#551).
+  [2000, 'dvoutisící'],
+  [5000, 'pětitisící'],
+  [9000, 'devítitisící'],
   [10000, 'deset tisící'],
 
   // Millions
   [1000000, 'miliontý'],
-  [2000000, 'dva miliontý'],
+  [2000000, 'dvoumiliontý'],
+  [5000000, 'pětimiliontý'],
+  [10_000_000, 'deset miliontý'],
 
   // Large numbers keep their existing scale prefixes and use an ordinal ending.
   [1_000_001, 'milion první'],
   [1_001_000, 'milion tisící'],
+  [1_002_000, 'milion dvoutisící'],
   [1_002_003, 'milion dva tisíce třetí'],
   [2_500_000, 'dva miliony pět set tisící'],
   [1_000_000_001, 'miliarda první'],

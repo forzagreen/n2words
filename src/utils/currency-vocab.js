@@ -423,6 +423,13 @@ export const kk = {
   KZT: { major: ['теңге'], minor: ['тиын'] },
 }
 
+// Uzbekistani Sum/Tiyin — both invariable (nouns stay singular after a
+// number in Uzbek).
+/** @satisfies {Record<string, CurrencyWordForms>} */
+export const uz = {
+  UZS: { major: ['soʻm'], minor: ['tiyin'] },
+}
+
 // Greek Euro/Λεπτό: euro is indeclinable (same singular/plural form used at
 // both indices); lepto uses [singular, plural] — el's own toCurrency
 // selects the index.
@@ -628,6 +635,7 @@ export function assertCurrencyExponent(cents, currencyCode) {
  * @typedef {keyof typeof tr} TrCurrency
  * @typedef {keyof typeof uk} UkCurrency
  * @typedef {keyof typeof ur} UrCurrency
+ * @typedef {keyof typeof uz} UzCurrency
  * @typedef {keyof typeof vi} ViCurrency
  * @typedef {keyof typeof yo} YoCurrency
  * @typedef {keyof typeof zhHans} ZhHansCurrency
