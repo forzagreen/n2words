@@ -169,14 +169,11 @@ function buildLargeNumberWords(n) {
         // Segment with scale word
         const scaleWord = SCALES[scaleIndex - 1]
 
-        // A lone 1 is dropped before 만 (만, not 일만) but said before 억 and up (일억)
-        if (segment === 1 && scaleIndex === 1) {
-          parts.push({ word: scaleWord, isScale: true })
-        }
-        else {
-          parts.push({ word: buildSegment(segment), isScale: false })
-          parts.push({ word: scaleWord, isScale: true })
-        }
+        // A lone 1 is dropped before 만 (만, not 일만) but said before 억 and up (일억).
+        // Its empty word still starts a group, so 만 gets a space before it (일억 만).
+        const count = segment === 1 && scaleIndex === 1 ? '' : buildSegment(segment)
+        parts.push({ word: count, isScale: false })
+        parts.push({ word: scaleWord, isScale: true })
       }
     }
 
